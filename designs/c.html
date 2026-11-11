@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflhouse">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taflhouse</title>
+<meta name="description" content="Taflhouse is a members' clubroom for Hnefatafl and its regional variants: live games, a patient engine, tournaments and a course of study.">
+<script>
+  try { if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'taflhouse-night'); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/themes.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+</style>
+<style>
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --color-base-100: oklch(21% 0.014 62);
+      --color-base-200: oklch(18% 0.013 62);
+      --color-base-300: oklch(28% 0.018 62);
+      --color-base-content: oklch(91% 0.022 85);
+      --color-primary: oklch(74% 0.075 160);
+      --color-primary-content: oklch(20% 0.03 160);
+      --color-secondary: oklch(70% 0.06 60);
+      --color-secondary-content: oklch(20% 0.02 60);
+      --color-accent: oklch(78% 0.1 82);
+      --color-accent-content: oklch(22% 0.04 70);
+      --color-neutral: oklch(15% 0.02 160);
+      --color-neutral-content: oklch(91% 0.022 85);
+      --color-info: oklch(72% 0.07 235);
+      --color-info-content: oklch(20% 0.03 235);
+      --color-success: oklch(72% 0.09 150);
+      --color-success-content: oklch(20% 0.03 150);
+      --color-warning: oklch(80% 0.11 80);
+      --color-warning-content: oklch(22% 0.04 70);
+      --color-error: oklch(68% 0.13 28);
+      --color-error-content: oklch(20% 0.04 28);
+      --radius-selector: 0.25rem;
+      --radius-field: 0.25rem;
+      --radius-box: 0.25rem;
+      --size-selector: 0.25rem;
+      --size-field: 0.25rem;
+      --border: 1px;
+      --depth: 0;
+      --noise: 1;
+    }
+  }
+  :where(:root),
+  [data-theme="taflhouse"] {
+    color-scheme: light;
+    --color-base-100: oklch(97.6% 0.012 85);
+    --color-base-200: oklch(94.8% 0.018 82);
+    --color-base-300: oklch(89.5% 0.026 78);
+    --color-base-content: oklch(25% 0.022 55);
+    --color-primary: oklch(37% 0.06 162);
+    --color-primary-content: oklch(97% 0.012 85);
+    --color-secondary: oklch(38% 0.05 52);
+    --color-secondary-content: oklch(96% 0.014 85);
+    --color-accent: oklch(70% 0.11 80);
+    --color-accent-content: oklch(24% 0.04 70);
+    --color-neutral: oklch(27% 0.036 162);
+    --color-neutral-content: oklch(94% 0.02 85);
+    --color-info: oklch(48% 0.07 235);
+    --color-info-content: oklch(97% 0.01 235);
+    --color-success: oklch(46% 0.08 150);
+    --color-success-content: oklch(97% 0.01 150);
+    --color-warning: oklch(74% 0.12 75);
+    --color-warning-content: oklch(24% 0.04 70);
+    --color-error: oklch(50% 0.14 28);
+    --color-error-content: oklch(97% 0.01 28);
+    --radius-selector: 0.25rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }
+  [data-theme="taflhouse-night"] {
+    color-scheme: dark;
+    --color-base-100: oklch(21% 0.014 62);
+    --color-base-200: oklch(18% 0.013 62);
+    --color-base-300: oklch(28% 0.018 62);
+    --color-base-content: oklch(91% 0.022 85);
+    --color-primary: oklch(74% 0.075 160);
+    --color-primary-content: oklch(20% 0.03 160);
+    --color-secondary: oklch(70% 0.06 60);
+    --color-secondary-content: oklch(20% 0.02 60);
+    --color-accent: oklch(78% 0.1 82);
+    --color-accent-content: oklch(22% 0.04 70);
+    --color-neutral: oklch(15% 0.02 160);
+    --color-neutral-content: oklch(91% 0.022 85);
+    --color-info: oklch(72% 0.07 235);
+    --color-info-content: oklch(20% 0.03 235);
+    --color-success: oklch(72% 0.09 150);
+    --color-success-content: oklch(20% 0.03 150);
+    --color-warning: oklch(80% 0.11 80);
+    --color-warning-content: oklch(22% 0.04 70);
+    --color-error: oklch(68% 0.13 28);
+    --color-error-content: oklch(20% 0.04 28);
+    --radius-selector: 0.25rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }
+</style>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-sm">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start gap-2">
+      <a href="#main" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" fill="currentColor" class="text-secondary"/>
+          <g fill="currentColor" class="text-accent"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" fill="currentColor" class="text-base-100"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="#position">Position of the day</a></li>
+        <li><a href="#catalogue">Catalogue</a></li>
+        <li><a href="#fixtures">Fixtures</a></li>
+        <li><a href="#curriculum">Curriculum</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-2">
+      <span class="hidden items-center gap-2 text-sm text-base-content/70 sm:flex">
+        <span class="status status-success" aria-hidden="true"></span>
+        <span><span class="tabular-nums">214</span> at the tables</span>
+      </span>
+      <a href="#signin" class="btn btn-sm btn-ghost">Sign in</a>
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu">Menu</button>
+      <ul class="dropdown dropdown-end menu bg-base-100 rounded-box z-10 mt-2 w-60 border border-base-300 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="#position">Position of the day</a></li>
+        <li><a href="#catalogue">Catalogue of boards</a></li>
+        <li><a href="#fixtures">Fixtures</a></li>
+        <li><a href="#curriculum">Curriculum</a></li>
+        <li class="mt-1 border-t border-base-300 pt-1"><span class="pointer-events-none text-base-content/70"><span class="status status-success" aria-hidden="true"></span> 214 at the tables</span></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ f6 / The throne: hero ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-content mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
+    <div class="lg:col-span-5">
+      <h1 id="hero-title" class="font-display text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
+        <span class="block">One king.</span>
+        <span class="block">Sixteen attackers.</span>
+        <span class="block italic text-primary">Four ways out.</span>
+      </h1>
+      <p class="mt-6 max-w-md text-base leading-relaxed text-base-content/80 sm:text-lg">
+        Hnefatafl and its regional variants, kept the way a good club keeps its boards: live opponents, a patient engine for practice, and a quiet room to study in.
+      </p>
+
+      <div class="mt-8 max-w-md border-y border-base-300 py-6">
+        <button class="btn btn-primary btn-lg w-full sm:w-auto sm:px-10" onclick="newGameModal.showModal()">New game</button>
+        <div class="divider my-5 text-xs uppercase tracking-[0.2em] text-base-content/60">or join a table</div>
+        <form id="join-form" class="flex flex-col gap-1" novalidate>
+          <label for="invite-code" class="text-sm font-medium">Invite code</label>
+          <div class="join w-full">
+            <input id="invite-code" name="code" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+              class="input validator join-item w-full font-mono uppercase tracking-[0.3em]"
+              placeholder="KX7Q2M" required pattern="[A-Za-z0-9]{6}" minlength="6" maxlength="6"
+              title="Six letters or numbers" aria-describedby="invite-hint">
+            <button type="submit" class="btn btn-outline join-item">Join by code</button>
+          </div>
+          <p id="invite-hint" class="validator-hint mt-1 text-xs">Six letters or numbers, as sent by your opponent.</p>
+        </form>
+      </div>
+      <p class="mt-4 max-w-md text-sm text-base-content/65">No account needed to play. Sign in to keep a rating and a record of your games.</p>
+    </div>
+
+    <figure class="lg:col-span-7 lg:pl-6">
+      <div class="mx-auto w-full max-w-[36rem] rounded-[12px] shadow-[0_1px_0_oklch(100%_0_0/.25)_inset,0_2px_4px_oklch(20%_0.03_55/.18),0_24px_48px_-12px_oklch(20%_0.03_55/.45)]">
+<svg viewBox="0 0 512 512" class="block h-auto w-full" role="img" aria-labelledby="hb-t hb-d" xmlns="http://www.w3.org/2000/svg">
+<title id="hb-t">Hnefatafl 11 by 11, opening position</title><desc id="hb-d">Twenty-four ebony attackers stand in T-shaped groups on the middle of each edge. Twelve bone defenders form a diamond around the king on the central throne, f6. The four corner squares, a1, k1, a11 and k11, are brass-inlaid escape squares.</desc>
+<defs>
+<linearGradient id="hb-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset=".55" stop-color="#3f2716"/><stop offset="1" stop-color="#2c1b10"/></linearGradient>
+<linearGradient id="hb-field" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c592"/><stop offset=".5" stop-color="#d4b07a"/><stop offset="1" stop-color="#c49c66"/></linearGradient>
+<pattern id="hb-grain" width="120" height="14" patternUnits="userSpaceOnUse"><path d="M0 4 C30 2 60 6 120 3 M0 10 C40 12 80 8 120 11" fill="none" stroke="#8a5f34" stroke-opacity=".13" stroke-width="1"/></pattern>
+<pattern id="hb-fgrain" width="160" height="9" patternUnits="userSpaceOnUse"><path d="M0 3 C50 1 100 5 160 2 M0 7 C60 8 110 6 160 7" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/></pattern>
+<linearGradient id="hb-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9cf86"/><stop offset=".5" stop-color="#c49a3e"/><stop offset="1" stop-color="#8f6a22"/></linearGradient>
+<radialGradient id="hb-ebony" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#6a5442"/><stop offset=".55" stop-color="#2e221a"/><stop offset="1" stop-color="#140e0a"/></radialGradient>
+<radialGradient id="hb-bone" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#eee3c8"/><stop offset="1" stop-color="#c9b88f"/></radialGradient>
+<filter id="hb-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<marker id="hb-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f5c45"/></marker>
+</defs>
+<rect x="0" y="0" width="512" height="512" rx="10" fill="url(#hb-frame)"/>
+<rect x="0" y="0" width="512" height="512" rx="10" fill="url(#hb-fgrain)"/>
+<rect x="1.5" y="1.5" width="509" height="509" rx="9" fill="none" stroke="#fff" stroke-opacity=".12"/>
+<rect x="33" y="33" width="446" height="446" fill="#1c110a" fill-opacity=".55"/>
+<rect x="36" y="36" width="440" height="440" fill="url(#hb-field)"/>
+<rect x="36" y="36" width="440" height="440" fill="url(#hb-grain)"/>
+<path d="M36 476 V36 H476" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/>
+<rect x="39" y="439" width="34" height="34" fill="url(#hb-brass)" fill-opacity=".9"/>
+<rect x="39" y="439" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M45 445 L67 467 M67 445 L45 467" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="439" y="439" width="34" height="34" fill="url(#hb-brass)" fill-opacity=".9"/>
+<rect x="439" y="439" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M445 445 L467 467 M467 445 L445 467" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="39" y="39" width="34" height="34" fill="url(#hb-brass)" fill-opacity=".9"/>
+<rect x="39" y="39" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M45 45 L67 67 M67 45 L45 67" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="439" y="39" width="34" height="34" fill="url(#hb-brass)" fill-opacity=".9"/>
+<rect x="439" y="39" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M445 45 L467 67 M467 45 L445 67" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="239" y="239" width="34" height="34" fill="url(#hb-brass)" fill-opacity=".9"/>
+<rect x="239" y="239" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<circle cx="256.0" cy="256.0" r="10.4" fill="none" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<line x1="75.4" y1="36" x2="75.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="76.7" y1="36" x2="76.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="75.4" x2="476" y2="75.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="76.7" x2="476" y2="76.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="115.4" y1="36" x2="115.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="116.7" y1="36" x2="116.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="115.4" x2="476" y2="115.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="116.7" x2="476" y2="116.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="155.4" y1="36" x2="155.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="156.7" y1="36" x2="156.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="155.4" x2="476" y2="155.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="156.7" x2="476" y2="156.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="195.4" y1="36" x2="195.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="196.7" y1="36" x2="196.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="195.4" x2="476" y2="195.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="196.7" x2="476" y2="196.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="235.4" y1="36" x2="235.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="236.7" y1="36" x2="236.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="235.4" x2="476" y2="235.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="236.7" x2="476" y2="236.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="275.4" y1="36" x2="275.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="276.7" y1="36" x2="276.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="275.4" x2="476" y2="275.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="276.7" x2="476" y2="276.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="315.4" y1="36" x2="315.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="316.7" y1="36" x2="316.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="315.4" x2="476" y2="315.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="316.7" x2="476" y2="316.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="355.4" y1="36" x2="355.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="356.7" y1="36" x2="356.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="355.4" x2="476" y2="355.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="356.7" x2="476" y2="356.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="395.4" y1="36" x2="395.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="396.7" y1="36" x2="396.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="395.4" x2="476" y2="395.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="396.7" x2="476" y2="396.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="435.4" y1="36" x2="435.4" y2="476" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="436.7" y1="36" x2="436.7" y2="476" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="435.4" x2="476" y2="435.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="436.7" x2="476" y2="436.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<text x="56.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">a</text>
+<text x="18.0" y="460.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">1</text>
+<text x="96.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">b</text>
+<text x="18.0" y="420.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">2</text>
+<text x="136.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">c</text>
+<text x="18.0" y="380.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">3</text>
+<text x="176.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">d</text>
+<text x="18.0" y="340.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">4</text>
+<text x="216.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">e</text>
+<text x="18.0" y="300.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">5</text>
+<text x="256.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">f</text>
+<text x="18.0" y="260.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">6</text>
+<text x="296.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">g</text>
+<text x="18.0" y="220.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">7</text>
+<text x="336.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">h</text>
+<text x="18.0" y="180.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">8</text>
+<text x="376.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">i</text>
+<text x="18.0" y="140.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">9</text>
+<text x="416.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">j</text>
+<text x="18.0" y="100.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">10</text>
+<text x="456.0" y="499.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">k</text>
+<text x="18.0" y="60.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#e8d3a2" fill-opacity=".85">11</text>
+<ellipse cx="178.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="176.0" cy="56.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="176.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="176.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="178.2" cy="459.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="176.0" cy="456.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="176.0" cy="456.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="176.6" cy="456.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="218.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="216.0" cy="56.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="216.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="216.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="218.2" cy="459.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="216.0" cy="456.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="216.0" cy="456.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="216.6" cy="456.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="56.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="256.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="256.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="459.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="456.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="256.0" cy="456.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="256.6" cy="456.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="298.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="296.0" cy="56.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="296.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="296.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="298.2" cy="459.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="296.0" cy="456.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="296.0" cy="456.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="296.6" cy="456.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="338.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="336.0" cy="56.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="336.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="336.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="338.2" cy="459.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="336.0" cy="456.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="336.0" cy="456.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="336.6" cy="456.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="99.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="96.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="256.0" cy="96.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="256.6" cy="96.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="419.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="416.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="256.0" cy="416.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="256.6" cy="416.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="58.2" cy="339.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="56.0" cy="336.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="56.0" cy="336.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="336.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="458.2" cy="339.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="456.0" cy="336.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="456.0" cy="336.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="456.6" cy="336.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="58.2" cy="299.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="56.0" cy="296.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="56.0" cy="296.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="296.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="458.2" cy="299.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="456.0" cy="296.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="456.0" cy="296.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="456.6" cy="296.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="58.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="56.0" cy="256.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="56.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="458.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="456.0" cy="256.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="456.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="456.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="58.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="56.0" cy="216.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="56.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="458.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="456.0" cy="216.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="456.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="456.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="58.2" cy="179.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="56.0" cy="176.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="56.0" cy="176.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="176.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="458.2" cy="179.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="456.0" cy="176.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="456.0" cy="176.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="456.6" cy="176.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="98.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="96.0" cy="256.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="96.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="96.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="418.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="416.0" cy="256.0" r="14.399999999999999" fill="url(#hb-ebony)"/>
+<circle cx="416.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="416.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="179.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="176.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="256.0" cy="176.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="256.6" cy="176.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="218.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="216.0" cy="216.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="216.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="216.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="258.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="216.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="256.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="256.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="298.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="296.0" cy="216.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="296.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="296.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="178.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="176.0" cy="256.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="176.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="176.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="218.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="216.0" cy="256.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="216.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="216.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="298.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="296.0" cy="256.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="296.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="296.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="338.2" cy="259.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="336.0" cy="256.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="336.0" cy="256.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="336.6" cy="256.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="218.2" cy="299.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="216.0" cy="296.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="216.0" cy="296.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="216.6" cy="296.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="258.2" cy="299.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="296.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="256.0" cy="296.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="256.6" cy="296.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="298.2" cy="299.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="296.0" cy="296.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="296.0" cy="296.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="296.6" cy="296.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="258.2" cy="339.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="336.0" r="14.399999999999999" fill="url(#hb-bone)"/>
+<circle cx="256.0" cy="336.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="256.6" cy="336.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="258.2" cy="259.0" rx="15.84" ry="15.048" fill="#000" fill-opacity=".42" filter="url(#hb-shadow)"/>
+<circle cx="256.0" cy="256.0" r="15.84" fill="url(#hb-bone)"/>
+<circle cx="256.0" cy="256.0" r="9.504" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="256.6" cy="256.8" r="9.504" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<circle cx="256.0" cy="256.0" r="6.6528" fill="url(#hb-brass)" stroke="#6b4c16" stroke-opacity=".7"/>
+<path d="M252.5152 256.0 H259.4848 M256.0 252.5152 V259.4848" stroke="#5e4413" stroke-width="1.3" stroke-linecap="round"/>
+</svg>
+      </div>
+      <figcaption class="mx-auto mt-4 flex max-w-[36rem] flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm text-base-content/70">
+        <span><span class="font-display text-base italic text-base-content">Fig. 1</span> Opening position, Copenhagen Hnefatafl, 11&times;11.</span>
+        <span>Attackers move first.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Club register (stats) ============ -->
+<section aria-labelledby="register-title" class="border-y border-base-300 bg-base-200">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-10 lg:px-8">
+    <div class="lg:w-56 lg:shrink-0">
+      <h2 id="register-title" class="font-display text-2xl font-semibold">The club register</h2>
+      <p class="text-xs text-base-content/60">Sample figures for this mockup</p>
+    </div>
+    <div class="stats stats-vertical w-full bg-transparent sm:stats-horizontal">
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">At the tables now</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums">214</div>
+        <div class="stat-desc">38 live games in progress</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">Games this week</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums">3,412</div>
+        <div class="stat-desc">61% on the 11&times;11 board</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">Ladder leader</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums">2,148</div>
+        <div class="stat-desc">Signe Holmqvist, Hnefatafl</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a11 / Position of the day ============ -->
+<section id="position" aria-labelledby="position-title" class="scroll-mt-4">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-12 lg:px-8">
+    <header class="flex items-start gap-4 lg:col-span-12">
+      <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm text-base-content" aria-hidden="true">a11</span>
+      <div>
+        <h2 id="position-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Position of the day</h2>
+        <p class="mt-1 text-base-content/70">Tuesday 27 October &middot; Brandubh, 7&times;7 &middot; Defenders to move and win in two</p>
+      </div>
+    </header>
+
+    <figure class="lg:col-span-5">
+      <div class="mx-auto w-full max-w-sm rounded-[12px] shadow-[0_2px_4px_oklch(20%_0.03_55/.18),0_18px_36px_-12px_oklch(20%_0.03_55/.4)]">
+<svg viewBox="0 0 352 352" class="block h-auto w-full" role="img" aria-labelledby="pd-t pd-d" xmlns="http://www.w3.org/2000/svg">
+<title id="pd-t">Brandubh 7 by 7, defenders to move</title><desc id="pd-d">King on d3 with defenders on c3 and e5. Attackers on a3, b6, c7, e6, f4 and g3. The first rank is empty, so after the king steps from d3 to d1 both corners a1 and g1 are open.</desc>
+<defs>
+<linearGradient id="pd-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset=".55" stop-color="#3f2716"/><stop offset="1" stop-color="#2c1b10"/></linearGradient>
+<linearGradient id="pd-field" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c592"/><stop offset=".5" stop-color="#d4b07a"/><stop offset="1" stop-color="#c49c66"/></linearGradient>
+<pattern id="pd-grain" width="120" height="14" patternUnits="userSpaceOnUse"><path d="M0 4 C30 2 60 6 120 3 M0 10 C40 12 80 8 120 11" fill="none" stroke="#8a5f34" stroke-opacity=".13" stroke-width="1"/></pattern>
+<pattern id="pd-fgrain" width="160" height="9" patternUnits="userSpaceOnUse"><path d="M0 3 C50 1 100 5 160 2 M0 7 C60 8 110 6 160 7" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1"/></pattern>
+<linearGradient id="pd-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9cf86"/><stop offset=".5" stop-color="#c49a3e"/><stop offset="1" stop-color="#8f6a22"/></linearGradient>
+<radialGradient id="pd-ebony" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#6a5442"/><stop offset=".55" stop-color="#2e221a"/><stop offset="1" stop-color="#140e0a"/></radialGradient>
+<radialGradient id="pd-bone" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#eee3c8"/><stop offset="1" stop-color="#c9b88f"/></radialGradient>
+<filter id="pd-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<marker id="pd-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f5c45"/></marker>
+</defs>
+<rect x="0" y="0" width="352" height="352" rx="10" fill="url(#pd-frame)"/>
+<rect x="0" y="0" width="352" height="352" rx="10" fill="url(#pd-fgrain)"/>
+<rect x="1.5" y="1.5" width="349" height="349" rx="9" fill="none" stroke="#fff" stroke-opacity=".12"/>
+<rect x="33" y="33" width="286" height="286" fill="#1c110a" fill-opacity=".55"/>
+<rect x="36" y="36" width="280" height="280" fill="url(#pd-field)"/>
+<rect x="36" y="36" width="280" height="280" fill="url(#pd-grain)"/>
+<path d="M36 316 V36 H316" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/>
+<rect x="39" y="279" width="34" height="34" fill="url(#pd-brass)" fill-opacity=".9"/>
+<rect x="39" y="279" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M45 285 L67 307 M67 285 L45 307" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="279" y="279" width="34" height="34" fill="url(#pd-brass)" fill-opacity=".9"/>
+<rect x="279" y="279" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M285 285 L307 307 M307 285 L285 307" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="39" y="39" width="34" height="34" fill="url(#pd-brass)" fill-opacity=".9"/>
+<rect x="39" y="39" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M45 45 L67 67 M67 45 L45 67" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="279" y="39" width="34" height="34" fill="url(#pd-brass)" fill-opacity=".9"/>
+<rect x="279" y="39" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<path d="M285 45 L307 67 M307 45 L285 67" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="159" y="159" width="34" height="34" fill="url(#pd-brass)" fill-opacity=".9"/>
+<rect x="159" y="159" width="34" height="34" fill="none" stroke="#5e4413" stroke-opacity=".6"/>
+<circle cx="176.0" cy="176.0" r="10.4" fill="none" stroke="#5e4413" stroke-opacity=".55" stroke-width="1.2"/>
+<rect x="38" y="278" width="36" height="36" fill="#1f5c45" fill-opacity=".16" stroke="#1f5c45" stroke-opacity=".5" stroke-dasharray="3 3"/>
+<rect x="278" y="278" width="36" height="36" fill="#1f5c45" fill-opacity=".16" stroke="#1f5c45" stroke-opacity=".5" stroke-dasharray="3 3"/>
+<line x1="75.4" y1="36" x2="75.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="76.7" y1="36" x2="76.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="75.4" x2="316" y2="75.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="76.7" x2="316" y2="76.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="115.4" y1="36" x2="115.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="116.7" y1="36" x2="116.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="115.4" x2="316" y2="115.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="116.7" x2="316" y2="116.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="155.4" y1="36" x2="155.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="156.7" y1="36" x2="156.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="155.4" x2="316" y2="155.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="156.7" x2="316" y2="156.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="195.4" y1="36" x2="195.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="196.7" y1="36" x2="196.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="195.4" x2="316" y2="195.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="196.7" x2="316" y2="196.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="235.4" y1="36" x2="235.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="236.7" y1="36" x2="236.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="235.4" x2="316" y2="235.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="236.7" x2="316" y2="236.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="275.4" y1="36" x2="275.4" y2="316" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="276.7" y1="36" x2="276.7" y2="316" stroke="#fbe7c2" stroke-opacity=".45"/>
+<line x1="36" y1="275.4" x2="316" y2="275.4" stroke="#6b4423" stroke-opacity=".55"/>
+<line x1="36" y1="276.7" x2="316" y2="276.7" stroke="#fbe7c2" stroke-opacity=".45"/>
+<text x="56.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">a</text>
+<text x="18.0" y="300.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">1</text>
+<text x="96.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">b</text>
+<text x="18.0" y="260.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">2</text>
+<text x="136.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">c</text>
+<text x="18.0" y="220.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">3</text>
+<text x="176.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">d</text>
+<text x="18.0" y="180.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">4</text>
+<text x="216.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">e</text>
+<text x="18.0" y="140.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">5</text>
+<text x="256.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">f</text>
+<text x="18.0" y="100.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">6</text>
+<text x="296.0" y="339.76" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing=".05em" fill="#e8d3a2" fill-opacity=".85">g</text>
+<text x="18.0" y="60.0" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#e8d3a2" fill-opacity=".85">7</text>
+<line x1="176.0" y1="216.0" x2="176.0" y2="284.0" stroke="#1f5c45" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7" marker-end="url(#pd-head)"/>
+<ellipse cx="58.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="56.0" cy="216.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="56.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="56.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="98.2" cy="99.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="96.0" cy="96.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="96.0" cy="96.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="96.6" cy="96.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="138.2" cy="59.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="136.0" cy="56.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="136.0" cy="56.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="136.6" cy="56.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="218.2" cy="99.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="216.0" cy="96.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="216.0" cy="96.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="216.6" cy="96.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="258.2" cy="179.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="256.0" cy="176.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="256.0" cy="176.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="256.6" cy="176.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="298.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="296.0" cy="216.0" r="14.399999999999999" fill="url(#pd-ebony)"/>
+<circle cx="296.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="296.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
+<ellipse cx="138.2" cy="219.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="136.0" cy="216.0" r="14.399999999999999" fill="url(#pd-bone)"/>
+<circle cx="136.0" cy="216.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="136.6" cy="216.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="218.2" cy="139.0" rx="14.399999999999999" ry="13.679999999999998" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="216.0" cy="136.0" r="14.399999999999999" fill="url(#pd-bone)"/>
+<circle cx="216.0" cy="136.0" r="8.639999999999999" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="216.6" cy="136.8" r="8.639999999999999" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<ellipse cx="178.2" cy="219.0" rx="15.84" ry="15.048" fill="#000" fill-opacity=".42" filter="url(#pd-shadow)"/>
+<circle cx="176.0" cy="216.0" r="15.84" fill="url(#pd-bone)"/>
+<circle cx="176.0" cy="216.0" r="9.504" fill="none" stroke="#7a6136" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="176.6" cy="216.8" r="9.504" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<circle cx="176.0" cy="216.0" r="6.6528" fill="url(#pd-brass)" stroke="#6b4c16" stroke-opacity=".7"/>
+<path d="M172.5152 216.0 H179.4848 M176.0 212.5152 V219.4848" stroke="#5e4413" stroke-width="1.3" stroke-linecap="round"/>
+</svg>
+      </div>
+      <figcaption class="mx-auto mt-3 max-w-sm text-sm text-base-content/70"><span class="font-display text-base italic text-base-content">Fig. 2</span> The king on d3; the first rank lies empty.</figcaption>
+    </figure>
+
+    <article class="min-w-0 lg:col-span-7 lg:pt-2" aria-label="Annotated solution">
+      <h3 class="font-display text-3xl font-semibold italic">The king&rsquo;s fork</h3>
+      <p class="mt-3 max-w-prose leading-relaxed text-base-content/80">
+        The attackers have spent their tempo walling the north. One step south puts the king on an open edge with a clear road to two corners at once, and a single attacker can only close one door.
+      </p>
+
+      <ol class="mt-8 max-w-prose border-y border-base-300 [&>li+li]:border-t [&>li+li]:border-base-300">
+        <li class="grid grid-cols-[3rem_6.5rem_1fr] items-baseline gap-x-3 py-4 sm:grid-cols-[3rem_7rem_1fr]">
+          <span class="font-display text-xl text-base-content/60">1.</span>
+          <span class="font-mono text-base font-semibold">d3&ndash;d1!</span>
+          <span class="text-sm leading-relaxed text-base-content/80">The king reaches the edge. a1 and g1 are both threatened.</span>
+        </li>
+        <li class="grid grid-cols-[3rem_6.5rem_1fr] items-baseline gap-x-3 py-4 sm:grid-cols-[3rem_7rem_1fr]">
+          <span class="font-display text-xl text-base-content/60">1&hellip;</span>
+          <span class="font-mono text-base">b6&ndash;b1</span>
+          <span class="text-sm leading-relaxed text-base-content/80">Black closes the western road.</span>
+        </li>
+        <li class="grid grid-cols-[3rem_6.5rem_1fr] items-baseline gap-x-3 py-4 sm:grid-cols-[3rem_7rem_1fr]">
+          <span class="font-display text-xl text-base-content/60">2.</span>
+          <span class="font-mono text-base font-semibold">d1&ndash;g1</span>
+          <span class="text-sm leading-relaxed text-base-content/80">And the king walks out of the other door. Defenders win.</span>
+        </li>
+      </ol>
+      <p class="mt-3 max-w-prose text-sm text-base-content/70">Also <span class="font-mono">1&hellip; f4&ndash;f1 2. d1&ndash;a1</span>, with the same result.</p>
+
+      <div class="collapse collapse-plus mt-6 max-w-prose rounded-none border-b border-base-300">
+        <input type="checkbox" aria-label="Why the attackers cannot defend">
+        <div class="collapse-title px-0 font-display text-xl font-semibold">Why the attackers cannot defend</div>
+        <div class="collapse-content px-0 text-sm leading-relaxed text-base-content/80">
+          <p>Corners are restricted squares, so no attacker may stand on a1 or g1 to block them. Capturing the king on d1 needs attackers on both c1 and e1, which is two moves. With one reply available, Black can block a single side, never both. Spotting this fork early is the theme of Lesson VII in the curriculum.</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="#position" class="btn btn-sm btn-outline">Solve it on the board</a>
+        <a href="#position" class="link link-hover text-sm">Open in the replay viewer</a>
+      </div>
+      <div class="mt-8 flex items-center gap-3 text-sm text-base-content/70">
+        <div class="avatar avatar-placeholder">
+          <div class="w-9 rounded-full bg-base-300 text-base-content"><span class="text-xs font-medium">SD</span></div>
+        </div>
+        <p>Set by the Taflhouse study desk. A new position appears each morning at 07:00 UTC.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ k11 / The catalogue ============ -->
+<section id="catalogue" aria-labelledby="catalogue-title" class="scroll-mt-4 border-t border-base-300 bg-base-200">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <header class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="flex items-start gap-4 lg:col-span-7">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k11</span>
+        <h2 id="catalogue-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">A catalogue of boards</h2>
+      </div>
+      <p class="max-w-md leading-relaxed text-base-content/80 lg:col-span-5 lg:justify-self-end lg:pt-3">
+        Nine boards from one family, from the seven-square Irish game to the nineteen-square board of a monastic manuscript. Each opens against a person or the engine.
+      </p>
+    </header>
+
+    <div class="mt-12 max-w-full overflow-x-auto border-y border-base-content/20">
+      <table class="table table-md">
+        <caption class="sr-only">Board variants available on Taflhouse</caption>
+        <thead>
+          <tr class="border-base-content/20 text-xs uppercase tracking-[0.14em] text-base-content/60">
+            <th scope="col" class="w-14">No.</th>
+            <th scope="col">Board</th>
+            <th scope="col" class="w-24">Grid</th>
+            <th scope="col" class="max-md:hidden">Provenance</th>
+            <th scope="col" class="max-lg:hidden">In a sentence</th>
+            <th scope="col" class="text-right"><span class="sr-only">Action</span></th>
+          </tr>
+        </thead>
+        <tbody class="[&>tr]:border-base-300 [&>tr:hover]:bg-base-100">
+          <tr>
+            <td class="font-display text-xl text-base-content/60">I</td>
+            <th scope="row" class="font-display text-xl font-semibold">Brandubh</th>
+            <td class="tabular-nums">7&times;7</td>
+            <td class="max-md:hidden">Ireland</td>
+            <td class="text-base-content/75 max-lg:hidden">Quick and sharp; a game over a cup of tea.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Brandubh">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">II</td>
+            <th scope="row" class="font-display text-xl font-semibold">Tablut</th>
+            <td class="tabular-nums">9&times;9</td>
+            <td class="max-md:hidden">S&aacute;pmi, recorded by Linnaeus, 1732</td>
+            <td class="text-base-content/75 max-lg:hidden">The northern game, with a throne that changes the endgame.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Tablut">Play</a></td>
+          </tr>
+          <tr class="bg-base-100">
+            <td class="font-display text-xl text-base-content/60">III</td>
+            <th scope="row" class="font-display text-xl font-semibold">Hnefatafl <span class="badge badge-sm badge-outline ml-2 hidden whitespace-nowrap align-middle font-sans font-medium sm:inline-flex">House standard</span></th>
+            <td class="tabular-nums">11&times;11</td>
+            <td class="max-md:hidden">Copenhagen rules, modern</td>
+            <td class="text-base-content/75 max-lg:hidden">Shield walls, edge forts and the tournament ruleset.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Hnefatafl">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">IV</td>
+            <th scope="row" class="font-display text-xl font-semibold">Line</th>
+            <td class="tabular-nums">11&times;11</td>
+            <td class="max-md:hidden">Linear opening formation</td>
+            <td class="text-base-content/75 max-lg:hidden">Same board, attackers drawn up in ranks rather than T-shapes.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Line">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">V</td>
+            <th scope="row" class="font-display text-xl font-semibold">Tawlbwrdd</th>
+            <td class="tabular-nums">11&times;11</td>
+            <td class="max-md:hidden">Wales</td>
+            <td class="text-base-content/75 max-lg:hidden">The Welsh &lsquo;throw board&rsquo;, with a crowded centre.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Tawlbwrdd">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">VI</td>
+            <th scope="row" class="font-display text-xl font-semibold">Lewis</th>
+            <td class="tabular-nums">11&times;11</td>
+            <td class="max-md:hidden">Outer Hebrides</td>
+            <td class="text-base-content/75 max-lg:hidden">An island variant with its own defensive shape.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Lewis">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">VII</td>
+            <th scope="row" class="font-display text-xl font-semibold">Parlett</th>
+            <td class="tabular-nums">13&times;13</td>
+            <td class="max-md:hidden">Modern design, David Parlett</td>
+            <td class="text-base-content/75 max-lg:hidden">More room to manoeuvre; long plans reward patience.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Parlett">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">VIII</td>
+            <th scope="row" class="font-display text-xl font-semibold">Walker</th>
+            <td class="tabular-nums">15&times;15</td>
+            <td class="max-md:hidden">Modern design, Damian Walker</td>
+            <td class="text-base-content/75 max-lg:hidden">A broad field for those who find 11&times;11 too tight.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Walker">Play</a></td>
+          </tr>
+          <tr>
+            <td class="font-display text-xl text-base-content/60">IX</td>
+            <th scope="row" class="font-display text-xl font-semibold">Alea Evangelii</th>
+            <td class="tabular-nums">19&times;19</td>
+            <td class="max-md:hidden">Medieval manuscript, Corpus Christi College</td>
+            <td class="text-base-content/75 max-lg:hidden">The great board, with widened corners for the king.</td>
+            <td class="text-right"><a href="#catalogue" class="link link-hover text-sm whitespace-nowrap" aria-label="Play Alea Evangelii">Play</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a1 / Fixtures ============ -->
+<section id="fixtures" aria-labelledby="fixtures-title" class="scroll-mt-4">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+    <div class="min-w-0 lg:col-span-8">
+      <div class="flex items-start gap-4">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a1</span>
+        <div>
+          <h2 id="fixtures-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Fixtures</h2>
+          <p class="mt-1 text-base-content/70">Autumn season, 2026. All times UTC.</p>
+        </div>
+      </div>
+
+      <ul class="mt-10 border-t border-base-content/20">
+        <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-2 border-b border-base-300 py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1">
+            <div class="font-display text-4xl font-semibold leading-none lining-nums tabular-nums">31</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/60">Oct &middot; Sat</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-semibold">The Samhain Open</h3>
+            <p class="text-sm text-base-content/75">Hnefatafl 11&times;11 &middot; Swiss, five rounds &middot; 18:00 &middot; <span class="tabular-nums">22 of 32</span> seats taken</p>
+          </div>
+          <div class="flex items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-soft badge-success">Registration open</span>
+            <a href="#fixtures" class="link text-sm" aria-label="Enter the Samhain Open">Enter</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-2 border-b border-base-300 py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1">
+            <div class="font-display text-4xl font-semibold leading-none lining-nums tabular-nums">03</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/60">Nov &middot; Tue</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-semibold">Club Championship, Round 3</h3>
+            <p class="text-sm text-base-content/75">Hnefatafl 11&times;11 &middot; Round robin &middot; 19:30 &middot; 8 players</p>
+          </div>
+          <div class="flex items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-ghost">In progress</span>
+            <a href="#fixtures" class="link text-sm" aria-label="Follow the Club Championship standings">Standings</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-2 border-b border-base-300 py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1">
+            <div class="font-display text-4xl font-semibold leading-none lining-nums tabular-nums">08</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/60">Nov &middot; Sun</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-semibold">Brandubh Blitz Ladder</h3>
+            <p class="text-sm text-base-content/75">Brandubh 7&times;7 &middot; 5 min + 3 s &middot; 16:00 &middot; <span class="tabular-nums">40 of 64</span> seats taken</p>
+          </div>
+          <div class="flex items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-soft badge-success">Registration open</span>
+            <a href="#fixtures" class="link text-sm" aria-label="Enter the Brandubh Blitz Ladder">Enter</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-2 border-b border-base-300 py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1">
+            <div class="font-display text-4xl font-semibold leading-none lining-nums tabular-nums">12</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/60">Nov &middot; Thu</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-semibold">Tablut Winter Circle</h3>
+            <p class="text-sm text-base-content/75">Tablut 9&times;9 &middot; Private &middot; Joined by invite link only</p>
+          </div>
+          <div class="flex items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-outline">Invitation only</span>
+          </div>
+        </li>
+      </ul>
+      <p class="mt-4 text-sm text-base-content/65">Clocks and forfeits are kept by the house, not the honour system. Private tournaments never appear on this card.</p>
+    </div>
+
+    <aside class="flex min-w-0 flex-col gap-10 lg:col-span-4 lg:border-l lg:border-base-300 lg:pl-10" aria-label="Ladder and hosting">
+      <div>
+        <h3 class="font-display text-2xl font-semibold">The ladder</h3>
+        <p class="text-xs text-base-content/60">Hnefatafl 11&times;11 &middot; sample ratings</p>
+        <div class="mt-4 max-w-full overflow-x-auto">
+          <table class="table table-sm">
+            <caption class="sr-only">Top five players by rating</caption>
+            <thead><tr class="text-xs text-base-content/60"><th scope="col" class="pl-0">#</th><th scope="col">Player</th><th scope="col" class="pr-0 text-right">Rating</th></tr></thead>
+            <tbody class="[&>tr]:border-base-300">
+              <tr><td class="pl-0 tabular-nums text-base-content/60">1</td><th scope="row" class="font-medium">Signe Holmqvist</th><td class="pr-0 text-right tabular-nums">2,148</td></tr>
+              <tr><td class="pl-0 tabular-nums text-base-content/60">2</td><th scope="row" class="font-medium">Ciar&aacute;n Mac Giolla</th><td class="pr-0 text-right tabular-nums">2,091</td></tr>
+              <tr><td class="pl-0 tabular-nums text-base-content/60">3</td><th scope="row" class="font-medium">Aleksander Berg</th><td class="pr-0 text-right tabular-nums">2,036</td></tr>
+              <tr><td class="pl-0 tabular-nums text-base-content/60">4</td><th scope="row" class="font-medium">Ingrid Sol&aacute;s</th><td class="pr-0 text-right tabular-nums">1,987</td></tr>
+              <tr><td class="pl-0 tabular-nums text-base-content/60">5</td><th scope="row" class="font-medium">Tom&aacute;s Ruane</th><td class="pr-0 text-right tabular-nums">1,962</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a href="#fixtures" class="link link-hover mt-3 inline-block text-sm">See the full ladder</a>
+      </div>
+
+      <div class="card card-border border-base-300 bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title font-display text-2xl">Host a private table</h3>
+          <p class="text-sm leading-relaxed text-base-content/80">Run a tournament for your own circle. It stays hidden from the fixture card, and players join with the invite link you send them.</p>
+          <div class="card-actions mt-2">
+            <a href="#fixtures" class="btn btn-sm btn-outline">Create a tournament</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ k1 / Curriculum ============ -->
+<section id="curriculum" aria-labelledby="curriculum-title" class="scroll-mt-4 border-t border-base-300 bg-base-200">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+    <div class="lg:col-span-4">
+      <div class="flex items-start gap-4">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+        <h2 id="curriculum-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">A course of study</h2>
+      </div>
+      <p class="mt-6 max-w-sm leading-relaxed text-base-content/80">Seven interactive lessons in three terms. Each one sets a position on the board and asks you to find the move before it explains it.</p>
+      <p class="mt-4 text-sm text-base-content/65">Free, no account required. Progress is kept when you sign in.</p>
+      <a href="#curriculum" class="btn btn-sm btn-outline mt-6">Begin Lesson I</a>
+    </div>
+
+    <div class="min-w-0 lg:col-span-8">
+      <div class="join join-vertical w-full border-y border-base-content/20">
+        <div class="collapse collapse-arrow join-item rounded-none border-b border-base-300">
+          <input type="radio" name="curriculum-terms" checked="checked" aria-label="Term I, Foundations">
+          <div class="collapse-title pl-0 pr-10">
+            <span class="font-display text-2xl font-semibold">Term I &middot; Foundations</span>
+            <span class="block text-sm text-base-content/60 sm:ml-2 sm:inline">3 lessons &middot; 20 min</span>
+          </div>
+          <div class="collapse-content px-0">
+            <ol class="[&>li+li]:border-t [&>li+li]:border-base-300">
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">I</span><span class="flex-1">The board, the throne and the four corners</span><span class="text-sm tabular-nums text-base-content/60">6 min</span></li>
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">II</span><span class="flex-1">How every piece moves, like a rook</span><span class="text-sm tabular-nums text-base-content/60">5 min</span></li>
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">III</span><span class="flex-1">Custodial capture: the sandwich</span><span class="text-sm tabular-nums text-base-content/60">9 min</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="collapse collapse-arrow join-item rounded-none border-b border-base-300">
+          <input type="radio" name="curriculum-terms" aria-label="Term II, The middle game">
+          <div class="collapse-title pl-0 pr-10">
+            <span class="font-display text-2xl font-semibold">Term II &middot; The middle game</span>
+            <span class="block text-sm text-base-content/60 sm:ml-2 sm:inline">2 lessons &middot; 22 min</span>
+          </div>
+          <div class="collapse-content px-0">
+            <ol class="[&>li+li]:border-t [&>li+li]:border-base-300">
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">IV</span><span class="flex-1">The shield wall, and capturing along the edge</span><span class="text-sm tabular-nums text-base-content/60">10 min</span></li>
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">V</span><span class="flex-1">Edge forts: the king who cannot be taken</span><span class="text-sm tabular-nums text-base-content/60">12 min</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="collapse collapse-arrow join-item rounded-none">
+          <input type="radio" name="curriculum-terms" aria-label="Term III, Endings">
+          <div class="collapse-title pl-0 pr-10">
+            <span class="font-display text-2xl font-semibold">Term III &middot; Endings</span>
+            <span class="block text-sm text-base-content/60 sm:ml-2 sm:inline">2 lessons &middot; 18 min</span>
+          </div>
+          <div class="collapse-content px-0">
+            <ol class="[&>li+li]:border-t [&>li+li]:border-base-300">
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">VI</span><span class="flex-1">Surrounding the defenders completely</span><span class="text-sm tabular-nums text-base-content/60">8 min</span></li>
+              <li class="flex items-baseline gap-4 py-3"><span class="w-8 shrink-0 font-display text-lg text-base-content/60">VII</span><span class="flex-1">The king&rsquo;s fork, and other double threats</span><span class="text-sm tabular-nums text-base-content/60">10 min</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Closing: the meadow ============ -->
+<section aria-labelledby="closing-title" class="bg-neutral text-neutral-content">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:items-end lg:px-8">
+    <figure class="lg:col-span-8">
+      <blockquote class="font-display text-4xl font-medium italic leading-[1.1] sm:text-6xl">
+        <p>&ldquo;They played tafl in the meadow and were merry.&rdquo;</p>
+      </blockquote>
+      <figcaption class="mt-6 text-sm text-neutral-content/70">V&#491;lusp&aacute;, stanza 8</figcaption>
+    </figure>
+    <div class="lg:col-span-4 lg:justify-self-end">
+      <h2 id="closing-title" class="font-display text-2xl font-semibold">Take a seat</h2>
+      <p class="mt-2 max-w-xs text-sm text-neutral-content/75">A board is set. Play the engine, or send a code to a friend.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button class="btn btn-accent" onclick="newGameModal.showModal()">New game</button>
+        <a href="#join-form" class="btn btn-ghost text-neutral-content">Join by code</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer sm:footer-horizontal mx-auto max-w-7xl gap-y-8 px-4 py-12 text-sm sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">A clubroom for Hnefatafl and its regional variants. Played in the browser, no download.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="#main" class="link link-hover">New game</a>
+    <a href="#join-form" class="link link-hover">Join by code</a>
+    <a href="#catalogue" class="link link-hover">Variants</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="#fixtures" class="link link-hover">Tournaments</a>
+    <a href="#curriculum" class="link link-hover">Learn</a>
+    <a href="#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="#main" class="link link-hover">Rules of conduct</a>
+    <a href="#main" class="link link-hover">Privacy</a>
+    <a href="#main" class="link link-hover">Contact</a>
+  </nav>
+</footer>
+
+<!-- ============ New game dialog ============ -->
+<dialog id="newGameModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="new-game-title">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close">&times;</button>
+    </form>
+    <h3 id="new-game-title" class="font-display text-3xl font-semibold">New game</h3>
+    <form id="new-game-form" class="mt-4 flex flex-col gap-5">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Opponent</legend>
+        <div class="join w-full">
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="engine" aria-label="Engine" checked>
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="live" aria-label="Live opponent">
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="local" aria-label="Same screen">
+        </div>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label" for="ng-variant">Board</label>
+        <select id="ng-variant" name="variant" class="select w-full">
+          <option>Brandubh, 7&times;7</option>
+          <option>Tablut, 9&times;9</option>
+          <option selected>Hnefatafl (Copenhagen), 11&times;11</option>
+          <option>Line, 11&times;11</option>
+          <option>Tawlbwrdd, 11&times;11</option>
+          <option>Lewis, 11&times;11</option>
+          <option>Parlett, 13&times;13</option>
+          <option>Walker, 15&times;15</option>
+          <option>Alea Evangelii, 19&times;19</option>
+        </select>
+      </fieldset>
+      <p id="new-game-status" class="text-sm text-base-content/70" role="status" aria-live="polite">You play the defenders. The engine thinks for about two seconds a move.</p>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="newGameModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Sit down</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Join confirmation dialog ============ -->
+<dialog id="joinModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="join-title">
+  <div class="modal-box">
+    <h3 id="join-title" class="font-display text-3xl font-semibold">Table <span id="join-code" class="font-mono text-2xl tracking-[0.2em]"></span></h3>
+    <p class="py-4 text-sm leading-relaxed text-base-content/80">Looking for the table&hellip; In the live app this seats you opposite your host and the game begins on their first move. If the code has expired, ask them to send a fresh one.</p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm">Close</button></form>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+  (function () {
+    var joinForm = document.getElementById('join-form');
+    var code = document.getElementById('invite-code');
+    joinForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!code.checkValidity()) { code.reportValidity(); code.focus(); return; }
+      document.getElementById('join-code').textContent = code.value.toUpperCase();
+      document.getElementById('joinModal').showModal();
+    });
+
+    var ngForm = document.getElementById('new-game-form');
+    var status = document.getElementById('new-game-status');
+    var copy = {
+      engine: 'You play the defenders. The engine thinks for about two seconds a move.',
+      live: 'We will seat you with the next player looking for this board, or give you a code to send.',
+      local: 'Two players, one screen. Pass the device after each move.'
+    };
+    ngForm.addEventListener('change', function (e) {
+      if (e.target.name === 'opponent') status.textContent = copy[e.target.value];
+    });
+    ngForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.textContent = 'Setting the board for ' + ngForm.variant.value + '… (mockup: the live app opens the game here).';
+    });
+  })();
+</script>
+</body>
+</html>

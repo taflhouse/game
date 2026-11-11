@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taflhouse</title>
+<meta name="description" content="Taflhouse: Hnefatafl and eight related tafl games in the browser. Play the engine, play people live, join by invite code, enter tournaments and work through interactive lessons.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflhouse-theme'); } catch (e) {}
+    if (t !== 'nordic-light' && t !== 'nordic-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'nordic-dark' : 'nordic-light'; } catch (e) { t = 'nordic-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/themes.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+</style>
+<style>
+  :where(:root),
+  [data-theme="nordic-light"] {
+    color-scheme: light;
+    --color-base-100: oklch(98.6% 0.003 90);
+    --color-base-200: oklch(93.6% 0.017 82);
+    --color-base-300: oklch(88.5% 0.02 80);
+    --color-base-content: oklch(22% 0.016 252);
+    --color-primary: oklch(43% 0.09 245);
+    --color-primary-content: oklch(98.5% 0.004 245);
+    --color-secondary: oklch(34% 0.018 252);
+    --color-secondary-content: oklch(98% 0.003 90);
+    --color-accent: oklch(43% 0.09 245);
+    --color-accent-content: oklch(98.5% 0.004 245);
+    --color-neutral: oklch(23% 0.016 252);
+    --color-neutral-content: oklch(97% 0.004 90);
+    --color-info: oklch(48% 0.09 240);
+    --color-info-content: oklch(98% 0.004 240);
+    --color-success: oklch(47% 0.09 158);
+    --color-success-content: oklch(98% 0.005 158);
+    --color-warning: oklch(76% 0.13 78);
+    --color-warning-content: oklch(23% 0.04 70);
+    --color-error: oklch(51% 0.16 27);
+    --color-error-content: oklch(98% 0.005 27);
+    --radius-selector: 1rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+  }
+  :root:has(input.theme-controller[value="nordic-dark"]:checked),
+  [data-theme="nordic-dark"] {
+    color-scheme: dark;
+    --color-base-100: oklch(19.5% 0.012 250);
+    --color-base-200: oklch(15.5% 0.011 250);
+    --color-base-300: oklch(27% 0.014 250);
+    --color-base-content: oklch(93% 0.007 90);
+    --color-primary: oklch(75% 0.095 235);
+    --color-primary-content: oklch(19% 0.035 245);
+    --color-secondary: oklch(82% 0.012 250);
+    --color-secondary-content: oklch(19% 0.012 250);
+    --color-accent: oklch(75% 0.095 235);
+    --color-accent-content: oklch(19% 0.035 245);
+    --color-neutral: oklch(12% 0.01 250);
+    --color-neutral-content: oklch(93% 0.007 90);
+    --color-info: oklch(75% 0.095 235);
+    --color-info-content: oklch(19% 0.035 245);
+    --color-success: oklch(76% 0.1 158);
+    --color-success-content: oklch(20% 0.035 158);
+    --color-warning: oklch(83% 0.12 82);
+    --color-warning-content: oklch(22% 0.04 70);
+    --color-error: oklch(71% 0.14 27);
+    --color-error-content: oklch(19% 0.04 27);
+    --radius-selector: 1rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+  }
+</style>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Navigation ============ -->
+<header class="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur-sm">
+  <nav class="navbar mx-auto min-h-14 max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="#main" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-base-content)" aria-label="Taflhouse, home">
+        <!-- Mark: the board reduced to its four exits and the king -->
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill="none" class="stroke-(--color-base-content)" stroke-width="1.5"/>
+          <g class="fill-(--color-base-content)"><rect x="4" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/></g>
+          <path d="M12 8.2 15.8 12 12 15.8 8.2 12Z" class="fill-(--color-primary)"/>
+        </svg>
+        <span class="font-display text-xl font-medium tracking-tight">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="#daily">Daily position</a></li>
+        <li><a href="#boards">Boards</a></li>
+        <li><a href="#tournaments">Tournaments</a></li>
+        <li><a href="#learn">Learn</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <span class="hidden items-center gap-2 text-sm text-base-content/70 xl:flex">
+        <span class="status status-success" aria-hidden="true"></span>
+        <span><span class="tabular-nums">214</span> playing <span class="text-base-content/70">(sample)</span></span>
+      </span>
+      <label class="swap swap-rotate btn btn-ghost btn-sm btn-square" title="Switch light or dark theme">
+        <input id="theme-toggle" type="checkbox" class="theme-controller" value="nordic-dark" aria-label="Dark theme">
+        <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+      </label>
+      <a href="#signin" class="btn btn-ghost btn-sm">Sign in</a>
+      <button class="btn btn-ghost btn-sm lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="dropdown dropdown-end menu z-40 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="#daily">Daily position</a></li>
+        <li><a href="#boards">Boards</a></li>
+        <li><a href="#tournaments">Tournaments</a></li>
+        <li><a href="#learn">Learn</a></li>
+        <li class="mt-1 border-t border-base-300 pt-1"><span class="pointer-events-none text-base-content/70"><span class="status status-success" aria-hidden="true"></span> 214 playing (sample)</span></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ Hero ============ -->
+<section id="play" class="hero scroll-mt-16" aria-labelledby="hero-title">
+  <div class="hero-content mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
+    <div class="min-w-0 lg:col-span-6">
+      <h1 id="hero-title" class="font-display text-[2.6rem] font-normal leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[3.4rem] xl:text-[4rem]">
+        <span class="block transition-[opacity,translate] duration-700 ease-out starting:translate-y-3 starting:opacity-0">Twenty-four attackers.</span>
+        <span class="block transition-[opacity,translate] delay-100 duration-700 ease-out starting:translate-y-3 starting:opacity-0">Twelve defenders.</span>
+        <span class="block italic text-primary transition-[opacity,translate] delay-200 duration-700 ease-out starting:translate-y-3 starting:opacity-0">One king, four corners.</span>
+      </h1>
+      <p class="mt-6 max-w-md text-base leading-relaxed text-base-content/80 sm:text-lg">
+        Hnefatafl and eight of its relatives, played in the browser. Take on the engine, play someone live, or send a friend a code.
+      </p>
+
+      <div class="mt-9 max-w-md">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button class="btn btn-primary btn-lg sm:px-8" onclick="newGameModal.showModal()">
+            New game
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="text-sm text-base-content/70">No account needed.</p>
+        </div>
+
+        <form id="join-form" class="mt-8 border-t border-base-300 pt-6" novalidate>
+          <label for="invite-code" class="text-sm font-medium">Have an invite code?</label>
+          <div class="join mt-2 w-full">
+            <input id="invite-code" name="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="off"
+              class="input validator join-item w-full font-mono lowercase tracking-[0.2em]"
+              placeholder="3f9a1c07" required pattern="[A-Fa-f0-9]{8}" minlength="8" maxlength="8"
+              title="Eight characters, letters a to f and numbers" aria-describedby="invite-hint">
+            <button type="submit" class="btn join-item">Join by code</button>
+          </div>
+          <p id="invite-hint" class="validator-hint mt-1.5 text-xs">Eight characters, letters a&ndash;f and numbers, as sent by your opponent.</p>
+        </form>
+      </div>
+    </div>
+
+    <figure class="min-w-0 lg:col-span-6 xl:col-span-6 xl:col-start-7">
+      <div class="mx-auto w-full max-w-[34rem]">
+{{HERO_BOARD}}
+      </div>
+      <figcaption class="mx-auto mt-6 max-w-[34rem]">
+        <p class="text-sm text-base-content/70">Copenhagen Hnefatafl, 11&times;11, opening position. Attackers move first.</p>
+        <dl class="mt-4 grid grid-cols-2 border-t border-base-300 text-sm sm:grid-cols-4">
+          <div class="flex items-center gap-2 border-b border-base-300 py-3 pr-2 sm:border-b-0">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><circle cx="8" cy="8" r="5.5" class="fill-(--color-base-content)"/></svg>
+            <dt class="text-base-content/70">Attackers</dt><dd class="ml-auto font-medium tabular-nums sm:ml-0">24</dd>
+          </div>
+          <div class="flex items-center gap-2 border-b border-base-300 py-3 pr-2 sm:border-b-0">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" class="stroke-(--color-base-content)" stroke-width="1.6"/></svg>
+            <dt class="text-base-content/70">Defenders</dt><dd class="ml-auto font-medium tabular-nums sm:ml-0">12</dd>
+          </div>
+          <div class="flex items-center gap-2 py-3 pr-2">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><circle cx="8" cy="8" r="6" class="fill-(--color-primary)"/><path d="M8 5.3 10.7 8 8 10.7 5.3 8Z" class="fill-(--color-primary-content)"/></svg>
+            <dt class="text-base-content/70">King</dt><dd class="ml-auto font-medium tabular-nums sm:ml-0">1</dd>
+          </div>
+          <div class="flex items-center gap-2 py-3 pr-2">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><rect x="2" y="2" width="12" height="12" class="fill-(--color-primary)" fill-opacity=".14"/><rect x="4.5" y="4.5" width="7" height="7" fill="none" class="stroke-(--color-primary)" stroke-width="1.25"/></svg>
+            <dt class="text-base-content/70">Exits</dt><dd class="ml-auto font-medium tabular-nums sm:ml-0">4</dd>
+          </div>
+        </dl>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Figures + what's in the house ============ -->
+<section aria-label="Site figures" class="border-y border-base-300 bg-base-200/60">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="stats stats-vertical w-full rounded-none bg-transparent sm:stats-horizontal">
+      <div class="stat px-0 sm:px-6 sm:first:pl-0">
+        <div class="stat-title text-base-content/70">Playing now</div>
+        <div class="stat-value font-display text-4xl font-normal tabular-nums">214</div>
+        <div class="stat-desc text-base-content/70">38 games in progress</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title text-base-content/70">Games this week</div>
+        <div class="stat-value font-display text-4xl font-normal tabular-nums">3,412</div>
+        <div class="stat-desc text-base-content/70">61% on 11&times;11 boards</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title text-base-content/70">Boards</div>
+        <div class="stat-value font-display text-4xl font-normal tabular-nums">9</div>
+        <div class="stat-desc text-base-content/70">From 7&times;7 to 19&times;19</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title text-base-content/70">Top rating</div>
+        <div class="stat-value font-display text-4xl font-normal tabular-nums">2,148</div>
+        <div class="stat-desc text-base-content/70">Copenhagen ladder</div>
+      </div>
+    </div>
+    <p class="border-t border-base-300 py-3 text-xs text-base-content/70">Player counts, games and ratings are sample figures for this mockup. The board count is real.</p>
+  </div>
+</section>
+
+<section aria-labelledby="house-title" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+    <div class="lg:col-span-4">
+      <h2 id="house-title" class="font-display text-3xl font-normal leading-tight tracking-tight sm:text-4xl">Every way to sit at the board</h2>
+      <p class="mt-4 max-w-sm leading-relaxed text-base-content/70">Against the engine when you want to practise, against people when you want a game, and on one screen when the other player is beside you.</p>
+    </div>
+    <ul class="grid grid-cols-1 border-t border-base-300 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+      <li class="border-b border-base-300 py-6 sm:pr-6">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M10 2.5v3M14 2.5v3M10 18.5v3M14 18.5v3M2.5 10h3M2.5 14h3M18.5 10h3M18.5 14h3"/></svg>
+        <h3 class="mt-4 font-medium">Play the engine</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">A searching opponent that plays either side, on every board.</p>
+      </li>
+      <li class="border-b border-base-300 py-6 sm:pl-6 lg:px-6">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M13.5 15c.9-.4 1.9-.5 3-.5 2.7 0 4.9 1.5 5 4.5"/></svg>
+        <h3 class="mt-4 font-medium">Live games</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">Real-time play against people, rated or casual, with clocks.</p>
+      </li>
+      <li class="border-b border-base-300 py-6 sm:pr-6 lg:pl-6 lg:pr-0">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12 6.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>
+        <h3 class="mt-4 font-medium">Invite codes</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">Send a code or a QR link; your friend sits down opposite you.</p>
+      </li>
+      <li class="border-b border-base-300 py-6 sm:pl-6 lg:border-b-0 lg:pl-0 lg:pr-6">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16v4"/></svg>
+        <h3 class="mt-4 font-medium">Local practice</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">Two players, one screen. Pass the device after each move.</p>
+      </li>
+      <li class="border-b border-base-300 py-6 sm:pr-6 lg:border-b-0 lg:px-6">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M6 20.5V13M11 20.5V8M16 20.5v-5M20 4l-5 4-4-2.5L4 9"/></svg>
+        <h3 class="mt-4 font-medium">Ratings &amp; profiles</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">A rating per board, a public profile and your full game record.</p>
+      </li>
+      <li class="py-6 sm:pl-6 lg:pl-6">
+        <svg class="size-5 text-base-content/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8H8"/><path d="M12 8v4l2.5 2"/></svg>
+        <h3 class="mt-4 font-medium">Replays</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">Step back through any finished game, move by move.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ Daily position ============ -->
+<section id="daily" aria-labelledby="daily-title" class="scroll-mt-16 border-t border-base-300">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-8 lg:px-8">
+    <article class="min-w-0 lg:col-span-6 lg:row-start-1 xl:col-span-5" aria-labelledby="daily-title">
+      <p class="font-mono text-xs text-base-content/70">Tue 27 Oct 2026 &middot; Brandubh 7&times;7</p>
+      <h2 id="daily-title" class="mt-3 font-display text-4xl font-normal leading-tight tracking-tight sm:text-5xl">Daily position</h2>
+      <p class="mt-4 max-w-prose text-lg leading-relaxed text-base-content/80">Defenders to move and win in two.</p>
+      <p class="mt-3 max-w-prose leading-relaxed text-base-content/70">
+        The attackers have spent their tempo walling the north. One step south puts the king on an open edge with a road to two corners at once, and a single attacker can only close one of them.
+      </p>
+
+      <ol class="mt-8 max-w-prose border-y border-base-300 [&>li+li]:border-t [&>li+li]:border-(--color-base-300)" aria-label="Solution">
+        <li class="grid grid-cols-[2.25rem_5.5rem_1fr] items-baseline gap-x-3 py-3.5 sm:grid-cols-[2.5rem_6rem_1fr]">
+          <span class="font-mono text-sm text-base-content/70">1.</span>
+          <span class="font-mono text-base font-semibold text-primary">d3&ndash;d1!</span>
+          <span class="text-sm leading-relaxed text-base-content/80">The king reaches the edge. a1 and g1 are both threatened.</span>
+        </li>
+        <li class="grid grid-cols-[2.25rem_5.5rem_1fr] items-baseline gap-x-3 py-3.5 sm:grid-cols-[2.5rem_6rem_1fr]">
+          <span class="font-mono text-sm text-base-content/70">1&hellip;</span>
+          <span class="font-mono text-base">b6&ndash;b1</span>
+          <span class="text-sm leading-relaxed text-base-content/80">The attackers close the western road.</span>
+        </li>
+        <li class="grid grid-cols-[2.25rem_5.5rem_1fr] items-baseline gap-x-3 py-3.5 sm:grid-cols-[2.5rem_6rem_1fr]">
+          <span class="font-mono text-sm text-base-content/70">2.</span>
+          <span class="font-mono text-base font-semibold text-primary">d1&ndash;g1</span>
+          <span class="text-sm leading-relaxed text-base-content/80">The king leaves by the other corner. Defenders win.</span>
+        </li>
+      </ol>
+      <p class="mt-3 text-sm text-base-content/70">Or <span class="font-mono">1&hellip; f4&ndash;f1 2. d1&ndash;a1</span>, with the same result.</p>
+
+      <div class="collapse collapse-plus mt-6 max-w-prose rounded-box border border-base-300">
+        <input type="checkbox" aria-label="Why the attackers cannot defend">
+        <div class="collapse-title text-sm font-medium">Why the attackers cannot defend</div>
+        <div class="collapse-content text-sm leading-relaxed text-base-content/80">
+          <p>Corners are restricted squares, so no attacker may stand on a1 or g1 to block them. Capturing the king on d1 needs attackers on both c1 and e1, which takes two moves. With one reply, the attackers can block one road, never both.</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="#daily" class="btn">Solve it on the board</a>
+        <a href="#daily" class="link link-hover text-sm">Open in the replay viewer</a>
+      </div>
+      <p class="mt-6 text-xs text-base-content/70">A new position each morning at 07:00 UTC. Sample puzzle for this mockup.</p>
+    </article>
+
+    <figure class="min-w-0 lg:col-span-6 lg:col-start-7 lg:row-start-1 xl:col-span-5 xl:col-start-8">
+      <div class="mx-auto w-full max-w-md lg:sticky lg:top-24">
+{{DAILY_BOARD}}
+        <figcaption class="mt-4 text-sm text-base-content/70">King on d3; the first rank is empty. The arrow is the move to find.</figcaption>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Boards ============ -->
+<section id="boards" aria-labelledby="boards-title" class="scroll-mt-16 border-t border-base-300">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <header class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-8">
+      <h2 id="boards-title" class="font-display text-4xl font-normal leading-tight tracking-tight sm:text-5xl lg:col-span-6">Nine boards, one family</h2>
+      <p class="max-w-md leading-relaxed text-base-content/70 lg:col-span-5 lg:col-start-8 lg:self-end">
+        From the seven-square Irish game to the nineteen-square board of a medieval manuscript. Every one opens against a person or the engine.
+      </p>
+    </header>
+
+    <div class="mt-10 max-w-full overflow-x-auto border-t border-base-content/80">
+      <table class="table table-sm">
+        <caption class="sr-only">Board variants available on Taflhouse</caption>
+        <thead>
+          <tr class="border-base-300 text-xs text-base-content/70">
+            <th scope="col" class="w-32 font-medium">Grid</th>
+            <th scope="col" class="font-medium">Board</th>
+            <th scope="col" class="font-medium max-md:hidden">Origin</th>
+            <th scope="col" class="font-medium max-sm:hidden">Character</th>
+            <th scope="col" class="w-16 text-right font-medium"><span class="sr-only">Action</span></th>
+          </tr>
+        </thead>
+        <tbody class="[&>tr]:border-(--color-base-300)">
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[14px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">7&times;7</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Brandubh</th>
+            <td class="text-base-content/70 max-md:hidden">Ireland</td>
+            <td class="text-base-content/80 max-sm:hidden">Quick and sharp; a game in ten minutes.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Brandubh">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[18px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">9&times;9</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Tablut</th>
+            <td class="text-base-content/70 max-md:hidden">S&aacute;pmi, recorded by Linnaeus, 1732</td>
+            <td class="text-base-content/80 max-sm:hidden">The northern game, with a throne that shapes the endgame.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Tablut">Play</a></td>
+          </tr>
+          <tr class="bg-base-200/60">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[22px] rounded-[2px] border-[1.5px] border-base-content" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">11&times;11</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Copenhagen <span class="badge badge-sm badge-outline ml-1 align-middle font-sans">Default</span></th>
+            <td class="text-base-content/70 max-md:hidden">Modern tournament rules</td>
+            <td class="text-base-content/80 max-sm:hidden">Shield walls, edge forts and corner escapes.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Copenhagen">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[22px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">11&times;11</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Line</th>
+            <td class="text-base-content/70 max-md:hidden">Alternative opening</td>
+            <td class="text-base-content/80 max-sm:hidden">The same board with the attackers drawn up in lines.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Line">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[22px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">11&times;11</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Tawlbwrdd</th>
+            <td class="text-base-content/70 max-md:hidden">Wales</td>
+            <td class="text-base-content/80 max-sm:hidden">The Welsh board, with a crowded centre.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Tawlbwrdd">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[22px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">11&times;11</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Lewis</th>
+            <td class="text-base-content/70 max-md:hidden">Isle of Lewis, Scotland</td>
+            <td class="text-base-content/80 max-sm:hidden">An island variant with its own defensive shape.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Lewis">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[26px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">13&times;13</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Parlett</th>
+            <td class="text-base-content/70 max-md:hidden">Modern, David Parlett</td>
+            <td class="text-base-content/80 max-sm:hidden">More room to manoeuvre; long plans pay off.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Parlett">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[30px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">15&times;15</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Damian Walker</th>
+            <td class="text-base-content/70 max-md:hidden">Modern design</td>
+            <td class="text-base-content/80 max-sm:hidden">A broad field for players who find 11&times;11 too tight.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Damian Walker">Play</a></td>
+          </tr>
+          <tr class="hover:bg-(--color-base-200)">
+            <td><span class="flex items-center gap-2"><span class="flex w-10 shrink-0 items-center"><span class="block size-[38px] rounded-[2px] border border-base-content/60" aria-hidden="true"></span></span><span class="font-mono text-xs tabular-nums">19&times;19</span></span></td>
+            <th scope="row" class="py-4 font-display text-lg font-normal">Alea Evangelii</th>
+            <td class="text-base-content/70 max-md:hidden">Medieval manuscript, Corpus Christi College, Oxford</td>
+            <td class="text-base-content/80 max-sm:hidden">The great board, and the longest games in the house.</td>
+            <td class="text-right"><a href="#boards" class="btn btn-ghost btn-sm" aria-label="Play Alea Evangelii">Play</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-base-content/70">Squares are drawn to scale.</p>
+  </div>
+</section>
+
+<!-- ============ Tournaments ============ -->
+<section id="tournaments" aria-labelledby="tournaments-title" class="scroll-mt-16 border-t border-base-300 bg-base-200/60">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-8 lg:px-8">
+    <div class="min-w-0 lg:col-span-7">
+      <h2 id="tournaments-title" class="font-display text-4xl font-normal leading-tight tracking-tight sm:text-5xl">Tournaments</h2>
+      <p class="mt-3 text-base-content/70">Autumn 2026. All times UTC. Sample fixtures.</p>
+
+      <ul class="mt-8 border-t border-base-content/80">
+        <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-3 border-b border-base-300 py-5 sm:grid-cols-[4rem_1fr_auto] sm:items-center">
+          <div class="leading-none"><div class="font-display text-3xl tabular-nums">31</div><div class="mt-1 text-xs text-base-content/70">Oct, Sat</div></div>
+          <div class="min-w-0">
+            <h3 class="font-medium">The Samhain Open</h3>
+            <p class="mt-1 text-sm text-base-content/70">Copenhagen 11&times;11 &middot; Swiss, five rounds &middot; 18:00 &middot; <span class="tabular-nums">22 of 32</span> seats taken</p>
+          </div>
+          <div class="col-start-2 flex items-center gap-3 sm:col-start-3 sm:justify-end">
+            <span class="badge badge-sm badge-soft">Registration open</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="Enter the Samhain Open">Enter</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-3 border-b border-base-300 py-5 sm:grid-cols-[4rem_1fr_auto] sm:items-center">
+          <div class="leading-none"><div class="font-display text-3xl tabular-nums">03</div><div class="mt-1 text-xs text-base-content/70">Nov, Tue</div></div>
+          <div class="min-w-0">
+            <h3 class="font-medium">Autumn Round Robin, round 3</h3>
+            <p class="mt-1 text-sm text-base-content/70">Copenhagen 11&times;11 &middot; Round robin &middot; 19:30 &middot; 8 players</p>
+          </div>
+          <div class="col-start-2 flex items-center gap-3 sm:col-start-3 sm:justify-end">
+            <span class="badge badge-sm badge-ghost"><span class="status status-success status-xs" aria-hidden="true"></span>In progress</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="See the Autumn Round Robin standings">Standings</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-3 border-b border-base-300 py-5 sm:grid-cols-[4rem_1fr_auto] sm:items-center">
+          <div class="leading-none"><div class="font-display text-3xl tabular-nums">08</div><div class="mt-1 text-xs text-base-content/70">Nov, Sun</div></div>
+          <div class="min-w-0">
+            <h3 class="font-medium">Brandubh Blitz</h3>
+            <p class="mt-1 text-sm text-base-content/70">Brandubh 7&times;7 &middot; 5 min + 3 s &middot; 16:00 &middot; <span class="tabular-nums">40 of 64</span> seats taken</p>
+          </div>
+          <div class="col-start-2 flex items-center gap-3 sm:col-start-3 sm:justify-end">
+            <span class="badge badge-sm badge-soft">Registration open</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="Enter Brandubh Blitz">Enter</a>
+          </div>
+        </li>
+      </ul>
+      <p class="mt-4 max-w-prose text-sm text-base-content/70">Rules, clocks and forfeits are enforced by the server. Private tournaments never appear in this list.</p>
+
+      <div class="mt-12 rounded-box border border-base-300 bg-base-100 p-5 sm:p-6">
+        <h3 class="font-display text-2xl font-normal">Host a private tournament</h3>
+        <p class="mt-2 max-w-prose text-sm leading-relaxed text-base-content/70">Run one for your club or your friends. It stays out of the public list; players join with the link you send.</p>
+        <label for="invite-link" class="mt-5 block text-sm font-medium">Invite link (example)</label>
+        <div class="join mt-2 w-full">
+          <input id="invite-link" type="text" readonly value="taflhouse.com/t/winter-circle-7k2q" class="input join-item w-full font-mono text-sm">
+          <button type="button" id="copy-link" class="btn join-item" aria-describedby="copy-status">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="1.5"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>
+            Copy
+          </button>
+        </div>
+        <p id="copy-status" class="mt-2 min-h-5 text-xs text-base-content/70" role="status" aria-live="polite"></p>
+        <a href="#tournaments" class="btn btn-sm mt-3">Create a tournament</a>
+      </div>
+    </div>
+
+    <aside class="min-w-0 lg:col-span-4 lg:col-start-9" aria-labelledby="ladder-title">
+      <h3 id="ladder-title" class="font-display text-2xl font-normal">Ladder</h3>
+      <p class="mt-1 text-sm text-base-content/70">Copenhagen 11&times;11 &middot; sample ratings</p>
+      <div class="mt-5 max-w-full overflow-x-auto">
+        <table class="table table-sm">
+          <caption class="sr-only">Top five players by rating (sample data)</caption>
+          <thead><tr class="border-base-content/80 text-xs text-base-content/70"><th scope="col" class="w-8 font-medium">#</th><th scope="col" class="font-medium">Player</th><th scope="col" class="text-right font-medium">Rating</th></tr></thead>
+          <tbody class="[&>tr]:border-(--color-base-300)">
+            <tr><td class="tabular-nums text-base-content/70">1</td><th scope="row" class="font-medium">Signe Holmqvist</th><td class="text-right tabular-nums">2,148</td></tr>
+            <tr><td class="tabular-nums text-base-content/70">2</td><th scope="row" class="font-medium">Ciar&aacute;n Mac Giolla</th><td class="text-right tabular-nums">2,091</td></tr>
+            <tr><td class="tabular-nums text-base-content/70">3</td><th scope="row" class="font-medium">Aleksander Berg</th><td class="text-right tabular-nums">2,036</td></tr>
+            <tr><td class="tabular-nums text-base-content/70">4</td><th scope="row" class="font-medium">Ingrid Sol&aacute;s</th><td class="text-right tabular-nums">1,987</td></tr>
+            <tr><td class="tabular-nums text-base-content/70">5</td><th scope="row" class="font-medium">Tom&aacute;s Ruane</th><td class="text-right tabular-nums">1,962</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a href="#tournaments" class="link link-hover mt-4 inline-flex items-center gap-1.5 text-sm">See the full ladder
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Learn ============ -->
+<section id="learn" aria-labelledby="learn-title" class="scroll-mt-16 border-t border-base-300">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-8 lg:px-8">
+    <div class="lg:col-span-4">
+      <h2 id="learn-title" class="font-display text-4xl font-normal leading-tight tracking-tight sm:text-5xl">Learn by moving</h2>
+      <p class="mt-4 max-w-sm leading-relaxed text-base-content/70">Interactive lessons set a position and ask you to find the move before they explain it. Free, no account needed; sign in to keep your progress.</p>
+      <a href="#learn" class="btn mt-8">Start the first lesson</a>
+    </div>
+    <div class="min-w-0 lg:col-span-7 lg:col-start-6">
+      <div class="tabs tabs-border">
+        <input type="radio" name="learn-tabs" class="tab" aria-label="Foundations" checked="checked">
+        <div class="tab-content border-t border-base-300 pt-2">
+          <ol class="[&>li+li]:border-t [&>li+li]:border-(--color-base-300)">
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">01</span><span>The board, the throne and the four corners</span><span class="text-sm tabular-nums text-base-content/70">6 min</span></li>
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">02</span><span>How every piece moves, like a rook</span><span class="text-sm tabular-nums text-base-content/70">5 min</span></li>
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">03</span><span>Custodial capture: the sandwich</span><span class="text-sm tabular-nums text-base-content/70">9 min</span></li>
+          </ol>
+        </div>
+        <input type="radio" name="learn-tabs" class="tab" aria-label="Middle game">
+        <div class="tab-content border-t border-base-300 pt-2">
+          <ol class="[&>li+li]:border-t [&>li+li]:border-(--color-base-300)">
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">04</span><span>The shield wall, and captures along the edge</span><span class="text-sm tabular-nums text-base-content/70">10 min</span></li>
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">05</span><span>Edge forts: the king who cannot be taken</span><span class="text-sm tabular-nums text-base-content/70">12 min</span></li>
+          </ol>
+        </div>
+        <input type="radio" name="learn-tabs" class="tab" aria-label="Endings">
+        <div class="tab-content border-t border-base-300 pt-2">
+          <ol class="[&>li+li]:border-t [&>li+li]:border-(--color-base-300)">
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">06</span><span>Surrounding the defenders completely</span><span class="text-sm tabular-nums text-base-content/70">8 min</span></li>
+            <li class="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4"><span class="font-mono text-xs text-base-content/70">07</span><span>The king&rsquo;s fork, and other double threats</span><span class="text-sm tabular-nums text-base-content/70">10 min</span></li>
+          </ol>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-base-content/70">Lesson titles and timings are a sample outline for this mockup.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Closing ============ -->
+<section aria-labelledby="closing-title" class="border-t border-base-300">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:gap-8 lg:px-8">
+    <!-- The one pattern on the page: a woven lattice taken from the board's grid -->
+    <div class="relative mx-auto aspect-square w-full max-w-[16rem] overflow-hidden rounded-box border border-base-300 bg-base-200 bg-[repeating-linear-gradient(45deg,var(--color-base-300)_0_1px,transparent_1px_14px),repeating-linear-gradient(-45deg,var(--color-base-300)_0_1px,transparent_1px_14px)] lg:col-span-3 lg:max-w-none" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="absolute inset-0 m-auto size-1/2">
+        <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" class="fill-(--color-base-100) stroke-(--color-base-content)" stroke-width=".75"/>
+        <g class="fill-(--color-base-content)"><rect x="4" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/></g>
+        <path d="M12 8.2 15.8 12 12 15.8 8.2 12Z" class="fill-(--color-primary)"/>
+      </svg>
+    </div>
+    <div class="lg:col-span-8 lg:col-start-5">
+      <figure>
+        <blockquote class="font-display text-3xl font-normal italic leading-snug tracking-tight sm:text-5xl">
+          <p>&ldquo;They played tafl in the meadow and were merry.&rdquo;</p>
+        </blockquote>
+        <figcaption class="mt-4 text-sm text-base-content/70">V&#491;lusp&aacute;, stanza 8</figcaption>
+      </figure>
+      <div class="mt-12 border-t border-base-300 pt-8">
+        <h2 id="closing-title" class="text-lg font-medium">The board is set.</h2>
+        <p class="mt-1 text-base-content/70">Play the engine now, or send a friend a code.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button class="btn btn-primary" onclick="newGameModal.showModal()">New game</button>
+          <a href="#join-form" class="btn">Join by code</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-base-300 bg-base-200/60">
+  <div class="footer mx-auto max-w-7xl gap-y-8 px-4 py-12 sm:footer-horizontal sm:px-6 lg:px-8">
+    <aside class="max-w-xs">
+      <span class="font-display text-xl">Taflhouse</span>
+      <p class="text-sm leading-relaxed text-base-content/70">Hnefatafl and its family, played in the browser. No download.</p>
+    </aside>
+    <nav aria-label="Play">
+      <h3 class="footer-title">Play</h3>
+      <a href="#play" class="link link-hover">New game</a>
+      <a href="#join-form" class="link link-hover">Join by code</a>
+      <a href="#boards" class="link link-hover">Boards</a>
+    </nav>
+    <nav aria-label="Community">
+      <h3 class="footer-title">Community</h3>
+      <a href="#tournaments" class="link link-hover">Tournaments</a>
+      <a href="#learn" class="link link-hover">Lessons</a>
+      <a href="#daily" class="link link-hover">Daily position</a>
+    </nav>
+    <nav aria-label="About">
+      <h3 class="footer-title">About</h3>
+      <a href="#main" class="link link-hover">Rules of conduct</a>
+      <a href="#main" class="link link-hover">Privacy</a>
+      <a href="#main" class="link link-hover">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- ============ New game dialog ============ -->
+<dialog id="newGameModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="new-game-title">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </form>
+    <h3 id="new-game-title" class="font-display text-2xl font-normal">New game</h3>
+    <form id="new-game-form" class="mt-4">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Opponent</legend>
+        <div class="join w-full">
+          <input class="btn btn-sm join-item flex-1" type="radio" name="opponent" value="engine" aria-label="Engine" checked>
+          <input class="btn btn-sm join-item flex-1" type="radio" name="opponent" value="live" aria-label="Live">
+          <input class="btn btn-sm join-item flex-1" type="radio" name="opponent" value="local" aria-label="Same screen">
+        </div>
+      </fieldset>
+      <fieldset class="fieldset mt-2">
+        <label class="label" for="ng-variant">Board</label>
+        <select id="ng-variant" name="variant" class="select w-full">
+          <option>Brandubh, 7&times;7</option>
+          <option>Tablut, 9&times;9</option>
+          <option selected>Copenhagen, 11&times;11</option>
+          <option>Line, 11&times;11</option>
+          <option>Tawlbwrdd, 11&times;11</option>
+          <option>Lewis, 11&times;11</option>
+          <option>Parlett, 13&times;13</option>
+          <option>Damian Walker, 15&times;15</option>
+          <option>Alea Evangelii, 19&times;19</option>
+        </select>
+      </fieldset>
+      <p id="new-game-status" class="mt-4 min-h-10 text-sm text-base-content/70" role="status" aria-live="polite">Play either side against the engine.</p>
+      <div class="modal-action">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="newGameModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Start game</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Join dialog ============ -->
+<dialog id="joinModal" class="modal" aria-labelledby="join-title">
+  <div class="modal-box">
+    <h3 id="join-title" class="font-display text-2xl font-normal">Game <span id="join-code" class="font-mono text-xl"></span></h3>
+    <p class="py-4 text-sm leading-relaxed text-base-content/80">Looking for the game&hellip; In the live app this seats you opposite your host. If the code has expired, ask them to send a new one.</p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm">Close</button></form>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+  (function () {
+    // Theme: sync the toggle with the theme the head script chose, then persist user choice.
+    var root = document.documentElement;
+    var toggle = document.getElementById('theme-toggle');
+    toggle.checked = root.getAttribute('data-theme') === 'nordic-dark';
+    toggle.addEventListener('change', function () {
+      var t = toggle.checked ? 'nordic-dark' : 'nordic-light';
+      root.setAttribute('data-theme', t);
+      try { localStorage.setItem('taflhouse-theme', t); } catch (e) {}
+    });
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+        var stored = null;
+        try { stored = localStorage.getItem('taflhouse-theme'); } catch (err) {}
+        if (stored) return;
+        var t = e.matches ? 'nordic-dark' : 'nordic-light';
+        root.setAttribute('data-theme', t);
+        toggle.checked = e.matches;
+      });
+    } catch (e) {}
+
+    // Join by code
+    var joinForm = document.getElementById('join-form');
+    var code = document.getElementById('invite-code');
+    joinForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!code.checkValidity()) { code.reportValidity(); code.focus(); return; }
+      document.getElementById('join-code').textContent = code.value.toLowerCase();
+      document.getElementById('joinModal').showModal();
+    });
+
+    // New game
+    var ngForm = document.getElementById('new-game-form');
+    var status = document.getElementById('new-game-status');
+    var copy = {
+      engine: 'Play either side against the engine.',
+      live: 'We will pair you with the next player looking for this board, or give you a code to send.',
+      local: 'Two players, one screen. Pass the device after each move.'
+    };
+    ngForm.addEventListener('change', function (e) {
+      if (e.target.name === 'opponent') status.textContent = copy[e.target.value];
+    });
+    ngForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.textContent = 'Setting up ' + ngForm.variant.value + '. In the live app the game opens here.';
+    });
+
+    // Copy invite link
+    var copyBtn = document.getElementById('copy-link');
+    var link = document.getElementById('invite-link');
+    var copyStatus = document.getElementById('copy-status');
+    copyBtn.addEventListener('click', function () {
+      var text = 'https://' + link.value;
+      var done = function () { copyStatus.textContent = 'Link copied.'; };
+      var fail = function () { link.select(); copyStatus.textContent = 'Copy blocked by the browser. The link is selected; press Ctrl+C or Cmd+C.'; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+        else fail();
+      } catch (e) { fail(); }
+    });
+  })();
+</script>
+</body>
+</html>

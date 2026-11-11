@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en" data-theme="skaldnight" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taflhouse — Choose your banner</title>
+  <meta name="description" content="Play Hnefatafl and its regional variants against real opponents, train against AI, follow the Path of the Skald and ride in raids." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/themes.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+  <style>
+    [data-theme="skaldnight"] {
+      color-scheme: dark;
+      --color-base-100: oklch(17% 0.022 262);
+      --color-base-200: oklch(13.5% 0.02 262);
+      --color-base-300: oklch(24% 0.026 262);
+      --color-base-content: oklch(91% 0.028 85);
+      --color-primary: oklch(74% 0.16 58);
+      --color-primary-content: oklch(20% 0.04 50);
+      --color-secondary: oklch(80% 0.12 168);
+      --color-secondary-content: oklch(20% 0.04 170);
+      --color-accent: oklch(60% 0.19 27);
+      --color-accent-content: oklch(97% 0.01 27);
+      --color-neutral: oklch(21% 0.02 262);
+      --color-neutral-content: oklch(88% 0.02 85);
+      --color-info: oklch(72% 0.12 235);
+      --color-info-content: oklch(20% 0.04 235);
+      --color-success: oklch(76% 0.15 150);
+      --color-success-content: oklch(20% 0.04 150);
+      --color-warning: oklch(84% 0.15 88);
+      --color-warning-content: oklch(24% 0.05 70);
+      --color-error: oklch(64% 0.2 25);
+      --color-error-content: oklch(97% 0.01 25);
+      --radius-selector: 0.25rem;
+      --radius-field: 0.25rem;
+      --radius-box: 0.375rem;
+      --size-selector: 0.25rem;
+      --size-field: 0.25rem;
+      --border: 1px;
+      --depth: 1;
+      --noise: 1;
+    }
+  </style>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: "Pirata One", "Cinzel", Georgia, serif;
+      --font-carve: "Cinzel", Georgia, serif;
+      --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-base-200 text-base-content font-sans antialiased overflow-x-hidden bg-[radial-gradient(ellipse_90%_45%_at_70%_-5%,color-mix(in_oklab,var(--color-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_60%_40%_at_10%_35%,color-mix(in_oklab,var(--color-primary)_9%,transparent),transparent_70%)]">
+
+  <!-- ============ NAV ============ -->
+  <header class="sticky top-0 z-20 border-b border-base-content/10 bg-[color-mix(in_oklab,var(--color-base-200)_88%,transparent)] backdrop-blur">
+    <nav class="navbar mx-auto max-w-6xl px-2 sm:px-4" aria-label="Main">
+      <div class="navbar-start gap-1">
+        <button class="btn btn-ghost btn-sm lg:hidden" popovertarget="nav-mobile" style="anchor-name:--nav-mobile" aria-label="Open menu">
+          <span aria-hidden="true" class="font-carve text-lg">ᛝ</span> Menu
+        </button>
+        <ul class="dropdown menu menu-sm bg-base-100 rounded-box z-30 mt-2 w-56 p-2 shadow-lg border border-base-content/10" popover id="nav-mobile" style="position-anchor:--nav-mobile">
+          <li><a href="#quest"><span aria-hidden="true" class="font-carve text-primary">ᚱ</span> Learn — the Path</a></li>
+          <li><a href="#raids"><span aria-hidden="true" class="font-carve text-primary">ᛏ</span> Tournaments — Raids</a></li>
+          <li><a href="#realms"><span aria-hidden="true" class="font-carve text-primary">ᛞ</span> Variants — Realms</a></li>
+          <li><a href="#sagas"><span aria-hidden="true" class="font-carve text-primary">ᛊ</span> Ratings &amp; replays</a></li>
+        </ul>
+        <a href="#top" class="flex items-center gap-2 px-1" aria-label="Taflhouse home">
+          <span aria-hidden="true" class="grid size-8 grid-cols-3 gap-px rounded-sm border border-primary/60 bg-primary/10 p-1">
+            <span class="rounded-full bg-accent/80"></span><span></span><span class="rounded-full bg-accent/80"></span>
+            <span></span><span class="rounded-full bg-primary"></span><span></span>
+            <span class="rounded-full bg-accent/80"></span><span></span><span class="rounded-full bg-accent/80"></span>
+          </span>
+          <span class="font-display text-2xl tracking-wide">Taflhouse</span>
+        </a>
+      </div>
+      <div class="navbar-center hidden lg:flex">
+        <ul class="menu menu-horizontal gap-1 px-1 font-carve text-sm">
+          <li><a href="#quest">Learn</a></li>
+          <li><a href="#raids">Tournaments</a></li>
+          <li><a href="#realms">Variants</a></li>
+          <li><a href="#sagas">Ratings</a></li>
+        </ul>
+      </div>
+      <div class="navbar-end gap-2">
+        <span class="hidden items-center gap-2 text-sm text-base-content/75 sm:flex">
+          <span class="inline-grid *:[grid-area:1/1]" aria-hidden="true">
+            <span class="status status-success animate-ping motion-reduce:animate-none"></span>
+            <span class="status status-success"></span>
+          </span>
+          <span><span class="tabular-nums">312</span> in the hall</span>
+        </span>
+        <a href="#signin" class="btn btn-sm btn-ghost border border-base-content/20">Sign in</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO / WAR COUNCIL ============ -->
+    <section class="group/hero relative" aria-labelledby="hero-title">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12 lg:pt-16">
+
+        <!-- left: oath + choice -->
+        <div class="order-2 min-w-0 lg:order-1">
+          <p aria-hidden="true" class="mb-4 overflow-hidden whitespace-nowrap font-carve text-sm tracking-[0.5em] text-primary/60">ᚺᚾᛖᚠᚨᛏᚨᚠᛚ · ᚲᛁᚾᚷ · ᚺᛟᚱᛞᛖ</p>
+          <h1 id="hero-title" class="font-display text-5xl leading-[0.95] sm:text-6xl xl:text-7xl">
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none">The</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:90ms]">king</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:180ms]">runs</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:270ms]">for</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:360ms]">the</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:450ms] text-primary">corners.</span>
+            <br />
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:600ms]">The</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:690ms]">horde</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:780ms]">closes</span>
+            <span class="inline-block transition duration-700 ease-out starting:opacity-0 starting:translate-y-3 motion-reduce:transition-none [transition-delay:870ms] text-accent">in.</span>
+          </h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-base-content/80">
+            Play Hnefatafl and its regional variants against real opponents, train against the AI, or sit down at a live table. Pick a banner — the board shows you what you're fighting for.
+          </p>
+
+          <fieldset class="mt-7">
+            <legend class="mb-3 font-carve text-sm font-bold uppercase tracking-[0.2em] text-base-content/70">Choose your banner</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label for="side-def" class="relative flex cursor-pointer gap-3 rounded-box border border-base-content/15 bg-base-100 p-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-base-content)_8%,transparent),0_6px_18px_-8px_black] has-[:checked]:border-(--color-secondary) has-[:checked]:bg-[linear-gradient(160deg,color-mix(in_oklab,var(--color-secondary)_14%,var(--color-base-100)),var(--color-base-100)_70%)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-secondary)">
+                <input id="side-def" type="radio" name="side" value="defenders" class="radio radio-sm radio-secondary mt-1" checked />
+                <span>
+                  <span class="block font-display text-2xl leading-none">Lead the Defenders</span>
+                  <span class="mt-1 block text-sm text-base-content/75">12 shield-bearers and the king. Get him to any corner square.</span>
+                </span>
+              </label>
+              <label for="side-att" class="relative flex cursor-pointer gap-3 rounded-box border border-base-content/15 bg-base-100 p-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-base-content)_8%,transparent),0_6px_18px_-8px_black] has-[:checked]:border-(--color-accent) has-[:checked]:bg-[linear-gradient(160deg,color-mix(in_oklab,var(--color-accent)_16%,var(--color-base-100)),var(--color-base-100)_70%)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-accent)">
+                <input id="side-att" type="radio" name="side" value="attackers" class="radio radio-sm radio-accent mt-1" />
+                <span>
+                  <span class="block font-display text-2xl leading-none">Lead the Attackers</span>
+                  <span class="mt-1 block text-sm text-base-content/75">24 raiders, moving first. Hem the king in on all four sides.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="aura aura-gold">
+              <button type="button" class="btn btn-primary btn-lg w-full sm:w-auto" onclick="openNewGame()">
+                <span aria-hidden="true" class="font-carve">ᛉ</span>
+                <span class="group-has-[#side-att:checked]/hero:hidden">New game as Defenders</span>
+                <span class="hidden group-has-[#side-att:checked]/hero:inline">New game as Attackers</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-lg btn-outline border-base-content/30" onclick="joinModal.showModal()">
+              <span aria-hidden="true" class="font-carve">ᚷ</span> Join by code
+            </button>
+          </div>
+          <p class="mt-3 text-sm text-base-content/60">No account needed — you sit down as a guest. Sign in later to keep your rating.</p>
+        </div>
+
+        <!-- right: battlefield -->
+        <figure class="order-1 min-w-0 lg:order-2">
+          <div class="relative mx-auto w-full max-w-[560px] rounded-box p-3 sm:p-4 bg-base-300 bg-[repeating-linear-gradient(92deg,color-mix(in_oklab,var(--color-base-content)_4%,transparent)_0_2px,transparent_2px_9px),linear-gradient(180deg,color-mix(in_oklab,var(--color-primary)_10%,var(--color-base-300)),var(--color-base-300))] shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_35%,transparent),0_30px_80px_-20px_color-mix(in_oklab,var(--color-primary)_35%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--color-base-content)_15%,transparent)]">
+            <!-- carved frame runes -->
+            <div aria-hidden="true" class="mb-2 flex justify-between overflow-hidden whitespace-nowrap px-1 font-carve text-xs tracking-[0.4em] text-primary/50">
+              <span>ᚠᚢᚦᚨᚱᚲ</span><span class="hidden sm:inline">ᚷᚹᚺᚾᛁᛃ</span><span>ᛇᛈᛉᛊᛏᛒ</span>
+            </div>
+            <svg viewBox="0 0 110 110" class="block w-full rounded-sm bg-base-200 shadow-[inset_0_2px_10px_black]" role="img" aria-labelledby="board-title board-desc">
+              <title id="board-title">Hnefatafl 11 by 11 opening position</title>
+              <desc id="board-desc">Twenty-four red attackers in groups of six on each edge; twelve teal defenders in a cross around the gold king on the central throne. The four corner squares are escape squares.</desc>
+              <defs>
+                <pattern id="cells" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <rect width="10" height="10" class="fill-(--color-base-200)" />
+                  <path d="M10 0V10H0" fill="none" class="stroke-(--color-base-content)/15" stroke-width="0.35" />
+                </pattern>
+              </defs>
+              <rect width="110" height="110" fill="url(#cells)" />
+              <!-- escape corners -->
+              <g class="fill-(--color-primary)/25 stroke-(--color-primary)" stroke-width="0.5">
+                <rect x="0.4" y="0.4" width="9.2" height="9.2" /><rect x="100.4" y="0.4" width="9.2" height="9.2" />
+                <rect x="0.4" y="100.4" width="9.2" height="9.2" /><rect x="100.4" y="100.4" width="9.2" height="9.2" />
+              </g>
+              <g class="stroke-(--color-primary)" stroke-width="0.6">
+                <path d="M2.5 2.5l5 5M7.5 2.5l-5 5M102.5 2.5l5 5M107.5 2.5l-5 5M2.5 102.5l5 5M7.5 102.5l-5 5M102.5 102.5l5 5M107.5 102.5l-5 5" />
+              </g>
+              <!-- throne -->
+              <rect x="50.4" y="50.4" width="9.2" height="9.2" class="fill-(--color-primary)/15 stroke-(--color-primary)/70" stroke-width="0.5" />
+
+              <!-- defender plan: four ways out -->
+              <g class="opacity-0 transition-opacity duration-500 group-has-[#side-def:checked]/hero:opacity-100 stroke-(--color-secondary)" fill="none" stroke-width="0.7" stroke-dasharray="1.6 1.4" stroke-linecap="round">
+                <path d="M55 55L8 8M55 55L102 8M55 55L8 102M55 55L102 102" />
+              </g>
+              <!-- attacker plan: the noose -->
+              <g class="opacity-0 transition-opacity duration-500 group-has-[#side-att:checked]/hero:opacity-100 stroke-(--color-accent)" fill="none" stroke-width="0.8" stroke-dasharray="2 1.4">
+                <polygon points="55,13 97,55 55,97 13,55" />
+              </g>
+
+              <!-- attackers (24) -->
+              <g class="fill-(--color-accent) stroke-(--color-base-200) transition-opacity duration-500 group-has-[#side-def:checked]/hero:opacity-55" stroke-width="0.6">
+                <circle cx="35" cy="5" r="3.6"/><circle cx="45" cy="5" r="3.6"/><circle cx="55" cy="5" r="3.6"/><circle cx="65" cy="5" r="3.6"/><circle cx="75" cy="5" r="3.6"/><circle cx="55" cy="15" r="3.6"/>
+                <circle cx="35" cy="105" r="3.6"/><circle cx="45" cy="105" r="3.6"/><circle cx="55" cy="105" r="3.6"/><circle cx="65" cy="105" r="3.6"/><circle cx="75" cy="105" r="3.6"/><circle cx="55" cy="95" r="3.6"/>
+                <circle cx="5" cy="35" r="3.6"/><circle cx="5" cy="45" r="3.6"/><circle cx="5" cy="55" r="3.6"/><circle cx="5" cy="65" r="3.6"/><circle cx="5" cy="75" r="3.6"/><circle cx="15" cy="55" r="3.6"/>
+                <circle cx="105" cy="35" r="3.6"/><circle cx="105" cy="45" r="3.6"/><circle cx="105" cy="55" r="3.6"/><circle cx="105" cy="65" r="3.6"/><circle cx="105" cy="75" r="3.6"/><circle cx="95" cy="55" r="3.6"/>
+              </g>
+              <!-- defenders (12) -->
+              <g class="fill-(--color-secondary) stroke-(--color-base-200) transition-opacity duration-500 group-has-[#side-att:checked]/hero:opacity-55" stroke-width="0.6">
+                <circle cx="55" cy="35" r="3.6"/><circle cx="55" cy="45" r="3.6"/><circle cx="55" cy="65" r="3.6"/><circle cx="55" cy="75" r="3.6"/>
+                <circle cx="35" cy="55" r="3.6"/><circle cx="45" cy="55" r="3.6"/><circle cx="65" cy="55" r="3.6"/><circle cx="75" cy="55" r="3.6"/>
+                <circle cx="45" cy="45" r="3.6"/><circle cx="65" cy="45" r="3.6"/><circle cx="45" cy="65" r="3.6"/><circle cx="65" cy="65" r="3.6"/>
+              </g>
+              <!-- king -->
+              <g>
+                <circle cx="55" cy="55" r="4.3" class="fill-(--color-primary) stroke-(--color-base-200)" stroke-width="0.6" />
+                <path d="M55 52.2v5.6M52.2 55h5.6" class="stroke-(--color-primary-content)" stroke-width="0.9" stroke-linecap="round" />
+              </g>
+            </svg>
+            <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
+              <span class="flex flex-wrap items-center gap-x-4 gap-y-1 text-base-content/80">
+                <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-3 rounded-full bg-accent"></span>24 attackers</span>
+                <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-3 rounded-full bg-secondary"></span>12 defenders</span>
+                <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-3 rounded-full bg-primary"></span>King</span>
+              </span>
+              <span class="font-carve text-xs uppercase tracking-widest">
+                <span class="text-secondary group-has-[#side-att:checked]/hero:hidden">Four ways out</span>
+                <span class="hidden text-accent group-has-[#side-att:checked]/hero:inline">Close the noose</span>
+              </span>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <!-- hall tally -->
+      <div class="mx-auto max-w-6xl px-4 pb-6">
+        <div class="stats stats-vertical w-full border border-base-content/10 bg-base-100/70 sm:stats-horizontal">
+          <div class="stat">
+            <div class="stat-figure font-carve text-2xl text-primary" aria-hidden="true">ᛟ</div>
+            <div class="stat-title text-base-content/70">Tables lit tonight</div>
+            <div class="stat-value font-display tabular-nums">1,284</div>
+            <div class="stat-desc text-base-content/60">Live and AI games since dusk (sample)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-figure font-carve text-2xl text-secondary" aria-hidden="true">ᛞ</div>
+            <div class="stat-title text-base-content/70">Realms to play</div>
+            <div class="stat-value font-display tabular-nums">9</div>
+            <div class="stat-desc text-base-content/60">From 7×7 Brandubh to 11×11 Copenhagen</div>
+          </div>
+          <div class="stat">
+            <div class="stat-figure font-carve text-2xl text-accent" aria-hidden="true">ᛏ</div>
+            <div class="stat-title text-base-content/70">Raids mustering</div>
+            <div class="stat-value font-display tabular-nums">4</div>
+            <div class="stat-desc text-base-content/60">Open tournaments taking sign-ups (sample)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ I. THE PATH OF THE SKALD (lessons) ============ -->
+    <section id="quest" class="scroll-mt-20 border-t border-base-content/10 bg-base-100 bg-[repeating-linear-gradient(0deg,color-mix(in_oklab,var(--color-base-content)_2.5%,transparent)_0_1px,transparent_1px_6px)]" aria-labelledby="quest-title">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-24">
+        <div class="lg:sticky lg:top-24 lg:self-start">
+          <span aria-hidden="true" class="font-display text-7xl leading-none text-primary/30">I</span>
+          <h2 id="quest-title" class="mt-2 font-display text-4xl leading-tight sm:text-5xl">The Path of the Skald</h2>
+          <p class="mt-4 max-w-md text-lg text-base-content/80">Interactive lessons that play out on a real board. Each one you clear earns renown and raises your rank — from thrall at the hearth to skald who knows every line.</p>
+          <div class="mt-6 max-w-sm rounded-box border border-base-content/10 bg-base-200 p-4">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-carve font-bold">Rank: Karl</span>
+              <span class="tabular-nums text-base-content/70">340 / 600 renown</span>
+            </div>
+            <progress class="progress progress-primary mt-2 w-full" value="340" max="600" aria-label="Renown toward Huskarl rank: 340 of 600"></progress>
+            <p class="mt-2 text-sm text-base-content/60">Example progress — 2 lessons to Huskarl.</p>
+          </div>
+          <a href="#learn" class="btn btn-sm mt-6 border-base-content/20">Start the first lesson <span aria-hidden="true">→</span></a>
+        </div>
+
+        <ol class="steps steps-vertical">
+          <li class="step step-primary" data-content="ᚠ">
+            <div class="mb-6 ml-2 text-left">
+              <p class="font-display text-2xl">The Hearth <span class="badge badge-sm badge-soft ml-1 align-middle">Cleared</span></p>
+              <p class="text-base-content/75">How pieces move: any distance in a straight line, like a rook. The throne and corners are off-limits to all but the king.</p>
+            </div>
+          </li>
+          <li class="step step-primary" data-content="ᚢ">
+            <div class="mb-6 ml-2 text-left">
+              <p class="font-display text-2xl">Shield &amp; Hammer <span class="badge badge-sm badge-soft ml-1 align-middle">Cleared</span></p>
+              <p class="text-base-content/75">Captures by sandwich — trap an enemy between two of yours. Corners and the empty throne count as a hostile anvil.</p>
+            </div>
+          </li>
+          <li class="step step-primary" data-content="ᚦ">
+            <div class="mb-6 ml-2 text-left">
+              <p class="font-display text-2xl">The Shield Wall <span class="badge badge-sm badge-outline ml-1 align-middle">In progress</span></p>
+              <p class="text-base-content/75">Capture a whole row of defenders pinned against the edge in one blow.</p>
+            </div>
+          </li>
+          <li class="step" data-content="ᚨ">
+            <div class="mb-6 ml-2 text-left">
+              <p class="font-display text-2xl">The Exit Fort <span class="badge badge-sm badge-ghost ml-1 align-middle">+150 renown</span></p>
+              <p class="text-base-content/75">Build an unbreakable fort on the edge around your king and win without reaching a corner.</p>
+            </div>
+          </li>
+          <li class="step" data-content="ᚱ">
+            <div class="ml-2 text-left">
+              <p class="font-display text-2xl">The Noose <span class="badge badge-sm badge-ghost ml-1 align-middle">Unlocks Jarl</span></p>
+              <p class="text-base-content/75">For attackers: surround every defender and starve the king of moves.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ II. RAIDS (tournaments) ============ -->
+    <section id="raids" class="scroll-mt-20 relative overflow-hidden" aria-labelledby="raids-title">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_50%_100%_at_80%_0%,color-mix(in_oklab,var(--color-accent)_14%,transparent),transparent_70%)]"></div>
+      <div class="relative mx-auto max-w-6xl px-4 py-16 lg:py-24">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span aria-hidden="true" class="font-display text-7xl leading-none text-accent/35">II</span>
+            <h2 id="raids-title" class="mt-2 font-display text-4xl sm:text-5xl">Ride in a raid</h2>
+            <p class="mt-3 max-w-xl text-lg text-base-content/80">Tournaments, public and private. Join an open muster, or raise your own war-band and send the invite link to your crew.</p>
+          </div>
+          <a href="#raids-all" class="link link-hover font-carve text-sm">See every raid <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-6">
+          <!-- featured -->
+          <article class="card border border-accent/40 bg-base-100 md:col-span-4 shadow-[0_20px_50px_-25px_color-mix(in_oklab,var(--color-accent)_60%,transparent)]">
+            <div class="card-body gap-4 sm:p-8">
+              <div class="flex flex-wrap gap-2">
+                <span class="badge badge-sm badge-outline">Public raid</span>
+                <span class="badge badge-sm badge-soft">Copenhagen 11×11</span>
+                <span class="badge badge-sm badge-soft">Swiss · 5 rounds</span>
+              </div>
+              <h3 class="card-title font-display text-3xl sm:text-4xl">The Jól Raid</h3>
+              <p class="text-base-content/80">Winter-solstice muster. Every warrior plays both banners each round, so luck of the draw doesn't decide it.</p>
+              <div class="grid grid-cols-3 gap-3 border-y border-base-content/10 py-4 text-center">
+                <div><p class="font-display text-2xl tabular-nums">21 Dec</p><p class="text-xs text-base-content/60">First horn, 19:00 UTC</p></div>
+                <div><p class="font-display text-2xl tabular-nums">27/32</p><p class="text-xs text-base-content/60">Seats taken</p></div>
+                <div><p class="font-display text-2xl tabular-nums">15+10</p><p class="text-xs text-base-content/60">Minutes per side</p></div>
+              </div>
+              <div class="card-actions items-center justify-between">
+                <div class="avatar-group -space-x-3" aria-label="Some of the 27 warriors signed up">
+                  <div class="avatar avatar-placeholder"><div class="w-9 rounded-full bg-base-300 text-base-content"><span class="text-xs">RK</span></div></div>
+                  <div class="avatar avatar-placeholder"><div class="w-9 rounded-full bg-base-300 text-base-content"><span class="text-xs">UL</span></div></div>
+                  <div class="avatar avatar-placeholder"><div class="w-9 rounded-full bg-base-300 text-base-content"><span class="text-xs">AS</span></div></div>
+                  <div class="avatar avatar-placeholder"><div class="w-9 rounded-full bg-neutral text-neutral-content"><span class="text-xs">+24</span></div></div>
+                </div>
+                <button type="button" class="btn btn-sm border-accent/60" onclick="this.textContent='Seat claimed — see you at first horn'; this.disabled=true;">Claim a seat</button>
+              </div>
+              <p class="text-xs text-base-content/50">Sample raid shown for illustration.</p>
+            </div>
+          </article>
+
+          <!-- private -->
+          <article class="card border border-dashed border-base-content/25 bg-base-200 md:col-span-2">
+            <div class="card-body gap-3">
+              <span class="badge badge-sm badge-ghost">Private · invite only</span>
+              <h3 class="card-title font-display text-3xl">Raise a war-band</h3>
+              <p class="text-sm text-base-content/75">Private raids stay off the public board. Anyone with the link can take a seat.</p>
+              <label for="invite-link" class="mt-1 text-sm font-medium">Your invite link</label>
+              <div class="join w-full">
+                <input id="invite-link" readonly value="taflhouse.com/t/fjord-wolves" class="input input-sm join-item w-full min-w-0 font-mono text-xs" />
+                <button type="button" class="btn btn-sm join-item" onclick="copyInvite(this)">Copy</button>
+              </div>
+              <p id="copy-status" class="min-h-5 text-xs text-base-content/60" role="status" aria-live="polite"></p>
+            </div>
+          </article>
+
+          <!-- ladder -->
+          <article class="card border border-base-content/10 bg-base-100 md:col-span-3">
+            <div class="card-body flex-row items-center gap-4">
+              <span aria-hidden="true" class="font-carve text-4xl text-primary">ᛒ</span>
+              <div class="min-w-0">
+                <h3 class="font-display text-2xl">Brandubh Skirmish</h3>
+                <p class="text-sm text-base-content/70">7×7 · knockout · Saturdays (sample)</p>
+              </div>
+              <span class="badge badge-sm badge-outline ml-auto shrink-0">8 seats left</span>
+            </div>
+          </article>
+          <article class="card border border-base-content/10 bg-base-100 md:col-span-3">
+            <div class="card-body flex-row items-center gap-4">
+              <span aria-hidden="true" class="font-carve text-4xl text-secondary">ᛚ</span>
+              <div class="min-w-0">
+                <h3 class="font-display text-2xl">Tablut of the Lapps</h3>
+                <p class="text-sm text-base-content/70">9×9 · round robin · in progress (sample)</p>
+              </div>
+              <span class="badge badge-sm badge-ghost ml-auto shrink-0">Round 3 of 7</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ III. REALMS (variants) ============ -->
+    <section id="realms" class="scroll-mt-20 border-y border-base-content/10 bg-base-100" aria-labelledby="realms-title">
+      <div class="mx-auto max-w-6xl px-4 py-16 lg:py-24">
+        <div class="max-w-2xl">
+          <span aria-hidden="true" class="font-display text-7xl leading-none text-secondary/35">III</span>
+          <h2 id="realms-title" class="mt-2 font-display text-4xl sm:text-5xl">Nine realms, one game</h2>
+          <p class="mt-3 text-lg text-base-content/80">Tafl was played from Ireland to Lapland, and every hall had its own rules. Pick a board size and a tradition. Swipe or scroll to see them all.</p>
+        </div>
+      </div>
+      <div class="carousel carousel-center w-full gap-4 px-4 pb-16 lg:pb-24 sm:px-[max(1rem,calc((100%-72rem)/2+1rem))]" tabindex="0" aria-label="Board variants">
+        <article class="carousel-item w-72 flex-col rounded-box border border-primary/40 bg-base-200 p-5">
+          <div aria-hidden="true" class="grid aspect-square w-full place-items-center rounded-sm bg-base-300 bg-[linear-gradient(var(--color-base-content)_0.5px,transparent_0.5px),linear-gradient(90deg,var(--color-base-content)_0.5px,transparent_0.5px)] bg-size-[calc(100%/11)_calc(100%/11)] [background-blend-mode:normal] opacity-90">
+            <span class="font-display text-6xl text-primary drop-shadow">11×11</span>
+          </div>
+          <h3 class="mt-4 font-display text-2xl">Copenhagen</h3>
+          <p class="text-sm text-base-content/70">The great board and tournament standard: shield walls, exit forts, corner escape.</p>
+          <span class="badge badge-sm badge-outline mt-3">Most played</span>
+        </article>
+        <article class="carousel-item w-72 flex-col rounded-box border border-base-content/10 bg-base-200 p-5">
+          <div aria-hidden="true" class="grid aspect-square w-full place-items-center rounded-sm bg-base-300 bg-[linear-gradient(var(--color-base-content)_0.5px,transparent_0.5px),linear-gradient(90deg,var(--color-base-content)_0.5px,transparent_0.5px)] bg-size-[calc(100%/11)_calc(100%/11)]">
+            <span class="font-display text-6xl text-base-content drop-shadow">11×11</span>
+          </div>
+          <h3 class="mt-4 font-display text-2xl">Tawlbwrdd</h3>
+          <p class="text-sm text-base-content/70">The Welsh "throw board". Same size, a different opening host.</p>
+          <span class="badge badge-sm badge-ghost mt-3">Welsh</span>
+        </article>
+        <article class="carousel-item w-72 flex-col rounded-box border border-base-content/10 bg-base-200 p-5">
+          <div aria-hidden="true" class="grid aspect-square w-full place-items-center rounded-sm bg-base-300 bg-[linear-gradient(var(--color-base-content)_0.5px,transparent_0.5px),linear-gradient(90deg,var(--color-base-content)_0.5px,transparent_0.5px)] bg-size-[calc(100%/9)_calc(100%/9)]">
+            <span class="font-display text-6xl text-base-content drop-shadow">9×9</span>
+          </div>
+          <h3 class="mt-4 font-display text-2xl">Tablut</h3>
+          <p class="text-sm text-base-content/70">Linnaeus's Lapland game. King escapes to the edge.</p>
+          <span class="badge badge-sm badge-ghost mt-3">Edge escape</span>
+        </article>
+        <article class="carousel-item w-72 flex-col rounded-box border border-base-content/10 bg-base-200 p-5">
+          <div aria-hidden="true" class="grid aspect-square w-full place-items-center rounded-sm bg-base-300 bg-[linear-gradient(var(--color-base-content)_0.5px,transparent_0.5px),linear-gradient(90deg,var(--color-base-content)_0.5px,transparent_0.5px)] bg-size-[calc(100%/7)_calc(100%/7)]">
+            <span class="font-display text-6xl text-base-content drop-shadow">7×7</span>
+          </div>
+          <h3 class="mt-4 font-display text-2xl">Brandubh</h3>
+          <p class="text-sm text-base-content/70">The Irish "black raven". Ten-minute games, sharp tactics.</p>
+          <span class="badge badge-sm badge-ghost mt-3">Quick game</span>
+        </article>
+        <article class="carousel-item w-72 flex-col justify-center rounded-box border border-dashed border-base-content/25 bg-base-200 p-5">
+          <span aria-hidden="true" class="font-display text-7xl text-secondary">+5</span>
+          <h3 class="mt-2 font-display text-2xl">More realms</h3>
+          <p class="text-sm text-base-content/70">Line, Lewis, Parlett 13×13, Damien Walker 15×15 and Alea Evangelii 19×19 wait in the New Game menu.</p>
+          <button type="button" class="btn btn-sm mt-4 self-start" onclick="openNewGame()">Browse in New Game</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ IV. SAGAS (ratings, profiles, replays) ============ -->
+    <section id="sagas" class="scroll-mt-20" aria-labelledby="sagas-title">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:py-24">
+        <div class="order-2 min-w-0 lg:order-1">
+          <div class="card border border-base-content/10 bg-base-100 shadow-[0_24px_60px_-30px_black]">
+            <div class="card-body gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="avatar avatar-placeholder"><div class="w-11 rounded-full bg-base-300 text-base-content ring-2 ring-accent"><span>RK</span></div></div>
+                  <div><p class="font-bold">Ragnhild_K</p><p class="text-xs text-base-content/60">Attackers · <span class="tabular-nums">1842</span></p></div>
+                </div>
+                <span class="font-display text-xl text-base-content/50">vs</span>
+                <div class="flex items-center gap-3">
+                  <div class="text-right"><p class="font-bold">Ulfr</p><p class="text-xs text-base-content/60">Defenders · <span class="tabular-nums">1790</span></p></div>
+                  <div class="avatar avatar-placeholder"><div class="w-11 rounded-full bg-base-300 text-base-content ring-2 ring-secondary"><span>UL</span></div></div>
+                </div>
+              </div>
+              <div class="rounded-box bg-base-200 p-4 font-mono text-sm leading-7">
+                <p><span class="text-base-content/50">1.</span> d1–d3 &nbsp; f4–c4</p>
+                <p><span class="text-base-content/50">2.</span> h1–h3 &nbsp; e5–c5?</p>
+                <p><span class="text-base-content/50">3.</span> a4–b4 <span class="badge badge-xs badge-soft ml-1 font-sans">capture</span></p>
+                <p class="text-base-content/50">…</p>
+                <p><span class="text-base-content/50">41.</span> k6–k8 &nbsp; <span class="font-sans font-bold text-secondary">King reaches k11 — Defenders win</span></p>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-sm text-base-content/70">Copenhagen · 41 moves · rating <span class="tabular-nums text-success">+12</span> for Ulfr</span>
+                <button type="button" class="btn btn-sm">Replay the saga <span aria-hidden="true">▸</span></button>
+              </div>
+              <p class="text-xs text-base-content/50">Sample game and players for illustration.</p>
+            </div>
+          </div>
+        </div>
+        <div class="order-1 lg:order-2">
+          <span aria-hidden="true" class="font-display text-7xl leading-none text-primary/30">IV</span>
+          <h2 id="sagas-title" class="mt-2 font-display text-4xl sm:text-5xl">Every game becomes a saga</h2>
+          <p class="mt-4 text-lg text-base-content/80">Ratings track your strength on each banner. Your profile keeps your record, and every finished game can be replayed move by move, so you can see where the shield wall broke.</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex gap-3"><span aria-hidden="true" class="font-carve text-xl text-primary">ᛊ</span><span><b>Ratings</b> after every rated live game</span></li>
+            <li class="flex gap-3"><span aria-hidden="true" class="font-carve text-xl text-primary">ᛗ</span><span><b>Player profiles</b> with history and raid results</span></li>
+            <li class="flex gap-3"><span aria-hidden="true" class="font-carve text-xl text-primary">ᛃ</span><span><b>Replays</b> you can step through and share</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RULES OF THE HALL (FAQ) ============ -->
+    <section class="border-t border-base-content/10 bg-base-100" aria-labelledby="faq-title">
+      <div class="mx-auto max-w-3xl px-4 py-16">
+        <h2 id="faq-title" class="font-display text-3xl sm:text-4xl">Rules of the hall</h2>
+        <div class="mt-6 join join-vertical w-full">
+          <div class="collapse collapse-arrow join-item border border-base-content/10 bg-base-200">
+            <input type="radio" name="hall-faq" checked="checked" aria-label="Do I need an account to play?" />
+            <div class="collapse-title font-semibold">Do I need an account to play?</div>
+            <div class="collapse-content text-base-content/80">No. Start a game as a guest against the AI, a friend on the same screen, or anyone with your invite code. Sign in to keep a rating, a profile and your replays.</div>
+          </div>
+          <div class="collapse collapse-arrow join-item border border-base-content/10 bg-base-200">
+            <input type="radio" name="hall-faq" aria-label="How does Join by code work?" />
+            <div class="collapse-title font-semibold">How does Join by code work?</div>
+            <div class="collapse-content text-base-content/80">When someone starts a live game they get a short code. Type it in Join by code and you sit down at their table straight away.</div>
+          </div>
+          <div class="collapse collapse-arrow join-item border border-base-content/10 bg-base-200">
+            <input type="radio" name="hall-faq" aria-label="Which side should a beginner pick?" />
+            <div class="collapse-title font-semibold">Which side should a beginner pick?</div>
+            <div class="collapse-content text-base-content/80">Defenders have a clear goal (get the king to a corner) and are often easier to start with. Attackers need patience. The first two lessons on the Path work for both.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL HORN ============ -->
+    <section class="relative overflow-hidden" aria-labelledby="final-title">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_120%,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_70%)]"></div>
+      <div class="relative mx-auto max-w-4xl px-4 py-20 text-center lg:py-28">
+        <p aria-hidden="true" class="overflow-hidden whitespace-nowrap font-carve text-sm tracking-[0.6em] text-primary/50">ᛏᛟᚠᛚᚢ · ᛁ · ᛏᚢᚾᛁ</p>
+        <blockquote class="mt-6">
+          <p id="final-title" class="font-display text-4xl leading-tight sm:text-6xl">“They played tafl in the meadow and were merry.”</p>
+          <footer class="mt-4 font-carve text-sm text-base-content/60">Vǫluspá, stanza 8</footer>
+        </blockquote>
+        <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" class="btn btn-primary btn-lg" onclick="openNewGame()"><span aria-hidden="true" class="font-carve">ᛉ</span> Set up a board</button>
+          <button type="button" class="btn btn-lg btn-outline border-base-content/30" onclick="joinModal.showModal()"><span aria-hidden="true" class="font-carve">ᚷ</span> Join by code</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer border-t border-base-content/10 bg-base-200 p-10 text-base-content sm:footer-horizontal">
+    <aside class="max-w-xs">
+      <span class="font-display text-2xl">Taflhouse</span>
+      <p class="text-sm text-base-content/60">Hnefatafl and its regional variants, played in the browser.</p>
+    </aside>
+    <nav aria-label="Play">
+      <h6 class="footer-title">Play</h6>
+      <a class="link link-hover" href="#top">New game</a>
+      <a class="link link-hover" href="#realms">Variants</a>
+      <a class="link link-hover" href="#raids">Tournaments</a>
+    </nav>
+    <nav aria-label="Learn">
+      <h6 class="footer-title">Learn</h6>
+      <a class="link link-hover" href="#quest">Lessons</a>
+      <a class="link link-hover" href="#sagas">Ratings &amp; replays</a>
+    </nav>
+    <nav aria-label="Legal">
+      <h6 class="footer-title">Hall</h6>
+      <a class="link link-hover" href="#privacy">Privacy</a>
+      <a class="link link-hover" href="#terms">Terms</a>
+    </nav>
+  </footer>
+
+  <!-- ============ NEW GAME DIALOG ============ -->
+  <dialog id="newGameModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="ng-title">
+    <div class="modal-box border border-base-content/10 bg-base-100">
+      <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close">✕</button></form>
+      <h3 id="ng-title" class="font-display text-3xl">Set the board</h3>
+      <p class="mt-1 text-sm text-base-content/70">Banner: <b id="ng-side">Defenders</b> — change it on the page if you want the other side.</p>
+      <form id="ng-form" class="mt-5 space-y-5">
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold">Opponent</legend>
+          <div class="join w-full">
+            <input class="join-item btn btn-sm flex-1" type="radio" name="opp" value="the AI" aria-label="AI" checked />
+            <input class="join-item btn btn-sm flex-1" type="radio" name="opp" value="a live opponent" aria-label="Live match" />
+            <input class="join-item btn btn-sm flex-1" type="radio" name="opp" value="a friend on this screen" aria-label="Local" />
+          </div>
+        </fieldset>
+        <div>
+          <label for="ng-realm" class="mb-2 block text-sm font-semibold">Realm</label>
+          <select id="ng-realm" class="select select-sm w-full">
+            <option>Copenhagen 11×11</option>
+            <option>Brandubh 7×7</option>
+            <option>Tablut 9×9</option>
+            <option>Line 11×11</option>
+            <option>Tawlbwrdd 11×11</option>
+            <option>Lewis 11×11</option>
+            <option>Parlett 13×13</option>
+            <option>Damien Walker 15×15</option>
+            <option>Alea Evangelii 19×19</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Light the table</button>
+        <p id="ng-status" class="min-h-5 text-sm text-success" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+  </dialog>
+
+  <!-- ============ JOIN DIALOG ============ -->
+  <dialog id="joinModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="join-title">
+    <div class="modal-box border border-base-content/10 bg-base-100">
+      <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close">✕</button></form>
+      <h3 id="join-title" class="font-display text-3xl">Join by code</h3>
+      <p class="mt-1 text-sm text-base-content/70">Your host sees a 6-character code when they start a live game.</p>
+      <form id="join-form" class="mt-5" novalidate>
+        <label for="join-code" class="mb-2 block text-sm font-semibold">Game code</label>
+        <div class="join w-full">
+          <input id="join-code" name="code" class="input input-sm join-item w-full min-w-0 font-mono uppercase tracking-[0.3em]" placeholder="RAVEN7" maxlength="6" autocomplete="off" required pattern="[A-Za-z0-9]{6}" aria-describedby="join-hint" />
+          <button type="submit" class="btn btn-sm btn-primary join-item">Take a seat</button>
+        </div>
+        <p id="join-hint" class="mt-2 min-h-5 text-sm text-base-content/60" role="status" aria-live="polite">Letters and numbers, 6 characters.</p>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+  </dialog>
+
+  <script>
+    function currentSide() {
+      return document.getElementById('side-att').checked ? 'Attackers' : 'Defenders';
+    }
+    function openNewGame() {
+      document.getElementById('ng-side').textContent = currentSide();
+      document.getElementById('ng-status').textContent = '';
+      newGameModal.showModal();
+    }
+    document.getElementById('ng-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var opp = this.querySelector('input[name="opp"]:checked').value;
+      var realm = document.getElementById('ng-realm').value;
+      document.getElementById('ng-status').textContent =
+        'Board set: ' + realm + ', ' + currentSide() + ' against ' + opp + '. (Mockup — this would open the game.)';
+    });
+    document.getElementById('join-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = document.getElementById('join-code');
+      var hint = document.getElementById('join-hint');
+      if (!input.checkValidity()) {
+        input.classList.add('input-error');
+        input.setAttribute('aria-invalid', 'true');
+        hint.className = 'mt-2 min-h-5 text-sm text-error';
+        hint.textContent = 'That code needs exactly 6 letters or numbers.';
+        input.focus();
+        return;
+      }
+      input.classList.remove('input-error');
+      input.removeAttribute('aria-invalid');
+      hint.className = 'mt-2 min-h-5 text-sm text-success';
+      hint.textContent = 'Seeking table ' + input.value.toUpperCase() + '… (Mockup — this would seat you.)';
+    });
+    function copyInvite(btn) {
+      var field = document.getElementById('invite-link');
+      var status = document.getElementById('copy-status');
+      var done = function () { status.textContent = 'Link copied. Send it to your war-band.'; btn.textContent = 'Copied'; };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('https://' + field.value).then(done, function () { field.select(); status.textContent = 'Press Ctrl/Cmd+C to copy.'; });
+      } else { field.select(); status.textContent = 'Press Ctrl/Cmd+C to copy.'; }
+    }
+  </script>
+</body>
+</html>

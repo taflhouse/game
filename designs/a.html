@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en" data-theme="taflhouse-arena" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taflhouse Arena</title>
+  <meta name="description" content="Play Hnefatafl and eight more tafl variants online: quick matches, AI opponents, tournaments and lessons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/themes.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+  <style>
+    [data-theme="taflhouse-arena"] {
+      color-scheme: dark;
+      --color-base-100: oklch(18% 0.022 262);
+      --color-base-200: oklch(15% 0.02 262);
+      --color-base-300: oklch(11.5% 0.018 262);
+      --color-base-content: oklch(93% 0.012 250);
+      --color-primary: oklch(83% 0.14 198);
+      --color-primary-content: oklch(21% 0.045 215);
+      --color-secondary: oklch(66% 0.215 25);
+      --color-secondary-content: oklch(98% 0.01 25);
+      --color-accent: oklch(85% 0.155 84);
+      --color-accent-content: oklch(25% 0.05 70);
+      --color-neutral: oklch(25% 0.024 262);
+      --color-neutral-content: oklch(90% 0.012 250);
+      --color-info: oklch(72% 0.15 245);
+      --color-info-content: oklch(22% 0.06 250);
+      --color-success: oklch(78% 0.17 155);
+      --color-success-content: oklch(24% 0.05 160);
+      --color-warning: oklch(84% 0.17 75);
+      --color-warning-content: oklch(26% 0.06 60);
+      --color-error: oklch(68% 0.2 22);
+      --color-error-content: oklch(98% 0.01 22);
+      --radius-selector: 0.25rem;
+      --radius-field: 0.25rem;
+      --radius-box: 0.25rem;
+      --size-selector: 0.25rem;
+      --size-field: 0.25rem;
+      --border: 1px;
+      --depth: 1;
+      --noise: 0;
+    }
+  </style>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: "Chakra Petch", "IBM Plex Sans", system-ui, sans-serif;
+      --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body class="bg-base-300 text-base-content font-sans antialiased overflow-x-hidden">
+
+  <!-- ============ NAV ============ -->
+  <header class="sticky top-0 z-30 border-b border-base-content/10 bg-base-300/85 backdrop-blur">
+    <nav class="navbar mx-auto max-w-7xl px-4 min-h-14" aria-label="Main">
+      <div class="navbar-start gap-1">
+        <button class="btn btn-ghost btn-sm btn-square lg:hidden" popovertarget="nav-mobile-menu" style="anchor-name:--nav-mobile-menu" aria-label="Open menu">
+          <span class="material-symbols-rounded text-[1.25rem]" aria-hidden="true">menu</span>
+        </button>
+        <ul class="dropdown menu menu-sm bg-base-200 rounded-box z-40 mt-2 w-56 p-2 shadow-lg border border-base-content/10" popover id="nav-mobile-menu" style="position-anchor:--nav-mobile-menu">
+          <li><a href="#modes"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">grid_view</span>Game modes</a></li>
+          <li><a href="#arena"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">emoji_events</span>Tournaments</a></li>
+          <li><a href="#leaderboard"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">leaderboard</span>Leaderboard</a></li>
+          <li><a href="#learn"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">school</span>Learn</a></li>
+        </ul>
+        <a href="#top" class="flex items-center gap-2 px-1" aria-label="Taflhouse home">
+          <svg viewBox="0 0 24 24" class="size-7" aria-hidden="true">
+            <rect x="1" y="1" width="22" height="22" rx="2" class="fill-base-100 stroke-primary" stroke-width="1.5" />
+            <rect x="2.5" y="2.5" width="4" height="4" class="fill-accent" />
+            <rect x="17.5" y="2.5" width="4" height="4" class="fill-accent" />
+            <rect x="2.5" y="17.5" width="4" height="4" class="fill-accent" />
+            <rect x="17.5" y="17.5" width="4" height="4" class="fill-accent" />
+            <circle cx="12" cy="12" r="3" class="fill-primary" />
+          </svg>
+          <span class="font-display text-lg font-bold tracking-[0.18em]">TAFLHOUSE</span>
+        </a>
+      </div>
+      <div class="navbar-center hidden lg:flex">
+        <ul class="menu menu-horizontal menu-sm gap-1 font-display font-semibold uppercase tracking-wider">
+          <li><a href="#modes">Modes</a></li>
+          <li><a href="#arena">Tournaments</a></li>
+          <li><a href="#leaderboard">Leaderboard</a></li>
+          <li><a href="#learn">Learn</a></li>
+        </ul>
+      </div>
+      <div class="navbar-end gap-2">
+        <span class="hidden sm:flex items-center gap-2 font-mono text-xs text-base-content/70">
+          <span class="inline-grid *:[grid-area:1/1]" aria-hidden="true">
+            <span class="status status-success animate-ping motion-reduce:animate-none"></span>
+            <span class="status status-success"></span>
+          </span>
+          <span class="tabular-nums" data-count="1284">1,284</span> online
+        </span>
+        <button class="btn btn-ghost btn-sm btn-square" aria-label="Notifications, 2 unread">
+          <span class="indicator">
+            <span class="material-symbols-rounded text-[1.25rem]" aria-hidden="true">notifications</span>
+            <span class="badge badge-xs badge-secondary indicator-item"></span>
+          </span>
+        </button>
+        <a href="/signin" class="btn btn-sm btn-outline">
+          <span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">login</span>Sign in
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero relative isolate overflow-hidden bg-base-300 bg-[radial-gradient(ellipse_at_75%_35%,color-mix(in_oklch,var(--color-primary)_14%,transparent),transparent_60%),radial-gradient(ellipse_at_10%_90%,color-mix(in_oklch,var(--color-secondary)_10%,transparent),transparent_55%)]" aria-labelledby="hero-title">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(0deg,color-mix(in_oklch,var(--color-base-content)_3.5%,transparent)_0_1px,transparent_1px_4px)]"></div>
+      <div class="hero-content w-full max-w-7xl flex-col items-stretch gap-10 px-4 py-10 lg:flex-row lg:items-center lg:gap-14 lg:py-16">
+
+        <!-- Copy + Quick play -->
+        <div class="flex min-w-0 flex-1 flex-col gap-7">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-sm badge-soft badge-success gap-1.5 font-mono uppercase">
+              <span class="status status-success status-sm" aria-hidden="true"></span>Season 4 live
+            </span>
+            <span class="badge badge-sm badge-ghost font-mono">9 variants · ranked &amp; casual</span>
+          </div>
+
+          <h1 id="hero-title" class="font-display font-bold uppercase leading-[0.95] tracking-tight text-[2.6rem] sm:text-6xl xl:text-7xl">
+            <span class="block overflow-hidden pb-1"><span class="inline-block transition duration-700 ease-out starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">One</span> <span class="inline-block transition duration-700 ease-out delay-[80ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">king.</span></span>
+            <span class="block overflow-hidden pb-1 text-secondary"><span class="inline-block transition duration-700 ease-out delay-[200ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">Twenty-four</span> <span class="inline-block transition duration-700 ease-out delay-[280ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">raiders.</span></span>
+            <span class="block overflow-hidden pb-1 text-accent"><span class="inline-block transition duration-700 ease-out delay-[400ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">Four</span> <span class="inline-block transition duration-700 ease-out delay-[480ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">ways</span> <span class="inline-block transition duration-700 ease-out delay-[560ms] starting:translate-y-full starting:opacity-0 motion-reduce:transition-none">out.</span></span>
+          </h1>
+
+          <p class="max-w-xl text-base text-base-content/75 sm:text-lg">
+            The Viking board game of siege and escape, played live. Drop into a ranked match in seconds, spar with the AI, or send a friend your invite code.
+          </p>
+
+          <!-- Quick play cluster -->
+          <div class="flex max-w-xl flex-col gap-3 border border-base-content/10 bg-base-200/80 p-4 [clip-path:polygon(0_0,calc(100%-1rem)_0,100%_1rem,100%_100%,1rem_100%,0_calc(100%-1rem))]" aria-label="Quick play">
+            <div class="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-base-content/60">
+              <span>Quick play</span>
+              <span class="flex items-center gap-1"><span class="material-symbols-rounded text-[1rem]" aria-hidden="true">timer</span>Avg. queue <span class="tabular-nums">0:14</span></span>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+              <div class="aura aura-glow">
+                <button id="play-now" type="button" class="btn btn-primary btn-lg btn-block font-display text-lg uppercase tracking-wider" aria-live="polite">
+                  <span class="material-symbols-rounded text-[1.5rem]" aria-hidden="true">swords</span>
+                  <span id="play-now-label">Play now</span>
+                </button>
+              </div>
+              <button type="button" class="btn btn-lg btn-block font-display uppercase tracking-wider" popovertarget="ai-menu" style="anchor-name:--ai-menu">
+                <span class="material-symbols-rounded text-[1.375rem]" aria-hidden="true">smart_toy</span>Vs AI
+                <span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">expand_more</span>
+              </button>
+              <ul class="dropdown dropdown-end menu bg-base-200 rounded-box z-40 mt-2 w-64 p-2 shadow-lg border border-base-content/10" popover id="ai-menu" style="position-anchor:--ai-menu">
+                <li class="menu-title font-mono">Choose AI strength</li>
+                <li><a href="/play/ai?level=thrall"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">signal_cellular_1_bar</span>Thrall<span class="badge badge-xs badge-ghost">~900</span></a></li>
+                <li><a href="/play/ai?level=karl"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">signal_cellular_3_bar</span>Karl<span class="badge badge-xs badge-ghost">~1300</span></a></li>
+                <li><a href="/play/ai?level=jarl"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">signal_cellular_4_bar</span>Jarl<span class="badge badge-xs badge-ghost">~1700</span></a></li>
+                <li><a href="/play/local"><span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">group</span>Local, two players</a></li>
+              </ul>
+            </div>
+            <p id="queue-status" class="hidden font-mono text-xs text-primary" role="status"></p>
+            <form id="join-form" class="flex flex-col gap-1.5" novalidate>
+              <label for="invite-code" class="font-mono text-xs uppercase tracking-widest text-base-content/60">Join by invite code</label>
+              <div class="join w-full">
+                <label class="input join-item w-full font-mono uppercase">
+                  <span class="material-symbols-rounded text-[1.125rem] text-base-content/50" aria-hidden="true">key</span>
+                  <input id="invite-code" name="code" type="text" class="grow uppercase tabular-nums" placeholder="e.g. RUNE-42" maxlength="7" autocomplete="off" aria-describedby="join-hint" />
+                </label>
+                <button type="submit" class="btn join-item">Join</button>
+              </div>
+              <p id="join-hint" class="font-mono text-xs text-base-content/55">Codes are 6 letters or digits, shared by the game creator.</p>
+            </form>
+          </div>
+        </div>
+
+        <!-- Live board -->
+        <div class="mx-auto w-full max-w-[34rem] shrink-0 lg:w-[30rem] xl:w-[34rem]">
+          <div class="relative border border-base-content/10 bg-base-200 p-3 sm:p-4 shadow-[0_0_0_1px_color-mix(in_oklch,var(--color-primary)_18%,transparent),0_30px_80px_-30px_color-mix(in_oklch,var(--color-primary)_45%,transparent)] [clip-path:polygon(1.25rem_0,100%_0,100%_calc(100%-1.25rem),calc(100%-1.25rem)_100%,0_100%,0_1.25rem)]">
+            <!-- top player -->
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-2">
+                <div class="avatar avatar-placeholder">
+                  <div class="w-8 rounded-field bg-secondary text-secondary-content"><span class="font-display text-xs font-bold">HG</span></div>
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <p class="truncate text-sm font-semibold">hrafn_grey <span class="font-mono text-xs text-base-content/60">1874</span></p>
+                  <p class="font-mono text-xs text-secondary">Attackers · 24</p>
+                </div>
+              </div>
+              <span class="font-mono text-lg tabular-nums bg-base-300 px-2 py-0.5 rounded-field" aria-label="Attacker clock 4 minutes 12 seconds">04:12</span>
+            </div>
+
+            <div class="relative">
+              <svg id="live-board" viewBox="0 0 110 110" class="block w-full aspect-square rounded-field bg-base-100" role="img" aria-labelledby="board-title board-desc">
+                <title id="board-title">Live Hnefatafl 11 by 11 match</title>
+                <desc id="board-desc">Starting position: 24 red attackers on the edges, 12 cyan defenders in a cross around the gold king on the central throne. Corner squares are the king's exits.</desc>
+                <g class="stroke-base-content/12" stroke-width="0.35">
+          <line x1="0" y1="0" x2="0" y2="110" />
+          <line x1="0" y1="0" x2="110" y2="0" />
+          <line x1="10" y1="0" x2="10" y2="110" />
+          <line x1="0" y1="10" x2="110" y2="10" />
+          <line x1="20" y1="0" x2="20" y2="110" />
+          <line x1="0" y1="20" x2="110" y2="20" />
+          <line x1="30" y1="0" x2="30" y2="110" />
+          <line x1="0" y1="30" x2="110" y2="30" />
+          <line x1="40" y1="0" x2="40" y2="110" />
+          <line x1="0" y1="40" x2="110" y2="40" />
+          <line x1="50" y1="0" x2="50" y2="110" />
+          <line x1="0" y1="50" x2="110" y2="50" />
+          <line x1="60" y1="0" x2="60" y2="110" />
+          <line x1="0" y1="60" x2="110" y2="60" />
+          <line x1="70" y1="0" x2="70" y2="110" />
+          <line x1="0" y1="70" x2="110" y2="70" />
+          <line x1="80" y1="0" x2="80" y2="110" />
+          <line x1="0" y1="80" x2="110" y2="80" />
+          <line x1="90" y1="0" x2="90" y2="110" />
+          <line x1="0" y1="90" x2="110" y2="90" />
+          <line x1="100" y1="0" x2="100" y2="110" />
+          <line x1="0" y1="100" x2="110" y2="100" />
+          <line x1="110" y1="0" x2="110" y2="110" />
+          <line x1="0" y1="110" x2="110" y2="110" />
+                </g>
+          <rect x="0.6" y="0.6" width="8.8" height="8.8" rx="1" class="fill-accent/25 stroke-accent animate-pulse motion-reduce:animate-none" stroke-width="0.5" />
+          <rect x="100.6" y="0.6" width="8.8" height="8.8" rx="1" class="fill-accent/25 stroke-accent animate-pulse motion-reduce:animate-none" stroke-width="0.5" />
+          <rect x="0.6" y="100.6" width="8.8" height="8.8" rx="1" class="fill-accent/25 stroke-accent animate-pulse motion-reduce:animate-none" stroke-width="0.5" />
+          <rect x="100.6" y="100.6" width="8.8" height="8.8" rx="1" class="fill-accent/25 stroke-accent animate-pulse motion-reduce:animate-none" stroke-width="0.5" />
+          <rect x="50.6" y="50.6" width="8.8" height="8.8" rx="1" class="fill-accent/10 stroke-accent/60" stroke-width="0.5" />
+          <g data-piece="0-3" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="35" cy="5" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="0-4" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="45" cy="5" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="0-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="5" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="0-6" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="65" cy="5" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="0-7" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="75" cy="5" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="1-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="15" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="10-3" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="35" cy="105" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="10-4" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="45" cy="105" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="10-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="105" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="10-6" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="65" cy="105" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="10-7" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="75" cy="105" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="9-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="95" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="3-0" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="5" cy="35" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="4-0" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="5" cy="45" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-0" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="5" cy="55" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="6-0" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="5" cy="65" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="7-0" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="5" cy="75" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-1" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="15" cy="55" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="3-10" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="105" cy="35" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="4-10" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="105" cy="45" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-10" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="105" cy="55" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="6-10" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="105" cy="65" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="7-10" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="105" cy="75" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-9" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="95" cy="55" r="3.4" class="fill-secondary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-3" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="35" cy="55" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-4" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="45" cy="55" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-6" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="65" cy="55" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-7" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="75" cy="55" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="3-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="35" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="4-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="45" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="6-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="65" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="7-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="75" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="4-4" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="45" cy="45" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="4-6" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="65" cy="45" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="6-4" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="45" cy="65" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="6-6" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="65" cy="65" r="3.4" class="fill-primary stroke-base-300" stroke-width="0.6" /></g>
+          <g data-piece="5-5" class="transition-transform duration-700 ease-out motion-reduce:transition-none"><circle cx="55" cy="55" r="3.9" class="fill-accent stroke-base-300" stroke-width="0.6" /><rect x="53.4" y="53.4" width="3.2" height="3.2" transform="rotate(45 55 55)" class="fill-accent-content" /></g>
+              </svg>
+              <span class="absolute -top-2 -left-2 badge badge-xs badge-accent font-mono uppercase">Exit</span>
+              <span class="absolute -bottom-2 -right-2 badge badge-xs badge-accent font-mono uppercase">Exit</span>
+            </div>
+
+            <!-- bottom player -->
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-2">
+                <div class="avatar avatar-placeholder avatar-online">
+                  <div class="w-8 rounded-field bg-primary text-primary-content"><span class="font-display text-xs font-bold">SV</span></div>
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <p class="truncate text-sm font-semibold">sigrun.v <span class="font-mono text-xs text-base-content/60">1902</span></p>
+                  <p class="font-mono text-xs text-primary">Defenders · 12 + king</p>
+                </div>
+              </div>
+              <span class="font-mono text-lg tabular-nums bg-primary/15 text-primary px-2 py-0.5 rounded-field" aria-label="Defender clock 3 minutes 58 seconds">03:58</span>
+            </div>
+
+            <!-- HUD footer -->
+            <div class="mt-4 flex items-start justify-between gap-3 border-t border-base-content/10 pt-3">
+              <div class="min-w-0">
+                <p class="font-mono text-xs uppercase tracking-widest text-base-content/55">Move log</p>
+                <ol id="move-log" class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-base-content/80" aria-live="off"></ol>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="badge badge-sm badge-soft badge-error gap-1 font-mono uppercase"><span class="status status-error status-xs animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>Live</span>
+                <button id="board-toggle" type="button" class="btn btn-ghost btn-xs btn-square" aria-label="Pause replay" aria-pressed="false">
+                  <span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">pause</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-2 text-center font-mono text-xs text-base-content/50">
+            <span class="material-symbols-rounded align-middle text-[1rem]" aria-hidden="true">visibility</span>
+            <span class="tabular-nums">38</span> spectating · <a href="/watch" class="link link-hover">Watch this match</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LIVE STATS ============ -->
+    <section aria-label="Live numbers" class="border-y border-base-content/10 bg-base-200">
+      <div class="mx-auto max-w-7xl px-4 py-2">
+        <div class="stats grid w-full grid-flow-row grid-cols-2 rounded-none bg-transparent shadow-none lg:grid-cols-4">
+          <div class="stat px-3 sm:px-6">
+            <div class="stat-figure hidden text-success sm:block"><span class="material-symbols-rounded text-[1.75rem]" aria-hidden="true">group</span></div>
+            <div class="stat-title font-mono text-xs uppercase tracking-widest">Players online</div>
+            <div class="stat-value font-display tabular-nums text-success text-3xl sm:text-4xl" data-count="1284">1,284</div>
+            <div class="stat-desc">Right now, all variants</div>
+          </div>
+          <div class="stat px-3 sm:px-6">
+            <div class="stat-figure hidden text-primary sm:block"><span class="material-symbols-rounded text-[1.75rem]" aria-hidden="true">swords</span></div>
+            <div class="stat-title font-mono text-xs uppercase tracking-widest">Games today</div>
+            <div class="stat-value font-display tabular-nums text-3xl sm:text-4xl" data-count="9412">9,412</div>
+            <div class="stat-desc">Since 00:00 UTC</div>
+          </div>
+          <div class="stat px-3 sm:px-6">
+            <div class="stat-figure hidden text-secondary sm:block"><span class="material-symbols-rounded text-[1.75rem]" aria-hidden="true">bolt</span></div>
+            <div class="stat-title font-mono text-xs uppercase tracking-widest">Live matches</div>
+            <div class="stat-value font-display tabular-nums text-3xl sm:text-4xl" data-count="312">312</div>
+            <div class="stat-desc">57 ranked Copenhagen</div>
+          </div>
+          <div class="stat px-3 sm:px-6">
+            <div class="stat-figure hidden text-accent sm:block"><span class="material-symbols-rounded text-[1.75rem]" aria-hidden="true">shield</span></div>
+            <div class="stat-title font-mono text-xs uppercase tracking-widest">King escapes</div>
+            <div class="stat-value font-display tabular-nums text-accent text-3xl sm:text-4xl">47%</div>
+            <div class="stat-desc">Defender win rate, 11×11</div>
+          </div>
+        </div>
+        <p class="pb-2 text-right font-mono text-[0.6875rem] text-base-content/40">Sample figures for this mockup</p>
+      </div>
+    </section>
+
+    <!-- ============ GAME MODES ============ -->
+    <section id="modes" class="scroll-mt-20 py-16 lg:py-20" aria-labelledby="modes-title">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="modes-title" class="font-display text-3xl font-bold uppercase tracking-tight sm:text-5xl">Pick your battlefield</h2>
+            <p class="mt-2 max-w-xl text-base-content/70">Nine boards from 7×7 to 19×19. Same rule at heart: the king runs, the raiders close in.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm btn-square" data-scroll="-1" aria-label="Previous game modes"><span class="material-symbols-rounded text-[1.25rem]" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="btn btn-sm btn-square" data-scroll="1" aria-label="Next game modes"><span class="material-symbols-rounded text-[1.25rem]" aria-hidden="true">chevron_right</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="mx-auto mt-8 max-w-7xl px-4">
+        <div id="modes-track" class="carousel w-full gap-4 pb-4">
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full border-primary/40 bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/11)_calc(100%/11)]">
+                <span class="size-4 rounded-full bg-accent shadow-[0_0_18px_var(--color-accent)]" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">11</span>
+                <span class="absolute right-3 top-3 badge badge-sm badge-primary font-mono uppercase">Featured</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Copenhagen</h3>
+                <p class="text-sm text-base-content/70">The modern standard. Shield walls, exit forts, edge escapes ruled out.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">11×11</span><span class="badge badge-sm badge-ghost font-mono">Ranked</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">412</span> in queue</span>
+                  <a href="/play?variant=classic" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/7)_calc(100%/7)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">7</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Brandubh</h3>
+                <p class="text-sm text-base-content/70">Irish blitz. Eight raiders, four guards, games over in five minutes.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">7×7</span><span class="badge badge-sm badge-ghost font-mono">Fast</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">188</span> in queue</span>
+                  <a href="/play?variant=brandubh" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/9)_calc(100%/9)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">9</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Tablut</h3>
+                <p class="text-sm text-base-content/70">The Saami game Linnaeus wrote down in 1732. Sixteen against nine.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">9×9</span><span class="badge badge-sm badge-ghost font-mono">Classic</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">96</span> in queue</span>
+                  <a href="/play?variant=tablut" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/11)_calc(100%/11)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">11</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Tawlbwrdd</h3>
+                <p class="text-sm text-base-content/70">The Welsh table. A diamond defence that forces different openings.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">11×11</span><span class="badge badge-sm badge-ghost font-mono">Casual</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">41</span> in queue</span>
+                  <a href="/play?variant=tawlbwrdd" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/11)_calc(100%/11)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">11</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Lewis</h3>
+                <p class="text-sm text-base-content/70">Inspired by the Lewis chessmen hoard. A tight, defensive start.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">11×11</span><span class="badge badge-sm badge-ghost font-mono">Casual</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">23</span> in queue</span>
+                  <a href="/play?variant=lewis" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/11)_calc(100%/11)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">11</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Line</h3>
+                <p class="text-sm text-base-content/70">Raiders form straight battle lines. Open lanes, aggressive kings.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">11×11</span><span class="badge badge-sm badge-ghost font-mono">Casual</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">17</span> in queue</span>
+                  <a href="/play?variant=line" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/13)_calc(100%/13)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">13</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Parlett</h3>
+                <p class="text-sm text-base-content/70">David Parlett's 13×13 take. More room, longer manoeuvres.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">13×13</span><span class="badge badge-sm badge-ghost font-mono">Long</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">12</span> in queue</span>
+                  <a href="/play?variant=parlett" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/15)_calc(100%/15)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">15</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Damien Walker</h3>
+                <p class="text-sm text-base-content/70">A 15×15 reconstruction for players who want a real campaign.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">15×15</span><span class="badge badge-sm badge-ghost font-mono">Long</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">8</span> in queue</span>
+                  <a href="/play?variant=walker" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="carousel-item w-[17rem] sm:w-72">
+            <div class="card card-border w-full border-accent/40 bg-base-200">
+              <figure class="relative aspect-[16/10] bg-base-100 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_12%,transparent)_1px,transparent_1px)] bg-size-[calc(100%/19)_calc(100%/19)]">
+                <span class="size-4 rounded-full bg-accent" aria-hidden="true"></span>
+                <span class="absolute left-3 top-3 font-display text-5xl font-bold text-base-content/15">19</span>
+                <span class="absolute right-3 top-3 badge badge-sm badge-accent font-mono uppercase">Epic</span>
+              </figure>
+              <div class="card-body gap-2 p-5">
+                <h3 class="card-title font-display uppercase tracking-wide">Alea Evangelii</h3>
+                <p class="text-sm text-base-content/70">From a 10th-century manuscript. 19×19, wide corners, a siege epic.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="badge badge-sm badge-ghost font-mono">19×19</span><span class="badge badge-sm badge-ghost font-mono">Historic</span></div>
+                <div class="card-actions mt-2 items-center justify-between">
+                  <span class="font-mono text-xs text-base-content/60"><span class="tabular-nums">5</span> in queue</span>
+                  <a href="/play?variant=alea" class="btn btn-sm btn-outline">Queue</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ARENA: TOURNAMENTS + LEADERBOARD ============ -->
+    <section id="arena" class="scroll-mt-20 border-t border-base-content/10 bg-base-200 py-16 lg:py-20" aria-labelledby="arena-title">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 lg:grid-cols-12 lg:gap-8">
+        <div class="min-w-0 lg:col-span-7">
+          <h2 id="arena-title" class="font-display text-3xl font-bold uppercase tracking-tight sm:text-5xl">The arena</h2>
+          <p class="mt-2 max-w-xl text-base-content/70">Public brackets every week, private ones for your clan with a single invite link.</p>
+
+          <a href="/tournaments/midwinter-open" class="hover-3d mt-8 block cursor-pointer" aria-label="Midwinter Open: view tournament">
+            <div class="card border border-accent/30 bg-base-100 bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklch,var(--color-accent)_16%,transparent),transparent_60%)] [clip-path:polygon(0_0,calc(100%-1.5rem)_0,100%_1.5rem,100%_100%,0_100%)]">
+              <div class="card-body gap-4 p-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge badge-sm badge-accent font-mono uppercase"><span class="material-symbols-rounded text-[0.875rem]" aria-hidden="true">emoji_events</span>Public</span>
+                  <span class="badge badge-sm badge-ghost font-mono">Copenhagen 11×11</span>
+                  <span class="badge badge-sm badge-ghost font-mono">Swiss · 7 rounds</span>
+                </div>
+                <h3 class="font-display text-3xl font-bold uppercase sm:text-4xl">Midwinter Open</h3>
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-base-content/60">Starts in</p>
+                    <div class="mt-1 flex gap-4 font-display">
+                      <div class="flex flex-col"><span class="countdown font-mono text-4xl"><span id="cd-h" style="--value:5;" aria-live="polite" aria-label="5">5</span></span><span class="text-xs uppercase text-base-content/60">hrs</span></div>
+                      <div class="flex flex-col"><span class="countdown font-mono text-4xl"><span id="cd-m" style="--value:42; --digits: 2;" aria-live="polite" aria-label="42">42</span></span><span class="text-xs uppercase text-base-content/60">min</span></div>
+                      <div class="flex flex-col"><span class="countdown font-mono text-4xl"><span id="cd-s" style="--value:18; --digits: 2;" aria-live="off" aria-label="18">18</span></span><span class="text-xs uppercase text-base-content/60">sec</span></div>
+                    </div>
+                  </div>
+                  <div class="min-w-[10rem] flex-1 sm:max-w-[14rem]">
+                    <p class="flex justify-between font-mono text-xs text-base-content/70"><span>Seats filled</span><span class="tabular-nums">96 / 128</span></p>
+                    <progress class="progress progress-accent mt-1 w-full" value="96" max="128" aria-label="96 of 128 seats filled"></progress>
+                  </div>
+                </div>
+                <p class="flex items-center gap-1 text-sm font-semibold text-accent">Register free <span class="material-symbols-rounded text-[1.125rem]" aria-hidden="true">arrow_forward</span></p>
+              </div>
+            </div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </a>
+
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            <li class="flex items-center justify-between gap-3 border border-base-content/10 bg-base-100 p-4 rounded-box">
+              <div class="min-w-0">
+                <p class="truncate font-display font-semibold uppercase">Brandubh Blitz Night</p>
+                <p class="font-mono text-xs text-base-content/60">7×7 · 3+2 · Fri 19:00 UTC</p>
+              </div>
+              <a href="/tournaments/brandubh-blitz" class="btn btn-sm">Join</a>
+            </li>
+            <li class="flex items-center justify-between gap-3 border border-base-content/10 bg-base-100 p-4 rounded-box">
+              <div class="min-w-0">
+                <p class="truncate font-display font-semibold uppercase">Host a private cup</p>
+                <p class="font-mono text-xs text-base-content/60">Invite link · any variant</p>
+              </div>
+              <a href="/tournaments/new" class="btn btn-sm"><span class="material-symbols-rounded text-[1rem]" aria-hidden="true">add</span>Create</a>
+            </li>
+          </ul>
+        </div>
+
+        <div id="leaderboard" class="min-w-0 scroll-mt-20 lg:col-span-5">
+          <div class="flex items-end justify-between gap-3 lg:pt-3">
+            <h3 class="font-display text-2xl font-bold uppercase">Top jarls</h3>
+            <span class="font-mono text-xs text-base-content/60">Copenhagen · Season 4</span>
+          </div>
+          <div class="mt-4 max-w-full overflow-x-auto border border-base-content/10 bg-base-100 rounded-box">
+            <table class="table table-sm">
+              <thead class="font-mono uppercase">
+                <tr><th scope="col">#</th><th scope="col">Player</th><th scope="col" class="text-right">Rating</th><th scope="col" class="text-right max-sm:hidden">W–L</th></tr>
+              </thead>
+              <tbody class="tabular-nums">
+                <tr class="bg-accent/10">
+                  <th scope="row" class="font-display text-accent">1</th>
+                  <td><div class="flex items-center gap-2"><div class="avatar avatar-placeholder"><div class="w-7 rounded-field bg-base-300 text-base-content"><span class="text-xs">AS</span></div></div><span class="font-semibold">astrid_ironside</span><span class="material-symbols-rounded text-[1rem] text-accent" aria-label="Season leader">military_tech</span></div></td>
+                  <td class="text-right font-mono">2214</td><td class="text-right font-mono max-sm:hidden">184–41</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="font-display">2</th>
+                  <td><div class="flex items-center gap-2"><div class="avatar avatar-placeholder"><div class="w-7 rounded-field bg-base-300 text-base-content"><span class="text-xs">KB</span></div></div><span class="font-semibold">kolbeinn</span></div></td>
+                  <td class="text-right font-mono">2170</td><td class="text-right font-mono max-sm:hidden">142–39</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="font-display">3</th>
+                  <td><div class="flex items-center gap-2"><div class="avatar avatar-placeholder"><div class="w-7 rounded-field bg-base-300 text-base-content"><span class="text-xs">ML</span></div></div><span class="font-semibold">moss_and_lichen</span></div></td>
+                  <td class="text-right font-mono">2128</td><td class="text-right font-mono max-sm:hidden">201–77</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="font-display">4</th>
+                  <td><div class="flex items-center gap-2"><div class="avatar avatar-placeholder"><div class="w-7 rounded-field bg-base-300 text-base-content"><span class="text-xs">SV</span></div></div><span class="font-semibold">sigrun.v</span><span class="badge badge-xs badge-soft badge-success font-mono">▲3</span></div></td>
+                  <td class="text-right font-mono">2097</td><td class="text-right font-mono max-sm:hidden">96–30</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="font-display">5</th>
+                  <td><div class="flex items-center gap-2"><div class="avatar avatar-placeholder"><div class="w-7 rounded-field bg-base-300 text-base-content"><span class="text-xs">TF</span></div></div><span class="font-semibold">tafl_fox</span></div></td>
+                  <td class="text-right font-mono">2061</td><td class="text-right font-mono max-sm:hidden">310–152</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <p class="font-mono text-xs text-base-content/50">Sample standings</p>
+            <a href="/leaderboard" class="link link-hover text-sm">Full leaderboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LEARN ============ -->
+    <section id="learn" class="scroll-mt-20 py-16 lg:py-24" aria-labelledby="learn-title">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <div class="min-w-0">
+          <h2 id="learn-title" class="font-display text-3xl font-bold uppercase tracking-tight sm:text-5xl">New to tafl?<br /><span class="text-primary">Train first.</span></h2>
+          <p class="mt-3 max-w-lg text-base-content/70">Interactive lessons on a real board. Each one ends with a puzzle you have to solve before moving on, about twenty minutes in all.</p>
+          <ul class="steps steps-vertical mt-6">
+            <li class="step step-primary" data-content="1">
+              <span class="text-left"><span class="font-display font-semibold uppercase">Move like a rook</span><br /><span class="text-sm text-base-content/60">Any distance, straight lines, no jumping</span></span>
+            </li>
+            <li class="step" data-content="2">
+              <span class="text-left"><span class="font-display font-semibold uppercase">Capture by sandwich</span><br /><span class="text-sm text-base-content/60">Trap a piece between two of yours</span></span>
+            </li>
+            <li class="step" data-content="3">
+              <span class="text-left"><span class="font-display font-semibold uppercase">Hunt the king</span><br /><span class="text-sm text-base-content/60">Surround him on all four sides</span></span>
+            </li>
+            <li class="step" data-content="4">
+              <span class="text-left"><span class="font-display font-semibold uppercase">Run for a corner</span><br /><span class="text-sm text-base-content/60">The four exits and how to reach them</span></span>
+            </li>
+            <li class="step" data-content="5">
+              <span class="text-left"><span class="font-display font-semibold uppercase">Shield walls &amp; forts</span><br /><span class="text-sm text-base-content/60">Copenhagen's advanced rules</span></span>
+            </li>
+          </ul>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="/learn" class="btn btn-outline"><span class="material-symbols-rounded text-[1.25rem]" aria-hidden="true">school</span>Start lesson 1</a>
+            <a href="/play/ai?level=thrall" class="link link-hover text-sm">Or practise against Thrall AI</a>
+          </div>
+        </div>
+
+        <div class="min-w-0 lg:pt-4">
+          <h3 class="font-display text-xl font-bold uppercase">Rules in thirty seconds</h3>
+          <div class="join join-vertical mt-4 w-full bg-base-200">
+            <div class="collapse collapse-arrow join-item border border-base-content/10">
+              <input type="radio" name="rules-accordion" checked="checked" aria-label="Who wins?" />
+              <div class="collapse-title font-semibold">Who wins?</div>
+              <div class="collapse-content text-sm text-base-content/75">Defenders win when the king reaches any of the four corner squares. Attackers win by surrounding the king on all four sides. In Copenhagen rules, defenders can also win by building an unbreakable exit fort on the edge.</div>
+            </div>
+            <div class="collapse collapse-arrow join-item border border-base-content/10">
+              <input type="radio" name="rules-accordion" aria-label="How do pieces move?" />
+              <div class="collapse-title font-semibold">How do pieces move?</div>
+              <div class="collapse-content text-sm text-base-content/75">Every piece, king included, moves any number of empty squares in a straight line, like a rook in chess. Only the king may stop on the throne or the corners.</div>
+            </div>
+            <div class="collapse collapse-arrow join-item border border-base-content/10">
+              <input type="radio" name="rules-accordion" aria-label="Why are the sides uneven?" />
+              <div class="collapse-title font-semibold">Why are the sides uneven?</div>
+              <div class="collapse-content text-sm text-base-content/75">It's the point. Twenty-four attackers have numbers; twelve defenders and a king have the centre and a goal. Balanced rule sets keep the win rate close to even at high levels.</div>
+            </div>
+            <div class="collapse collapse-arrow join-item border border-base-content/10">
+              <input type="radio" name="rules-accordion" aria-label="Can I replay my games?" />
+              <div class="collapse-title font-semibold">Can I replay my games?</div>
+              <div class="collapse-content text-sm text-base-content/75">Yes. Every finished game is saved to your profile with a move-by-move replay, alongside your rating history.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL CTA ============ -->
+    <section class="relative overflow-hidden border-t border-base-content/10 bg-base-100 py-16 lg:py-24" aria-labelledby="cta-title">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklch,var(--color-base-content)_5%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-base-content)_5%,transparent)_1px,transparent_1px)] bg-size-[3rem_3rem] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"></div>
+      <div class="relative mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 id="cta-title" class="font-display text-6xl font-bold uppercase leading-none tracking-tight sm:text-8xl">Your <span class="text-primary">move.</span></h2>
+          <p class="mt-4 max-w-md text-base-content/70">Free to play. No download. Guest accounts get a rating from their first game.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="#top" class="btn btn-primary btn-lg font-display uppercase tracking-wider"><span class="material-symbols-rounded text-[1.5rem]" aria-hidden="true">play_arrow</span>Find a match</a>
+          <a href="/signin" class="btn btn-lg btn-ghost">Create account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer sm:footer-horizontal border-t border-base-content/10 bg-base-300 p-10 text-base-content/80">
+    <aside>
+      <span class="font-display text-lg font-bold tracking-[0.18em] text-base-content">TAFLHOUSE</span>
+      <p class="max-w-xs text-sm">Hnefatafl and its regional variants, online since 2025.</p>
+    </aside>
+    <nav aria-label="Play">
+      <h2 class="footer-title">Play</h2>
+      <a href="/play" class="link link-hover">Quick match</a>
+      <a href="/play/ai" class="link link-hover">Vs AI</a>
+      <a href="/tournaments" class="link link-hover">Tournaments</a>
+    </nav>
+    <nav aria-label="Learn">
+      <h2 class="footer-title">Learn</h2>
+      <a href="/learn" class="link link-hover">Lessons</a>
+      <a href="/rules" class="link link-hover">Rules by variant</a>
+      <a href="/leaderboard" class="link link-hover">Leaderboard</a>
+    </nav>
+    <nav aria-label="About">
+      <h2 class="footer-title">About</h2>
+      <a href="/privacy" class="link link-hover">Privacy</a>
+      <a href="/terms" class="link link-hover">Terms</a>
+      <a href="mailto:hello@taflhouse.com" class="link link-hover">Contact</a>
+    </nav>
+  </footer>
+
+  <script>
+  (function () {
+    // ---- Live board replay ----
+    var board = document.getElementById('live-board');
+    var log = document.getElementById('move-log');
+    var toggle = document.getElementById('board-toggle');
+    var files = 'abcdefghijk';
+    var moves = [
+      [[3,0],[3,2]], [[4,4],[4,2]], [[0,7],[2,7]], [[6,6],[6,8]],
+      [[10,3],[8,3]], [[7,5],[7,8]], [[6,10],[6,9]], [[5,7],[5,8]]
+    ];
+    var pieces = {}, step = 0, timer = null, paused = false;
+    function sq(rc) { return files[rc[1]] + (11 - rc[0]); }
+    function reset() {
+      pieces = {};
+      board.querySelectorAll('[data-piece]').forEach(function (g) {
+        g.style.transform = '';
+        var p = g.getAttribute('data-piece').split('-').map(Number);
+        pieces[p[0] + '-' + p[1]] = { el: g, r0: p[0], c0: p[1] };
+      });
+      log.innerHTML = '';
+      step = 0;
+    }
+    function play() {
+      if (step >= moves.length) { reset(); return; }
+      var m = moves[step], from = m[0], to = m[1];
+      var p = pieces[from[0] + '-' + from[1]];
+      if (p) {
+        delete pieces[from[0] + '-' + from[1]];
+        pieces[to[0] + '-' + to[1]] = p;
+        p.el.style.transform = 'translate(' + (to[1] - p.c0) * 10 + 'px,' + (to[0] - p.r0) * 10 + 'px)';
+      }
+      var li = document.createElement('li');
+      var n = Math.floor(step / 2) + 1;
+      li.textContent = (step % 2 === 0 ? n + '. ' : '') + sq(from) + '–' + sq(to);
+      li.className = step % 2 === 0 ? 'text-secondary' : 'text-primary';
+      log.appendChild(li);
+      while (log.children.length > 6) log.removeChild(log.firstChild);
+      step++;
+    }
+    function start() { timer = setInterval(play, 1800); }
+    reset(); start();
+    toggle.addEventListener('click', function () {
+      paused = !paused;
+      if (paused) { clearInterval(timer); } else { start(); }
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.setAttribute('aria-label', paused ? 'Resume replay' : 'Pause replay');
+      toggle.querySelector('span').textContent = paused ? 'play_arrow' : 'pause';
+    });
+
+    // ---- Quick play: Play now ----
+    var playBtn = document.getElementById('play-now');
+    var playLabel = document.getElementById('play-now-label');
+    var queueStatus = document.getElementById('queue-status');
+    var qTimer = null, qSecs = 0;
+    playBtn.addEventListener('click', function () {
+      if (qTimer) {
+        clearInterval(qTimer); qTimer = null;
+        playLabel.textContent = 'Play now';
+        queueStatus.textContent = 'Search cancelled.';
+        return;
+      }
+      qSecs = 0;
+      playLabel.textContent = 'Searching… cancel';
+      queueStatus.classList.remove('hidden');
+      queueStatus.textContent = 'Finding a Copenhagen opponent near your rating · 0:00';
+      qTimer = setInterval(function () {
+        qSecs++;
+        queueStatus.textContent = 'Finding a Copenhagen opponent near your rating · 0:' + String(qSecs).padStart(2, '0');
+        if (qSecs >= 6) {
+          clearInterval(qTimer); qTimer = null;
+          playLabel.textContent = 'Play now';
+          queueStatus.textContent = 'Match found: you defend against kolbeinn (2170). Loading board…';
+        }
+      }, 1000);
+    });
+
+    // ---- Join by code ----
+    var form = document.getElementById('join-form');
+    var input = document.getElementById('invite-code');
+    var hint = document.getElementById('join-hint');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = input.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
+      if (code.length !== 6) {
+        hint.textContent = 'That code has ' + code.length + ' characters. Invite codes have exactly 6, letters or digits.';
+        hint.className = 'font-mono text-xs text-error';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      input.removeAttribute('aria-invalid');
+      hint.textContent = 'Joining game ' + code.slice(0, 3) + '-' + code.slice(3) + '…';
+      hint.className = 'font-mono text-xs text-success';
+    });
+
+    // ---- Modes carousel arrows ----
+    var track = document.getElementById('modes-track');
+    document.querySelectorAll('[data-scroll]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        track.scrollBy({ left: Number(b.getAttribute('data-scroll')) * 300, behavior: 'smooth' });
+      });
+    });
+
+    // ---- Tournament countdown ----
+    var total = 5 * 3600 + 42 * 60 + 18;
+    var h = document.getElementById('cd-h'), m = document.getElementById('cd-m'), s = document.getElementById('cd-s');
+    function setCd(el, v) { el.style.setProperty('--value', v); el.setAttribute('aria-label', v); el.textContent = v; }
+    setInterval(function () {
+      if (total <= 0) return;
+      total--;
+      setCd(h, Math.floor(total / 3600));
+      setCd(m, Math.floor(total % 3600 / 60));
+      setCd(s, total % 60);
+    }, 1000);
+  })();
+  </script>
+</body>
+</html>
