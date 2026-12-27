@@ -28,6 +28,17 @@ Environment variables `SUPABASE_URL` and `SUPABASE_KEY` must be set before `make
 cabal test --project-file=cabal.project.test
 ```
 
+End-to-end tests run Playwright against the built site and local Supabase. They create
+their own accounts and delete them afterwards, and refuse to run against a hosted project.
+
+```bash
+make build             # with the local values from .envrc
+cd e2e && npm ci && npx playwright install --only-shell chromium
+npm test               # serves public/ itself, on :8090
+```
+
+Each run signs in three guests, and local Supabase allows 30 an hour (`anonymous_users`).
+
 ## Architecture
 
 Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. No backend server — Supabase handles auth, database, and realtime.
@@ -87,6 +98,8 @@ Uses Supabase Realtime (Postgres Changes), not WebSockets. Both players read/wri
 For local development, create `cabal.project.local` (gitignored) to override with filesystem paths.
 
 ## Deployment
+
+`.github/workflows/test.yml` runs the unit and end-to-end tests on pull requests, and before every deploy. A failure stops the deploy.
 
 GitHub Actions on push to `main` (production) or `staging` (staging):
 1. Supabase CLI pushes migrations via transaction pooler (`--db-url`)

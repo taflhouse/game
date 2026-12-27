@@ -1,0 +1,38 @@
+import { test, expect, currentUserId, clickSquare } from '../fixtures.mjs';
+
+test('two guests meet by invite code and a move reaches the other board', async ({ newVisitor, db }) => {
+  const host = await newVisitor();
+  const guest = await newVisitor();
+
+  await host.goto('/new-game/multiplayer');
+  await host.getByRole('button', { name: 'Tablut 9x9' }).click();
+  await host.getByRole('button', { name: 'Attackers', exact: true }).click();
+  await host.getByPlaceholder('Enter your name').fill('Host');
+  await host.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(host.getByText('Share the invite link to start')).toBeVisible();
+
+  const hostId = await currentUserId(host);
+  expect(hostId).toBeTruthy();
+  let code;
+  await expect.poll(async () => {
+    const { rows } = await db.query('SELECT invite_code FROM games WHERE attacker_id = $1', [hostId]);
+    return (code = rows[0]?.invite_code);
+  }).toBeTruthy();
+
+  await guest.goto('/');
+  await guest.getByLabel('Invite code').fill(` ${code.toUpperCase()} `); // as pasted from a message
+  await guest.locator('form').getByRole('button', { name: 'Join', exact: true }).click();
+  await guest.getByPlaceholder('Your name').fill('Guest');
+  await guest.locator('form').getByRole('button', { name: 'Join', exact: true }).click();
+
+  await expect(guest.locator('.play-board')).toBeVisible();
+  await expect(host.locator('.play-board')).toBeVisible();
+
+  await clickSquare(host, 'd9');
+  await clickSquare(host, 'c9');
+  await expect(guest.getByText('1. A d9-c9')).toBeVisible();
+
+  await clickSquare(guest, 'e7');
+  await clickSquare(guest, 'g7');
+  await expect(host.getByText('2. D e7-g7')).toBeVisible();
+});

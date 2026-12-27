@@ -1,0 +1,55 @@
+import { test, expect } from '../fixtures.mjs';
+
+test('a tip plays its moves and goes back to the start', async ({ page }) => {
+  await page.goto('/learn/tips/the-kings-fork');
+  const lit = page.locator('.club-move-current');
+  await expect(lit).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Watch the moves' }).click();
+  await expect(lit).toContainText('d3–d1');
+  await expect(lit).toContainText('d1–g1'); // the last of three
+  await page.getByRole('button', { name: 'Back to the start' }).click();
+  await expect(lit).toHaveCount(0);
+  await expect(page.locator('.board-last-move')).toHaveCount(0);
+
+  await page.goto('/learn/tips/raise-a-shield-wall');
+  await page.getByRole('button', { name: 'Watch the move' }).click();
+  await expect(page.locator('.club-piece-taken')).toHaveCount(3);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  // Each page with something on it to wait for.
+  const pages = {
+    '/': '.club-hero-title',
+    '/learn': '#lessons-title',
+    '/learn/beginner/movement': '.play-board',
+    '/learn/tips': '#tips-title',
+    '/learn/tips/the-kings-fork': '.club-board',
+    '/learn/boards': '.club-tab-active',
+    '/learn/boards/alea-evangelii': '#board-title',
+    '/tournaments': '#host-title',
+    '/ladder': '#ladder-title',
+    '/new-game/multiplayer': 'input[placeholder="Enter your name"]',
+  };
+
+  test('no page scrolls sideways', async ({ page }) => {
+    for (const [path, ready] of Object.entries(pages)) {
+      await page.goto(path);
+      await expect(page.locator(ready).first(), path).toBeVisible();
+      const extra = await page.evaluate(() => Math.max(
+        ...[document.documentElement, document.querySelector('#app-scroll')].map((e) => e.scrollWidth - e.clientWidth)));
+      expect.soft(extra, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('the board fits beside the evaluation bar', async ({ page }) => {
+    await page.goto('/new-game/practice');
+    await page.getByRole('button', { name: 'Tablut 9x9' }).click();
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const box = await page.locator('.play-board').boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  });
+});

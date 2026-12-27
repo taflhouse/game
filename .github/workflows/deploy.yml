@@ -9,7 +9,11 @@ on:
       - '.gitignore'
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
