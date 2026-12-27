@@ -23,6 +23,8 @@ module App.Model
   , Model(..)
   , initModel
   , mAuth
+  , ladderSize
+  , ladderOpen
   ) where
 
 import Miso.String (MisoString)
@@ -72,7 +74,7 @@ expirySeconds Expiry1Hour = 3600
 expirySeconds Expiry1Day  = 86400
 expirySeconds Expiry1Week = 604800
 
-data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
+data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TipsScreen | TipScreen MisoString | BoardsScreen | BoardScreen BoardVariant | LadderScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
   deriving (Eq, Show)
 
 data DeferredMpAction = DeferCreate | DeferJoin | DeferFindMatch | DeferToggleInterest
@@ -161,6 +163,7 @@ data Model = Model
   , mTimeControl      :: !TimeControl
   , mInviteExpiry     :: !InviteExpiry
   , mJoinCodeInput    :: !MisoString
+  , mHomeCodeInput    :: !MisoString     -- invite code typed into the home hero
   , mJoinNameInput    :: !MisoString
   , mJoinResolving    :: !Bool
   , mGuestName        :: Maybe MisoString
@@ -192,6 +195,10 @@ data Model = Model
   , mLoungeFilter     :: Maybe MisoString
     -- Rankings
   , mRankings         :: [Profile]
+  , mRankingsLoading  :: !Bool
+    -- Learn
+  , mToday            :: !MisoString         -- ISO timestamp; "" until read. Decides which tips are out
+  , mTipFilter        :: Maybe BoardVariant
     -- Player detail
   , mPlayerDetail     :: Maybe Profile
   , mPlayerGames      :: [GameRow]
@@ -251,6 +258,7 @@ instance Eq Model where
     && mIsRated a == mIsRated b && mSidePreference a == mSidePreference b
     && mTimeControl a == mTimeControl b && mInviteExpiry a == mInviteExpiry b
     && mJoinCodeInput a == mJoinCodeInput b && mJoinNameInput a == mJoinNameInput b
+    && mHomeCodeInput a == mHomeCodeInput b
     && mJoinResolving a == mJoinResolving b
     && mGuestName a == mGuestName b
     && mDeferredMpAction a == mDeferredMpAction b
@@ -272,6 +280,8 @@ instance Eq Model where
     && mLoungeOpen a == mLoungeOpen b && mLoungeLive a == mLoungeLive b
     && mLoungeLoading a == mLoungeLoading b && mLoungeFilter a == mLoungeFilter b
     && mRankings a == mRankings b
+    && mRankingsLoading a == mRankingsLoading b
+    && mToday a == mToday b && mTipFilter a == mTipFilter b
     && mPlayerDetail a == mPlayerDetail b && mPlayerGames a == mPlayerGames b
     && mPlayerGamesLoading a == mPlayerGamesLoading b
     && mTutorialLessonId a == mTutorialLessonId b
@@ -341,6 +351,7 @@ initModel = Model
   , mTimeControl      = NoTimeControl
   , mInviteExpiry     = Expiry10Min
   , mJoinCodeInput    = ""
+  , mHomeCodeInput    = ""
   , mJoinNameInput    = ""
   , mJoinResolving    = False
   , mGuestName        = Nothing
@@ -368,6 +379,9 @@ initModel = Model
   , mLoungeLoading    = False
   , mLoungeFilter     = Nothing
   , mRankings         = []
+  , mRankingsLoading  = False
+  , mToday            = ""
+  , mTipFilter        = Nothing
   , mPlayerDetail     = Nothing
   , mPlayerGames      = []
   , mPlayerGamesLoading = False
@@ -401,3 +415,13 @@ initModel = Model
   , mTournamentCodeInput = ""
   , mTournamentConfirm  = Nothing
   }
+
+-- | How many rated players the ladder ranks, and how many there must be
+-- before anything links to it.
+ladderSize :: Int
+ladderSize = 20
+
+-- | Whether enough players are rated to link to the ladder. False until the
+-- rankings have loaded.
+ladderOpen :: Model -> Bool
+ladderOpen m = length (mRankings m) >= ladderSize

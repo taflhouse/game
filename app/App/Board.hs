@@ -9,11 +9,12 @@ module App.Board
   , showScore
   , showPct
     -- * SVG primitives
-  , svgDefs
-  , renderSquareBg
-  , renderSpecialSquares
+  , viewPlayBoard
   , renderPiece
   , renderLastMove
+  , renderSelected
+  , renderMoveDot
+  , renderClickSquare
     -- * Capture poofs
   , renderCapturePoofs
     -- * Spectator arrows
@@ -39,20 +40,24 @@ import Tafl.Game.State
 
 import App.FFI (js_formatDeadline)
 import App.Model (TimeControl(..))
+import App.View.ClubBoard (cellSize, boardMargin, boardExtent, boardDefs, boardBase, pieceShapes, arrowShape, squareOutline)
 
 -- ---------------------------------------------------------------------------
 -- Constants
 -- ---------------------------------------------------------------------------
 
+-- | Side of a square in SVG units. Everything drawn on a playable board is
+-- positioned in these, from the field's top-left corner (see 'viewPlayBoard').
 sqSize :: Int
-sqSize = 54
+sqSize = cellSize
 
 -- | CSS width for the non-fullscreen board, and any companion panel (move
 -- list, replay controls) that should visually line up with it. Scales with
 -- the viewport instead of pinning to a fixed pixel size, so boards don't
--- stay small on a large monitor — see 'viewBoardContainer'.
+-- stay small on a large monitor — see 'viewBoardContainer'. Phones get the
+-- full width, because the frame takes some of it from the squares.
 normalBoardWidthCss :: MisoString
-normalBoardWidthCss = "clamp(300px, 80vmin, 46rem)"
+normalBoardWidthCss = "clamp(300px, max(86vmin, min(100vw - 2rem, 26rem)), 50rem)"
 
 -- | Zen mode drops the navbar, controls, move list and eval bar, so the board
 -- can take far more of the viewport. Capped against viewport height as well as
@@ -97,135 +102,83 @@ showPct d =
 -- SVG primitives
 -- ---------------------------------------------------------------------------
 
-svgDefs :: View model action
-svgDefs =
-  SVG.defs_ []
-    [ SVG.filter_
-        [ HP.id_ "pieceShadow"
-        , SP.x_ "-20%", SP.y_ "-20%"
-        , HP.width_ "140%", HP.height_ "160%"
-        ]
-        [ SVG.feDropShadow_
-            [ SP.dx_ "0.3", SP.dy_ "0.7"
-            , SP.stdDeviation_ "0.5"
-            , SP.floodColor_ "#000000"
-            , SP.floodOpacity_ "0.45"
-            ]
-        ]
-    , SVG.marker_
-        [ HP.id_ "arrowHead"
-        , SP.markerWidth_ "6", SP.markerHeight_ "6"
-        , SP.refX_ "3", SP.refY_ "3"
-        , SP.orient_ "auto"
-        , SP.markerUnits_ "strokeWidth"
-        ]
-        [ SVG.polygon_
-            [ SP.points_ "0,0 6,3 0,6"
-            , SP.fill_ "rgba(245,158,11,0.85)"
-            ]
-        ]
-    ]
+-- | The prefix for the board's gradient ids. One playable board per page.
+boardId :: MisoString
+boardId = "play"
 
--- | Square background colors (themed via CSS variables).
-renderSquareBg :: Int -> Int -> Int -> View model action
-renderSquareBg _n r c =
-  SVG.rect_
-    [ SP.x_ (ms (c * sqSize))
-    , SP.y_ (ms (r * sqSize))
-    , HP.width_ (ms sqSize)
-    , HP.height_ (ms sqSize)
-    , style_ [("fill", if even (r + c) then "var(--muted)" else "var(--accent)")]
+-- | The carved board (App.View.ClubBoard) with the given layers on its field,
+-- which are positioned in 'sqSize' units.
+viewPlayBoard :: GameState -> [View model action] -> View model action
+viewPlayBoard gs layers =
+  SVG.svg_
+    [ SP.viewBox_ ("0 0 " <> extent <> " " <> extent)
+    , HP.width_ "100%"
+    , HP.class_ "block aspect-square"
     ]
+    [ boardDefs boardId
+    , SVG.g_ [] (boardBase boardId n (cornerBaseWidth (gsRules gs)))
+    , SVG.g_ [ SP.transform_ ("translate(" <> ms boardMargin <> " " <> ms boardMargin <> ")") ] layers
+    ]
+  where
+    n = boardSize (gsBoard gs)
+    extent = ms (boardExtent n)
 
--- | Mark corners and center (throne).
-renderSpecialSquares :: GameState -> Int -> [View model action]
-renderSpecialSquares gs n =
-  let center = n `div` 2
-      w      = cornerBaseWidth (gsRules gs)
-      corners = [ (r, c)
-                | r <- concatMap (\ww -> [ww, n - 1 - ww]) [0..w-1]
-                , c <- concatMap (\ww -> [ww, n - 1 - ww]) [0..w-1]
-                ]
-      markSquare (r, c) color =
-        SVG.rect_
-          [ SP.x_ (ms (c * sqSize + 2))
-          , SP.y_ (ms (r * sqSize + 2))
-          , HP.width_ (ms (sqSize - 4))
-          , HP.height_ (ms (sqSize - 4))
-          , SP.fill_ "none"
-          , SP.stroke_ color
-          , SP.strokeWidth_ "2"
-          , SP.rx_ "3"
-          ]
-  in map (\pos -> markSquare pos "var(--piece-king)") corners
-     ++ [markSquare (center, center) "var(--piece-defender)"]
+centreOf :: Coords -> (Double, Double)
+centreOf (Coords r c) = (mid c, mid r)
+  where mid i = fromIntegral (i * sqSize) + fromIntegral sqSize / 2
 
 -- | Piece rendering.  When @animate@ is 'True', the element carries a CSS
 -- transition on @transform@ so the stable-index trick causes a smooth slide.
 renderPiece :: MisoString -> Bool -> Int -> Int -> Piece -> View model action
 renderPiece k animate r c piece =
-  let tx = c * sqSize
-      ty = r * sqSize
-      half = sqSize `div` 2
-      radius = half - 4
-      translateVal = "translate(" <> ms tx <> "px," <> ms ty <> "px)"
+  let translateVal = "translate(" <> ms (c * sqSize) <> "px," <> ms (r * sqSize) <> "px)"
       styles = ("transform", translateVal)
              : [("transition", "transform 150ms ease-out") | animate]
-      (fill, stroke, label) = case piece of
-        Attacker -> ("var(--piece-attacker)", "var(--border)", "A" :: MisoString)
-        Defender -> ("var(--piece-defender)", "var(--border)", "D")
-        King     -> ("var(--piece-king)", "var(--piece-king-stroke)", "K")
-        Empty    -> ("#000", "#000", "")
   in SVG.g_
     [ key_ k
     , HP.id_ ("piece-" <> ms r <> "-" <> ms c)
     , style_ styles
-    , SP.filter_ "url(#pieceShadow)"
     ]
-    [ SVG.circle_
-        [ SP.cx_ (ms half)
-        , SP.cy_ (ms half)
-        , SP.r_ (ms radius)
-        , SP.fill_ fill
-        , SP.stroke_ stroke
-        , SP.strokeWidth_ "2"
-        ]
-    , SVG.text_
-        [ HP.class_ "piece-label"
-        , SP.x_ (ms half)
-        , SP.y_ (ms (half + 1))
-        , SP.textAnchor_ "middle"
-        , SP.dominantBaseline_ "central"
-        , SP.fontSize_ (ms (sqSize `div` 3))
-        , SP.fontWeight_ "bold"
-        , SP.fill_ (case piece of
-            Attacker -> "var(--piece-attacker-fg)"
-            King     -> "var(--piece-king-fg)"
-            Defender -> "var(--piece-defender-fg)"
-            _        -> "#333")
-        , SP.fontFamily_ "Arial, sans-serif"
-        ]
-        [ text label ]
+    (pieceShapes boardId (centreOf (Coords 0 0)) piece)
+
+-- | A whole square with a class from the "Playable board" styles.
+squareRect :: MisoString -> Coords -> View model action
+squareRect cls (Coords r c) =
+  SVG.rect_
+    [ HP.class_ cls
+    , SP.x_ (ms (c * sqSize))
+    , SP.y_ (ms (r * sqSize))
+    , HP.width_ (ms sqSize)
+    , HP.height_ (ms sqSize)
     ]
 
--- | Last move indicators (colored by the side that moved).
-renderLastMove :: GameState -> Int -> [View model action]
-renderLastMove gs _n = case gsLastAction gs of
-  Nothing -> []
-  Just (MoveAction f t) ->
-    let movedPiece = pieceAt (gsBoard gs) t
-        hlColor = case movedPiece of
-          King     -> "color-mix(in oklch, var(--piece-king) 40%, transparent)"
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 30%, transparent)"
-          _        -> "color-mix(in oklch, var(--piece-defender) 50%, transparent)"
-    in [ SVG.rect_
-        [ SP.x_ (ms (col sq * sqSize))
-        , SP.y_ (ms (row sq * sqSize))
-        , HP.width_ (ms sqSize)
-        , HP.height_ (ms sqSize)
-        , SP.fill_ hlColor
-        ]
-    | sq <- [f, t]
+-- | The two squares of the last move. Goes under the pieces.
+renderLastMove :: GameState -> [View model action]
+renderLastMove gs =
+  [ squareRect "board-last-move" sq
+  | Just (MoveAction f t) <- [gsLastAction gs], sq <- [f, t] ]
+
+-- | The square of the piece picked up. Goes under the pieces.
+renderSelected :: Coords -> View model action
+renderSelected = squareRect "board-selected"
+
+-- | A square the piece picked up can move to.
+renderMoveDot :: Coords -> View model action
+renderMoveDot sq =
+  let (x, y) = centreOf sq
+  in SVG.circle_ [ HP.class_ "board-move-dot", SP.cx_ (ms x), SP.cy_ (ms y), SP.r_ "6.5" ]
+
+-- | Invisible click target over a square. Goes on top of everything.
+renderClickSquare :: MisoString -> action -> Coords -> View model action
+renderClickSquare cursor action (Coords r c) =
+  SVG.rect_
+    [ SP.x_ (ms (c * sqSize))
+    , SP.y_ (ms (r * sqSize))
+    , HP.width_ (ms sqSize)
+    , HP.height_ (ms sqSize)
+    , SP.fill_ "transparent"
+    , style_ [("cursor", cursor), ("touch-action", "manipulation")]
+    , SVG.onClick action
     ]
 
 -- ---------------------------------------------------------------------------
@@ -240,10 +193,13 @@ renderCapturePoofs = map renderPoof
 
 renderPoof :: (Coords, Piece) -> View model action
 renderPoof (Coords r c, piece) =
-  let cx = c * sqSize + sqSize `div` 2
-      cy = r * sqSize + sqSize `div` 2
+  let (x, y) = centreOf (Coords r c)
+      -- Drawn around the origin at 54 units to the square, then scaled to fit.
+      (cx, cy) = (0, 0)
+      scale = fromIntegral sqSize / 54 :: Double
       tint = poofTint piece
-  in SVG.g_ [ style_ [("pointer-events", "none")] ]
+  in SVG.g_ [ SP.transform_ ("translate(" <> ms x <> " " <> ms y <> ") scale(" <> ms scale <> ")")
+            , style_ [("pointer-events", "none")] ]
     [ -- Center flash
       SVG.circle_
         [ SP.cx_ (ms cx), SP.cy_ (ms cy), SP.r_ "10"
@@ -305,92 +261,31 @@ poofTint _        = "white"
 -- Spectator arrows
 -- ---------------------------------------------------------------------------
 
--- | Render spectator arrows: pending start highlight + completed arrows.
-renderSpectatorArrows :: Maybe Coords -> [(Coords, Coords)] -> [View model action]
-renderSpectatorArrows mStart arrows =
-  let startHighlight = case mStart of
-        Nothing -> []
-        Just (Coords r c) ->
-          [ SVG.rect_
-              [ SP.x_ (ms (c * sqSize + 2))
-              , SP.y_ (ms (r * sqSize + 2))
-              , HP.width_ (ms (sqSize - 4))
-              , HP.height_ (ms (sqSize - 4))
-              , SP.fill_ "none"
-              , SP.stroke_ "rgba(245,158,11,0.8)"
-              , SP.strokeWidth_ "2.5"
-              , SP.strokeDasharray_ "5,3"
-              , SP.rx_ "3"
-              , style_ [("pointer-events", "none")]
-              ]
-          ]
-      arrowLines = map renderArrow arrows
-  in startHighlight ++ arrowLines
-
--- | Render a single arrow from source to target, inset from square edges.
-renderArrow :: (Coords, Coords) -> View model action
-renderArrow (Coords r1 c1, Coords r2 c2) =
-  let -- Center of each square
-      cx1 = fromIntegral c1 * sq + half
-      cy1 = fromIntegral r1 * sq + half
-      cx2 = fromIntegral c2 * sq + half
-      cy2 = fromIntegral r2 * sq + half
-      sq  = fromIntegral sqSize :: Double
-      half = sq / 2.0
-      -- Unit vector from source to target
-      dx  = cx2 - cx1
-      dy  = cy2 - cy1
-      len = sqrt (dx * dx + dy * dy)
-      ux  = dx / len
-      uy  = dy / len
-      -- Inset: start from edge of source square, end at edge of target
-      insetSrc = half - 4.0
-      insetTgt = half - 1.0
-      x1  = cx1 + ux * insetSrc
-      y1  = cy1 + uy * insetSrc
-      x2  = cx2 - ux * insetTgt
-      y2  = cy2 - uy * insetTgt
-      showD :: Double -> MisoString
-      showD d = let n = round d :: Int in ms n
-  in SVG.line_
-    [ SP.x1_ (showD x1), SP.y1_ (showD y1)
-    , SP.x2_ (showD x2), SP.y2_ (showD y2)
-    , SP.stroke_ "rgba(245,158,11,0.75)"
-    , SP.strokeWidth_ "3"
-    , SP.strokeLinecap_ "round"
-    , SP.markerEnd_ "url(#arrowHead)"
-    , style_ [("pointer-events", "none")]
-    ]
+-- | Spectator arrows and the square a new one starts from, drawn as in the
+-- tips. Goes under the pieces.
+renderSpectatorArrows :: Board -> Maybe Coords -> [(Coords, Coords)] -> [View model action]
+renderSpectatorArrows board mStart arrows =
+  [ squareOutline (centreOf sq) | Just sq <- [mStart] ]
+  ++ [ arrowShape boardId (pieceAt board to /= Empty) (centreOf from) (centreOf to)
+     | (from, to) <- arrows ]
 
 -- ---------------------------------------------------------------------------
 -- Composite views
 -- ---------------------------------------------------------------------------
 
--- | Render a basic SVG board: squares, special squares, pieces, last move,
---   plus any extra overlays (highlights, valid dots, click targets, etc.).
-viewBasicSVGBoard :: GameState -> [View model action] -> View model action
-viewBasicSVGBoard gs extras =
+-- | A board that only shows a position: last move and pieces.
+viewBasicSVGBoard :: GameState -> View model action
+viewBasicSVGBoard gs =
   let board = gsBoard gs
       n     = boardSize board
-      total = sqSize * n
-      pieceK r c = "p-" <> ms r <> "-" <> ms c
-  in SVG.svg_
-    [ SP.viewBox_ ("0 0 " <> ms total <> " " <> ms total)
-    , HP.width_ "100%"
-    , HP.class_ "block aspect-square"
+  in viewPlayBoard gs
+    [ SVG.g_ [] (renderLastMove gs)
+    , SVG.g_ []
+        [ renderPiece ("p-" <> ms r <> "-" <> ms c) False r c p
+        | r <- [0..n-1], c <- [0..n-1]
+        , let p = pieceAt board (Coords r c), p /= Empty
+        ]
     ]
-    ( svgDefs
-    : [ renderSquareBg n r c | r <- [0..n-1], c <- [0..n-1] ]
-    ++ renderSpecialSquares gs n
-    ++ [ SVG.g_ []
-         [ renderPiece (pieceK r c) False r c (pieceAt board (Coords r c))
-         | r <- [0..n-1], c <- [0..n-1]
-         , pieceAt board (Coords r c) /= Empty
-         ]
-       ]
-    ++ renderLastMove gs n
-    ++ extras
-    )
 
 -- | Board container with sizing (fullscreen-aware).
 viewBoardContainer
@@ -408,8 +303,7 @@ viewBoardContainer fs zen _n content =
         then "85vmin"
         else "clamp(50vmin, calc(100vh - 29rem), 85vmin)") <> ")"
   in H.div_
-    [ HP.class_ ("relative shadow-2xl rounded overflow-hidden border-2 border-border"
-                 <> if zen then " zen-board" else "")
+    [ HP.class_ "relative play-board"
     , style_ (if fs
         then [("width", fsSize), ("height", fsSize)]
         else [("width", if zen then zenBoardWidthCss else normalBoardWidthCss)])

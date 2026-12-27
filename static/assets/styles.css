@@ -5975,6 +5975,147 @@ code.hljs {
   }
 }
 
+/* Club theme: ivory, club green, walnut and brass, after the C1 home page
+   design (docs/designs/landing/c1-norse-club). The dark mode is a walnut-
+   charcoal room rather than an inversion. Piece colours are
+   the ebony, bone and brass of the carved board, in both modes. The --club-* tokens are extras used by the home page, the
+   brand mark and the carved board (app/App/View/ClubBoard.hs). */
+.theme-club {
+  &:root {
+    --background: oklch(0.976 0.012 85);
+    --foreground: oklch(0.25 0.022 55);
+    --card: oklch(0.99 0.007 85);
+    --card-foreground: oklch(0.25 0.022 55);
+    --popover: oklch(0.99 0.007 85);
+    --popover-foreground: oklch(0.25 0.022 55);
+    --primary: oklch(0.37 0.06 162);
+    --primary-foreground: oklch(0.97 0.012 85);
+    --secondary: oklch(0.946 0.018 82);
+    --secondary-foreground: oklch(0.30 0.03 55);
+    --muted: oklch(0.946 0.018 82);
+    --muted-foreground: oklch(0.46 0.022 58);
+    --accent: oklch(0.92 0.026 80);
+    --accent-foreground: oklch(0.25 0.022 55);
+    --destructive: oklch(0.50 0.14 28);
+    --destructive-foreground: oklch(0.97 0.01 28);
+    --border: oklch(0.89 0.026 78);
+    --input: oklch(0.86 0.028 78);
+    --ring: oklch(0.37 0.06 162);
+    --piece-attacker: #2e221a;
+    --piece-attacker-fg: #eee3c8;
+    --piece-defender: #eee3c8;
+    --piece-defender-fg: #2e221a;
+    --piece-king: #c49a3e;
+    --piece-king-fg: #2e221a;
+    --piece-king-stroke: #8f6a22;
+    --chart-1: oklch(0.37 0.06 162);
+    --chart-2: oklch(0.70 0.11 80);
+    --chart-3: oklch(0.38 0.05 52);
+    --chart-4: oklch(0.55 0.07 162);
+    --chart-5: oklch(0.48 0.07 235);
+    --sidebar: oklch(0.946 0.018 82);
+    --sidebar-foreground: oklch(0.25 0.022 55);
+    --sidebar-primary: oklch(0.37 0.06 162);
+    --sidebar-primary-foreground: oklch(0.97 0.012 85);
+    --sidebar-accent: oklch(0.92 0.026 80);
+    --sidebar-accent-foreground: oklch(0.25 0.022 55);
+    --sidebar-border: oklch(0.89 0.026 78);
+    --sidebar-ring: oklch(0.37 0.06 162);
+    --font-sans: Inter, sans-serif;
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-mono: JetBrains Mono, monospace;
+    --radius: 0.375rem;
+    --shadow-x: 0px;
+    --shadow-y: 4px;
+    --shadow-blur: 10px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.12;
+    --shadow-color: hsl(30 30% 15%);
+    --shadow-2xs: 0px 4px 10px 0px hsl(30 30% 15% / 0.06);
+    --shadow-xs: 0px 4px 10px 0px hsl(30 30% 15% / 0.06);
+    --shadow-sm: 0px 4px 10px 0px hsl(30 30% 15% / 0.12), 0px 1px 2px -1px hsl(30 30% 15% / 0.12);
+    --shadow: 0px 4px 10px 0px hsl(30 30% 15% / 0.12), 0px 1px 2px -1px hsl(30 30% 15% / 0.12);
+    --shadow-md: 0px 4px 10px 0px hsl(30 30% 15% / 0.12), 0px 2px 4px -1px hsl(30 30% 15% / 0.12);
+    --shadow-lg: 0px 4px 10px 0px hsl(30 30% 15% / 0.12), 0px 4px 6px -1px hsl(30 30% 15% / 0.12);
+    --shadow-xl: 0px 4px 10px 0px hsl(30 30% 15% / 0.12), 0px 8px 10px -1px hsl(30 30% 15% / 0.12);
+    --shadow-2xl: 0px 4px 10px 0px hsl(30 30% 15% / 0.30);
+    --tracking-normal: 0em;
+    --spacing: 0.25rem;
+    --club-walnut: oklch(0.38 0.05 52);
+    --club-brass: oklch(0.70 0.11 80);
+    --club-band: oklch(0.946 0.018 82);
+    --club-dark: oklch(0.27 0.036 162);
+    --club-dark-foreground: oklch(0.94 0.02 85);
+    --club-success: oklch(0.46 0.08 150);
+  }
+
+  &.dark {
+    --background: oklch(0.195 0.013 58);
+    --foreground: oklch(0.90 0.022 85);
+    --card: oklch(0.225 0.015 58);
+    --card-foreground: oklch(0.90 0.022 85);
+    --popover: oklch(0.225 0.015 58);
+    --popover-foreground: oklch(0.90 0.022 85);
+    --primary: oklch(0.70 0.065 162);
+    --primary-foreground: oklch(0.18 0.025 162);
+    --secondary: oklch(0.255 0.016 58);
+    --secondary-foreground: oklch(0.88 0.022 85);
+    --muted: oklch(0.255 0.016 58);
+    --muted-foreground: oklch(0.72 0.022 80);
+    --accent: oklch(0.28 0.017 60);
+    --accent-foreground: oklch(0.90 0.022 85);
+    --destructive: oklch(0.68 0.13 28);
+    --destructive-foreground: oklch(0.20 0.04 28);
+    --border: oklch(0.30 0.017 60);
+    --input: oklch(0.33 0.018 60);
+    --ring: oklch(0.70 0.065 162);
+    --piece-attacker: #2e221a;
+    --piece-attacker-fg: #eee3c8;
+    --piece-defender: #eee3c8;
+    --piece-defender-fg: #2e221a;
+    --piece-king: #c49a3e;
+    --piece-king-fg: #2e221a;
+    --piece-king-stroke: #8f6a22;
+    --chart-1: oklch(0.70 0.065 162);
+    --chart-2: oklch(0.77 0.095 80);
+    --chart-3: oklch(0.62 0.05 52);
+    --chart-4: oklch(0.80 0.06 162);
+    --chart-5: oklch(0.72 0.07 235);
+    --sidebar: oklch(0.225 0.015 58);
+    --sidebar-foreground: oklch(0.90 0.022 85);
+    --sidebar-primary: oklch(0.70 0.065 162);
+    --sidebar-primary-foreground: oklch(0.18 0.025 162);
+    --sidebar-accent: oklch(0.28 0.017 60);
+    --sidebar-accent-foreground: oklch(0.90 0.022 85);
+    --sidebar-border: oklch(0.30 0.017 60);
+    --sidebar-ring: oklch(0.70 0.065 162);
+    --font-sans: Inter, sans-serif;
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-mono: JetBrains Mono, monospace;
+    --radius: 0.375rem;
+    --shadow-x: 0px;
+    --shadow-y: 4px;
+    --shadow-blur: 10px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.12;
+    --shadow-color: hsl(30 40% 4%);
+    --shadow-2xs: 0px 4px 10px 0px hsl(30 40% 4% / 0.12);
+    --shadow-xs: 0px 4px 10px 0px hsl(30 40% 4% / 0.12);
+    --shadow-sm: 0px 4px 10px 0px hsl(30 40% 4% / 0.24), 0px 1px 2px -1px hsl(30 40% 4% / 0.24);
+    --shadow: 0px 4px 10px 0px hsl(30 40% 4% / 0.24), 0px 1px 2px -1px hsl(30 40% 4% / 0.24);
+    --shadow-md: 0px 4px 10px 0px hsl(30 40% 4% / 0.24), 0px 2px 4px -1px hsl(30 40% 4% / 0.24);
+    --shadow-lg: 0px 4px 10px 0px hsl(30 40% 4% / 0.24), 0px 4px 6px -1px hsl(30 40% 4% / 0.24);
+    --shadow-xl: 0px 4px 10px 0px hsl(30 40% 4% / 0.24), 0px 8px 10px -1px hsl(30 40% 4% / 0.24);
+    --shadow-2xl: 0px 4px 10px 0px hsl(30 40% 4% / 0.45);
+    --club-walnut: oklch(0.31 0.04 48);
+    --club-brass: oklch(0.77 0.095 80);
+    --club-band: oklch(0.165 0.012 58);
+    --club-dark: oklch(0.135 0.018 165);
+    --club-dark-foreground: oklch(0.90 0.022 85);
+    --club-success: oklch(0.72 0.09 150);
+  }
+}
+
 .theme-claude {
   &:root {
     --background: oklch(0.98 0.01 95.10);
@@ -6574,11 +6715,21 @@ code.hljs {
   to { width: 100%; }
 }
 
-/* Zen mode hides the A/D/K letters on the pieces - the point of zen is an
-   uncluttered board, and colour alone distinguishes the sides. */
-.zen-board .piece-label {
-  display: none;
+/* Playable board (app/App/Board.hs). The wood, pieces and arrows are drawn by
+   app/App/View/ClubBoard.hs; these are the marks a game adds. The field stays
+   light wood in both themes, so the marks do too. */
+.play-board {
+  min-width: 0; /* share a phone's width with the evaluation bar */
+  border-radius: 12px;
+  box-shadow:
+    0 2px 4px color-mix(in oklab, var(--club-dark) 22%, transparent),
+    0 20px 40px -16px color-mix(in oklab, var(--club-dark) 60%, transparent);
 }
+:has(> .play-board) { max-width: 100%; }
+.board-last-move { fill: #fff6cf; fill-opacity: 0.5; }
+.board-selected { fill: #1f5c45; fill-opacity: 0.42; }
+.board-move-dot { fill: #1f5c45; fill-opacity: 0.7; }
+.board-hint { fill: #1f5c45; }
 
 /* Capture poof animations (Wind Waker cel-shaded style) */
 @keyframes poof-flash {
@@ -6637,7 +6788,7 @@ code.hljs {
 
 /* Navbar: the "Tournaments"/"Learn" text links don't fit next to the icon
    buttons and auth controls on narrow screens, so they collapse into the
-   hamburger menu below 640px instead. */
+   hamburger menu below 768px instead. */
 .nav-wide-only {
   display: none;
 }
@@ -6646,7 +6797,7 @@ code.hljs {
   display: block;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .nav-wide-only {
     display: inline-block;
   }
@@ -6656,15 +6807,16 @@ code.hljs {
   }
 }
 
-/* Navbar type sits 12.5% above the utility scale, matching the hand-scaling
-   applied to the lounge (see the note above .lounge-hero). The mockup got
-   there via `html { font-size: 18px }`; doing that here would double-scale
-   everything the lounge already accounts for, so the navbar is bumped on its
-   own. Explicit rem because the utility scale has no 1.41rem / 0.98rem step.
-   These rules are unlayered, so they beat the `text-xl` / `text-sm`
+/* Navbar type sits above the utility scale. Explicit rem because the utility
+   scale has no 0.98rem step; the brand is set in the display face to match
+   the home page. These rules are unlayered, so they beat the `text-sm`
    utilities in @layer utilities regardless of source order. */
 .navbar-brand {
-  font-size: 1.41rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--foreground);
 }
 .nav-link,
 .nav-label {
@@ -6733,7 +6885,7 @@ code.hljs {
    transform) keeps the wipe anchored to the left edge regardless of label
    width. No `display` here on purpose — .nav-wide-only owns that, and an
    equal-specificity override would leak the collapsed links back in below
-   640px. */
+   768px. */
 .nav-link {
   position: relative;
   padding-bottom: 2px;
@@ -6773,145 +6925,690 @@ code.hljs {
 }
 
 /* ---------------------------------------------------------------------
-   Lounge hero — asymmetric hero with an ambient hnefatafl board and an
-   elevated "New Game" / "Join by Code" card, plus restyled live-games,
-   ladder, and epigraph sections that appear once there's real content.
+   Home page: the C1 club design (docs/designs/landing/c1-norse-club).
+   Markup is app/App/View/Lounge.hs; the carved board and the plait divider
+   are app/App/View/ClubBoard.hs. Colours come from the theme tokens, plus
+   the --club-* extras defined by .theme-club. Tailwind isn't run by the
+   build (see the note in app/App/View.hs), so the page uses its own classes
+   rather than utilities.
    --------------------------------------------------------------------- */
 :root, :host {
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
 }
 
-/* Values below are ~12.5% larger than a "natural" scale throughout —
-   matching what 125%-then-dialed-back browser zoom looked like — scaled by
-   hand rather than via CSS `zoom`, since `zoom` doesn't rescale vw/vmin
-   units (they always resolve against the true, un-zoomed viewport), which
-   silently no-op'd the hero title/padding clamps that lean on vw. */
-.lounge-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 2.25rem;
-  padding: clamp(2rem, 10vw, 8rem) 0 clamp(2.25rem, 5.63vw, 3.38rem);
+.club-home {
+  width: 100%;
+  color: var(--foreground);
+  /* Ink at reduced strength, resolved against whatever text colour the
+     element has, so the same steps work on the dark closing band. */
+  --club-ink-80: color-mix(in oklab, currentColor 80%, transparent);
+  --club-ink-70: color-mix(in oklab, currentColor 70%, transparent);
+  --club-ink-60: color-mix(in oklab, currentColor 60%, transparent);
+  --club-ink-20: color-mix(in oklab, currentColor 20%, transparent);
 }
-@media (max-width: 56rem) {
-  .lounge-hero {
-    grid-template-columns: 1fr;
-  }
+.club-section {
+  padding-block: 4rem 5rem;
 }
-.lounge-hero-copy {
-  position: relative;
-  z-index: 2;
-  max-width: 38.25rem;
+@media (min-width: 40rem) {
+  .club-section { padding-block: 6rem 7rem; }
 }
-.lounge-hero-title {
+
+/* Type */
+.club-h2 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.14rem, 5.7vw, 3.9rem);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  margin: 0 0 1.13rem;
-  color: var(--foreground);
-  text-wrap: balance;
+  font-size: 2.25rem;
+  line-height: 1.15;
 }
-.lounge-hero-title em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--primary);
+@media (min-width: 40rem) {
+  .club-h2 { font-size: 3rem; }
 }
-.lounge-hero-lede {
-  font-size: 1.13rem;
-  line-height: 1.6;
-  color: var(--muted-foreground);
-  margin: 0 0 1.97rem;
-  max-width: 31.5rem;
+.club-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
 }
-.lounge-cta-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 16px 40px rgb(0 0 0 / 0.14);
-  padding: 1.41rem;
-  max-width: 24.75rem;
+.club-italic { font-style: italic; }
+.club-h3.club-italic { font-size: 1.875rem; }
+.club-prose {
+  max-width: 65ch;
+  line-height: 1.65;
+  color: var(--club-ink-80);
 }
-.lounge-cta-card .btn-lg,
-.lounge-cta-card .btn-lg-ghost {
+.club-subtle {
+  margin-top: 0.25rem;
+  color: var(--club-ink-70);
+}
+.club-small { font-size: 0.875rem; }
+.club-muted { color: var(--club-ink-80); }
+.club-mono { font-family: var(--font-mono); }
+.club-strong { font-weight: 600; }
+.club-tabular { font-variant-numeric: lining-nums tabular-nums; }
+.club-right { text-align: right; }
+.club-numeral {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--club-ink-70);
+}
+
+/* Buttons and links */
+.club-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.lounge-cta-card svg {
-  width: 1.13rem;
-  height: 1.13rem;
-  flex-shrink: 0;
+.club-btn:focus-visible,
+.club-link:focus-visible,
+.club-lesson-link:focus-visible,
+.club-input:focus-visible,
+.club-home summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.club-btn-lg {
+  width: 100%;
+  height: 3rem;
+  padding: 0 2.5rem;
+  font-size: 1rem;
+}
+@media (min-width: 40rem) {
+  .club-btn-lg { width: auto; }
+}
+.club-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.club-btn-primary:hover {
+  background: color-mix(in oklab, var(--primary) 86%, var(--foreground));
+}
+.club-btn-outline {
+  background: transparent;
+  border-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+  color: var(--foreground);
+}
+.club-btn-outline:hover {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+.club-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.club-link:hover {
+  text-decoration-color: currentColor;
+}
+.club-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.375rem;
+  padding: 0 0.5rem;
+  border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.club-badge-open {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--club-success) 16%, transparent);
+  color: var(--club-success);
 }
 
-.lounge-board-art {
-  justify-self: end;
-  width: min(34rem, 100%);
-  position: relative;
-  z-index: 1;
-  opacity: 0.9;
+/* Hero */
+.club-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  padding-block: 1rem 3rem;
 }
-.lounge-board-art svg {
+@media (min-width: 64rem) {
+  .club-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: 4rem 6rem;
+  }
+}
+.club-hero-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 3rem;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 40rem) { .club-hero-title { font-size: 3.75rem; } }
+@media (min-width: 64rem) { .club-hero-title { font-size: 3.5rem; } }
+@media (min-width: 80rem) { .club-hero-title { font-size: 4.25rem; } }
+.club-hero-lede {
+  max-width: 28rem;
+  margin-top: 1.5rem;
+  line-height: 1.65;
+  color: var(--club-ink-80);
+}
+@media (min-width: 40rem) { .club-hero-lede { font-size: 1.125rem; } }
+.club-hero-actions {
+  max-width: 28rem;
+  margin-top: 2rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--border);
+}
+.club-or {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--club-ink-60);
+}
+.club-or::before,
+.club-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.club-join {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.club-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.club-join-row { display: flex; }
+.club-input {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+}
+.club-input-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
+}
+.club-input-code::placeholder {
+  color: var(--club-ink-60);
+}
+.club-join-row .club-input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.club-join-row .club-btn {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.club-hint {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--club-ink-70);
+}
+.club-hero-note {
+  max-width: 28rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--club-ink-70);
+}
+.club-hero-figure,
+.club-study-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The carved board */
+.club-board-shell {
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    0 1px 0 color-mix(in oklab, white 22%, transparent) inset,
+    0 2px 4px color-mix(in oklab, var(--club-dark) 22%, transparent),
+    0 28px 56px -16px color-mix(in oklab, var(--club-dark) 60%, transparent);
+}
+.club-board-shell-sm { max-width: 24rem; }
+.club-board {
+  display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
 }
-@media (max-width: 56rem) {
-  .lounge-board-art {
-    display: none;
-  }
+.club-frame-hi { stop-color: color-mix(in oklab, var(--club-walnut) 88%, white); }
+.club-frame-mid { stop-color: var(--club-walnut); }
+.club-frame-lo { stop-color: color-mix(in oklab, var(--club-walnut) 62%, black); }
+.club-board-coord {
+  fill: var(--club-brass);
+  font-family: var(--font-sans);
 }
-.lounge-board-grid {
-  stroke: var(--border);
-  stroke-width: 1.1;
+.club-figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  font-size: 0.875rem;
+  color: var(--club-ink-70);
 }
-.lounge-board-edge {
-  stroke: var(--muted-foreground);
-  stroke-width: 1.58;
-  fill: none;
-  opacity: 0.5;
-}
-.lounge-piece-attacker {
-  fill: var(--piece-attacker);
-  opacity: 0.85;
-}
-.lounge-piece-defender {
-  fill: var(--piece-defender);
-  opacity: 0.85;
-}
-.lounge-piece-king {
-  fill: var(--piece-king);
-  animation: lounge-king-glow 4.5s ease-in-out infinite;
-}
-.lounge-king-ring {
-  fill: none;
-  stroke: var(--piece-king);
-  stroke-width: 1.35px;
-  opacity: 0.55;
-  animation: lounge-king-ring 4.5s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lounge-piece-king,
-  .lounge-king-ring {
-    animation: none;
-  }
-}
-@keyframes lounge-king-glow {
-  0%, 100% { opacity: 0.9; }
-  50%      { opacity: 1; }
-}
-@keyframes lounge-king-ring {
-  /* Animates SVG geometry (r/stroke-width) directly rather than a CSS
-     transform: scale(), since SVG elements resolve transform-origin
-     against the whole viewBox (not their own shape) unless transform-box:
-     fill-box is set, which made an earlier version drift off the board. */
-  0%   { r: 10px; stroke-width: 1.58px; opacity: 0.55; }
-  70%, 100% { r: 26px; stroke-width: 0.34px; opacity: 0; }
+.club-study-figure .club-figcaption { max-width: 24rem; }
+.club-fig {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--foreground);
 }
 
+/* Plaited divider */
+.club-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+.club-plait {
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+}
+.club-plait-strand {
+  stroke: var(--club-brass);
+  stroke-opacity: 0.55;
+}
+.club-plait-gap { stroke: var(--background); }
+.club-rune {
+  font-family: "Noto Sans Runic", "Segoe UI Historic", serif;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--club-brass);
+}
+
+/* Club register */
+.club-tables { padding-block: 3rem 0; }
+
+/* A position to study */
+.club-study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 64rem) {
+  .club-study {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+  }
+}
+.club-study-text { min-width: 0; }
+.club-study-text .club-prose { margin-top: 0.75rem; }
+.club-dropcap::first-letter {
+  float: left;
+  margin: 0.25rem 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 600;
+  line-height: 0.8;
+  color: var(--primary);
+}
+.club-moves {
+  max-width: 65ch;
+  margin-top: 2rem;
+  border-block: 1px solid var(--border);
+}
+.club-moves li {
+  display: grid;
+  grid-template-columns: 2.5rem 6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding-block: 1rem;
+}
+.club-moves li + li { border-top: 1px solid var(--border); }
+.club-move-n {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--club-ink-70);
+}
+.club-move-note {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--club-ink-80);
+}
+.club-study-text > .club-small { margin-top: 0.75rem; }
+.club-details {
+  max-width: 65ch;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.club-details summary {
+  list-style: none;
+  cursor: pointer;
+}
+.club-details summary::-webkit-details-marker {
+  display: none;
+}
+.club-details summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.club-details summary::after {
+  content: "+";
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+.club-details[open] summary::after { content: "\2212"; }
+.club-details p {
+  padding-bottom: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--club-ink-80);
+}
+
+/* Catalogue of boards */
+.club-table-wrap {
+  max-width: 100%;
+  margin-top: 3rem;
+  overflow-x: auto;
+  border-block: 1px solid var(--club-ink-20);
+}
+.club-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.club-table th,
+.club-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+}
+.club-table th.club-right,
+.club-table td.club-right { text-align: right; }
+.club-table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--club-ink-70);
+}
+.club-table tbody tr { border-top: 1px solid var(--border); }
+.club-catalogue tbody tr:hover,
+.club-row-feature { background: var(--club-band); }
+.club-col-no { width: 3.5rem; }
+.club-board-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.club-board-name .club-badge {
+  display: none;
+  margin-left: 0.5rem;
+}
+.club-hide-md,
+.club-hide-lg { display: none; }
+@media (min-width: 40rem) {
+  .club-board-name .club-badge { display: inline-flex; }
+}
+@media (min-width: 48rem) {
+  .club-hide-md { display: table-cell; }
+}
+@media (min-width: 64rem) {
+  .club-hide-lg { display: table-cell; }
+}
+
+/* Fixtures, ladder and hosting */
+.club-ladder-table { margin-top: 1rem; }
+.club-ladder-table th,
+.club-ladder-table td { padding: 0.5rem; }
+.club-ladder-table th:first-child,
+.club-ladder-table td:first-child { padding-left: 0; }
+.club-ladder-table th:last-child,
+.club-ladder-table td:last-child { padding-right: 0; }
+.club-ladder-table tbody th { font-weight: 500; }
+.club-clickable { cursor: pointer; }
+.club-clickable:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.club-row-me { background: color-mix(in oklab, var(--primary) 10%, transparent); }
+
+/* Ruled list */
+.club-rule-list {
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.club-rule-list li { padding-block: 0.625rem; }
+.club-rule-list li + li { border-top: 1px solid var(--border); }
+
+/* Footer */
+.club-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-top: 3rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 40rem) {
+  .club-footer { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+}
+.club-footer-brand {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.club-footer-about p {
+  max-width: 20rem;
+  margin-top: 0.25rem;
+  color: var(--club-ink-70);
+}
+.club-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.club-footer h3 {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--club-ink-60);
+}
+.club-footer .club-link { text-decoration: none; }
+.club-footer .club-link:hover { text-decoration: underline; }
+
+.club-footer { margin-top: 4rem; border-top: 1px solid var(--border); }
+
+/* Pages: Learn, tips, boards, ladder */
+.club-lesson-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.club-lesson-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.club-page { padding-block: 2.5rem 0; }
+#study { padding-bottom: 1rem; }
+.club-page-narrow { max-width: 44rem; margin-inline: auto; }
+.club-page-body { margin-top: 1.5rem; }
+.club-block { display: block; }
+.club-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+}
+.club-tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.club-tab {
+  margin-bottom: -1px;
+  padding: 0.625rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--club-ink-70);
+  font: inherit;
+  cursor: pointer;
+}
+.club-tab:hover { color: inherit; }
+.club-tab-active {
+  border-bottom-color: var(--club-brass);
+  color: inherit;
+  font-weight: 600;
+}
+.club-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.club-pill {
+  padding: 0.375rem 0.875rem;
+  background: none;
+  border: 1px solid var(--club-ink-20);
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.club-pill:hover { border-color: currentColor; }
+.club-pill-active {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+.club-list {
+  margin-top: 1.5rem;
+  border-block: 1px solid var(--border);
+}
+.club-list li + li { border-top: 1px solid var(--border); }
+.club-list-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 1rem 0.5rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.club-list-link:hover { background: var(--club-band); }
+.club-tab:focus-visible,
+.club-pill:focus-visible,
+.club-list-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.club-lesson-group { margin-top: 2.5rem; }
+.club-lesson-group .club-list { margin-top: 0.75rem; }
+.club-lesson-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+.club-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--club-ink-60);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+.club-tick-done {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.club-progress {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+}
+.club-progress span {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 2px;
+  background: var(--club-ink-20);
+}
+.club-progress .club-progress-done { background: var(--primary); }
+.club-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
+.club-facts dt { color: var(--club-ink-70); }
+
+.club-tournament-code { max-width: 24rem; margin-top: 0.75rem; }
+.club-tournament-host { margin-top: 1.5rem; }
+.club-formats {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  line-height: 1.6;
+}
+.club-formats dt { padding-top: 0.875rem; font-weight: 600; }
+.club-formats dd {
+  margin: 0;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--club-ink-80);
+}
+
+/* Live and open game cards (lounge) */
 .lounge-section-head {
   display: flex;
   align-items: baseline;
@@ -6934,8 +7631,8 @@ code.hljs {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--piece-attacker);
-  box-shadow: 0 0 0 4.5px color-mix(in oklch, var(--piece-attacker) 20%, transparent);
+  background: var(--destructive);
+  box-shadow: 0 0 0 4.5px color-mix(in oklch, var(--destructive) 20%, transparent);
   animation: lounge-pulse 2.2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6965,114 +7662,22 @@ code.hljs {
 }
 
 .lounge-mini-board {
+  --wood: #d4b07a;
   display: grid;
   gap: 1px;
   width: 100%;
   max-width: 9rem;
-  background: var(--muted);
+  background: #6b4423;
   border-radius: 4.5px;
   padding: 4.5px;
 }
 .lounge-mini-cell {
   aspect-ratio: 1;
-  border-radius: 1px;
-  background: color-mix(in oklch, var(--border) 55%, transparent);
+  background: var(--wood);
 }
-.lounge-mini-a { background: var(--piece-attacker); }
-.lounge-mini-d { background: var(--piece-defender); }
-.lounge-mini-k { background: var(--piece-king); }
-
-.lounge-rankings {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-}
-.lounge-rankings-head {
-  padding: 1.13rem 1.24rem 0.68rem;
-}
-.lounge-rankings-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.18rem;
-  margin: 0;
-  color: var(--foreground);
-}
-.lounge-rank-row {
-  display: grid;
-  grid-template-columns: 1.8rem 1fr auto auto;
-  align-items: center;
-  gap: 0.79rem;
-  padding: 0.62rem 1.24rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.97rem;
-  cursor: pointer;
-  transition: background 0.1s ease;
-}
-.lounge-rank-row:hover {
-  background: color-mix(in oklch, var(--muted) 60%, transparent);
-}
-.lounge-rank-row-me {
-  background: color-mix(in oklch, var(--primary) 10%, transparent);
-}
-.lounge-rank-n {
-  font-family: var(--font-mono);
-  color: var(--muted-foreground);
-  font-size: 0.88rem;
-}
-.lounge-rank-name {
-  font-weight: 500;
-  color: var(--foreground);
-}
-.lounge-rank-rating {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--foreground);
-}
-.lounge-rank-games {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
-  font-size: 0.88rem;
-}
-
-.lounge-epigraph {
-  display: flex;
-  flex-direction: column;
-  gap: 0.56rem;
-  justify-content: center;
-  padding: 1.41rem 0.28rem;
-}
-.lounge-epigraph p {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.35rem;
-  line-height: 1.45;
-  color: var(--foreground);
-  margin: 0;
-  text-wrap: balance;
-}
-.lounge-epigraph cite {
-  font-style: normal;
-  font-family: var(--font-mono);
-  font-size: 0.79rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-
-.lounge-lower-grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 1.97rem;
-  align-items: start;
-}
-@media (max-width: 46rem) {
-  .lounge-lower-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.lounge-mini-a { background: radial-gradient(circle closest-side, var(--piece-attacker) 78%, var(--wood) 88%); }
+.lounge-mini-d { background: radial-gradient(circle closest-side, #fffaf0 78%, var(--wood) 88%); }
+.lounge-mini-k { background: radial-gradient(circle closest-side, var(--piece-king) 38%, #fffaf0 44% 82%, var(--wood) 92%); }
 
 /* ---------------------------------------------------------------------
    Theme switch — single button in the navbar that cycles Light/Dark/System.
@@ -7099,8 +7704,41 @@ code.hljs {
 }
 
 .brand-mark {
-  width: 1.97rem;
-  height: 1.97rem;
-  border-radius: 4px;
-  overflow: hidden;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+/* Green board, cream cross, brass king. The favicons use the light values. */
+.brand-mark-board {
+  fill: #264a38;
+  stroke: #6f8a78;
+  stroke-width: 1.33;
+}
+.brand-mark-cross { fill: #f4eedd; }
+.brand-mark-king { fill: #c29647; }
+.dark .brand-mark-board {
+  fill: #2b5541;
+  stroke: #7fae96;
+}
+.dark .brand-mark-king { fill: #d2a659; }
+
+/* Navbar groups: pages sit beside the brand, the account sits after a rule. */
+.nav-pages { display: none; }
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (min-width: 768px) {
+  .nav-pages {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-left: 2rem;
+  }
+  .nav-account {
+    margin-left: 0.5rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border);
+  }
 }

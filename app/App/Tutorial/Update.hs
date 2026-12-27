@@ -35,7 +35,7 @@ updateTutorial = \case
     -- If props specify a lesson, select it
     props <- getProps
     case tpLessonId props of
-      Just lid -> updateTutorial (TSelectLesson lid)
+      Just lid -> openLesson lid
       Nothing  -> pure ()
 
   TutorialUnmount -> pure ()
@@ -43,40 +43,12 @@ updateTutorial = \case
   TLoadProgress ids ->
     modify $ \m -> m { tmCompletedLessons = ids }
 
-  TSelectLesson lid -> do
-    case lookupLesson lid of
-      Nothing -> modify $ \m -> m { tmLessonNotFound = True }
-      Just lesson -> do
-        let gs0 = buildGameState lesson
-        modify $ \m -> m
-          { tmLesson        = Just lesson
-          , tmStepIndex     = 0
-          , tmGameState     = gs0
-          , tmSelected      = Nothing
-          , tmValidMoves    = []
-          , tmAnimateMove   = Nothing
-          , tmCapturePoofs  = []
-          , tmEvalScore     = evaluate gs0
-          , tmShowCongrats  = False
-          , tmStepComplete  = False
-          , tmFailureCount  = 0
-          , tmShowHint      = False
-          , tmLessonNotFound = False
-          , tmStateHistory  = [gs0]
-          }
-        io_ $ pushURI (learnLessonURI lid)
-        startInfoStepTimer lesson 0
+  -- The URL decides which lesson is open: each one mounts this component
+  -- afresh (see viewLearnScreen), and TutorialMount opens it.
+  TSelectLesson lid ->
+    io_ $ pushURI (learnLessonURI lid)
 
-  TBackToLessons -> do
-    modify $ \m -> m
-      { tmLesson       = Nothing
-      , tmStepIndex    = 0
-      , tmSelected     = Nothing
-      , tmValidMoves   = []
-      , tmShowCongrats = False
-      , tmStepComplete = False
-      , tmLessonNotFound = False
-      }
+  TBackToLessons ->
     io_ $ pushURI learnURI
 
   TNextStep -> do
@@ -209,6 +181,19 @@ updateTutorial = \case
                     modify $ \x -> x { tmAutoAdvanceRemaining = remaining }
                     scheduleTick lid idx
       _ -> pure ()
+
+openLesson :: MisoString -> Effect Model TutorialProps TutorialModel TutorialAction
+openLesson lid = case lookupLesson lid of
+  Nothing -> modify $ \m -> m { tmLessonNotFound = True }
+  Just lesson -> do
+    let gs0 = buildGameState lesson
+    modify $ \m -> m
+      { tmLesson       = Just lesson
+      , tmGameState    = gs0
+      , tmEvalScore    = evaluate gs0
+      , tmStateHistory = [gs0]
+      }
+    startInfoStepTimer lesson 0
 
 -- ---------------------------------------------------------------------------
 -- Move step click handler

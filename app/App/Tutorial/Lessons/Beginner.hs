@@ -58,7 +58,7 @@ lessonBoardAndPieces = TutorialLesson
           , tsHighlightSquares = []
           }
       , TutorialStep
-          { tsInstruction      = "The attackers (red pieces) surround the board. Their goal is to capture the king."
+          { tsInstruction      = "The attackers (black pieces) surround the board. Their goal is to capture the king."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -76,7 +76,7 @@ lessonBoardAndPieces = TutorialLesson
               ]
           }
       , TutorialStep
-          { tsInstruction      = "The defenders (purple pieces) and their king (gold) start in the center. The king sits on the throne."
+          { tsInstruction      = "The defenders (white pieces) and their king (gold centre) start in the center. The king sits on the throne."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide

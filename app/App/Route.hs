@@ -25,6 +25,11 @@ module App.Route
   , playerURI
   , learnURI
   , learnLessonURI
+  , tipsURI
+  , tipURI
+  , boardsURI
+  , boardURI
+  , ladderURI
   , tournamentsURI
   , tournamentURI
   , tournamentCodeURI
@@ -50,6 +55,11 @@ data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRout
            | PlayerRoute MisoString    -- /player/<username>
            | LearnRoute                -- /learn lesson select
            | LearnLessonRoute MisoString -- /learn/<lesson-id>
+           | TipsRoute                 -- /learn/tips
+           | TipRoute MisoString       -- /learn/tips/<tip-id>
+           | BoardsRoute               -- /learn/boards
+           | BoardRoute BoardVariant   -- /learn/boards/<variant>
+           | LadderRoute               -- /ladder
            | TournamentsRoute          -- /tournaments list
            | TournamentRoute MisoString -- /tournaments/<uuid> detail
            | TournamentCodeRoute MisoString -- /tournaments/join/<code> private invite
@@ -67,7 +77,7 @@ variantName = \case
   Tawlbwrdd     -> "Tawlbwrdd 11x11"
   Lewis         -> "Lewis 11x11"
   Parlett       -> "Parlett 13x13"
-  DamienWalker  -> "Damien Walker 15x15"
+  DamienWalker  -> "Damian Walker 15x15"
   AleaEvangelii -> "Alea Evangelii 19x19"
 
 parseRoute :: URI -> Route
@@ -85,6 +95,9 @@ parseRoute uri = case uriPath uri of
   "profile"  -> ProfileRoute
   "join"     -> JoinRoute Nothing
   "learn"    -> LearnRoute
+  "learn/tips"   -> TipsRoute
+  "learn/boards" -> BoardsRoute
+  "ladder"   -> LadderRoute
   "tournaments"     -> TournamentsRoute
   "tournaments/new" -> CreateTournamentRoute
   path
@@ -100,6 +113,8 @@ parseRoute uri = case uriPath uri of
     , not (null (fromMisoString code :: String)) -> JoinRoute (Just code)
     | Just uname <- msStripPrefix "player/" path
     , not (null (fromMisoString uname :: String)) -> PlayerRoute uname
+    | Just tid <- msStripPrefix "learn/tips/" path -> TipRoute tid
+    | Just slug <- msStripPrefix "learn/boards/" path -> maybe BoardsRoute BoardRoute (lookupVariant slug)
     | Just rest <- msStripPrefix "learn/" path
     , not (null (fromMisoString rest :: String))
     -> case break' '/' (fromMisoString rest :: String) of
@@ -205,6 +220,21 @@ learnLessonURI :: MisoString -> URI
 learnLessonURI lid = case lookupLesson lid of
   Just lesson -> emptyURI { uriPath = "learn/" <> moduleSlug (tlModule lesson) <> "/" <> lid }
   Nothing     -> emptyURI { uriPath = "learn/" <> lid }
+
+tipsURI :: URI
+tipsURI = emptyURI { uriPath = "learn/tips" }
+
+tipURI :: MisoString -> URI
+tipURI tid = emptyURI { uriPath = "learn/tips/" <> tid }
+
+boardsURI :: URI
+boardsURI = emptyURI { uriPath = "learn/boards" }
+
+boardURI :: BoardVariant -> URI
+boardURI v = emptyURI { uriPath = "learn/boards/" <> variantSlugMs v }
+
+ladderURI :: URI
+ladderURI = emptyURI { uriPath = "ladder" }
 
 tournamentsURI :: URI
 tournamentsURI = emptyURI { uriPath = "tournaments" }

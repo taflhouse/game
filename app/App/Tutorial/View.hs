@@ -12,8 +12,11 @@ import qualified Miso.Svg.Property as SP
 import Tafl.Board
 import Tafl.Game.State (GameState(..))
 
-import App.Board (sqSize, normalBoardWidthCss, viewBasicSVGBoard, viewBoardContainer, viewEvalBar, renderPiece, renderCapturePoofs, svgDefs, renderSquareBg, renderSpecialSquares)
+import App.Board (sqSize, normalBoardWidthCss, viewPlayBoard, viewBoardContainer, viewEvalBar,
+                  renderPiece, renderLastMove, renderSelected, renderMoveDot, renderClickSquare,
+                  renderCapturePoofs)
 import App.Tutorial.Model
+import App.View.Club (sectionHead)
 import App.Tutorial.Action
 import App.Tutorial.Lessons
 
@@ -32,183 +35,54 @@ viewTutorial props m = case tmLesson m of
 
 viewLessonSelect :: TutorialModel -> View TutorialModel TutorialAction
 viewLessonSelect m =
-  let totalLessons = length allLessons
-      completedCount = length (filter (\l -> tlId l `elem` tmCompletedLessons m) allLessons)
-      allComplete = completedCount >= totalLessons
-  in if allComplete
-       then viewBrowseAll m
-       else viewWizard m completedCount totalLessons
+  H.section_
+    [ HP.class_ "club-home club-page club-page-narrow", HP.aria_ "labelledby" "lessons-title" ]
+    (  [ sectionHead "lessons-title" "Lessons"
+           [ H.p_ [ HP.class_ "club-subtle" ]
+               [ text (ms (show completedCount) <> " of " <> ms (show (length allLessons)) <> " complete") ] ]
+       , H.div_ [ HP.class_ "club-progress", HP.aria_ "hidden" "true" ]
+           [ H.span_ [ HP.class_ (if isDone m l then "club-progress-done" else "") ] [] | l <- allLessons ]
+       ]
+    ++ [ viewModuleSection label md m nextId
+       | (label, md) <- [("Beginner", BeginnerModule), ("Intermediate", IntermediateModule), ("Advanced", AdvancedModule)] ]
+    )
+  where
+    completedCount = length (filter (isDone m) allLessons)
+    nextId = case filter (not . isDone m) allLessons of
+      l : _ -> Just (tlId l)
+      []    -> Nothing
 
--- ---------------------------------------------------------------------------
--- Wizard mode (typeform-style: one lesson at a time)
--- ---------------------------------------------------------------------------
+isDone :: TutorialModel -> TutorialLesson -> Bool
+isDone m l = tlId l `elem` tmCompletedLessons m
 
-viewWizard :: TutorialModel -> Int -> Int -> View TutorialModel TutorialAction
-viewWizard m completedCount totalLessons =
-  let nextLesson = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> l
-        []    -> case allLessons of { (l:_) -> l; [] -> error "no lessons" }
-  in H.div_
-    [ HP.class_ "w-full flex flex-col items-center" ]
-    [ H.div_
-        [ HP.class_ "w-full max-w-sm"
-        , style_ [("margin-top", "4em")]
-        ]
-        [ viewProgressBar m completedCount totalLessons
-        , viewJumpTo m
-        , viewBigLessonCard nextLesson
-        ]
-    ]
-
-viewProgressBar :: TutorialModel -> Int -> Int -> View TutorialModel TutorialAction
-viewProgressBar m completedCount totalLessons =
-  let nextId = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> tlId l
-        []    -> ""
-  in H.div_
-    [ HP.class_ "mb-4" ]
-    [ H.div_
-        [ HP.class_ "flex gap-1"
-        , style_ [("margin-bottom", "0.5em")]
-        ]
-        (map (\l ->
-          let lid = tlId l
-              isCompleted = lid `elem` tmCompletedLessons m
-              isCurrent = lid == nextId
-              bgColor | isCompleted = "var(--primary)"
-                      | isCurrent   = "color-mix(in oklch, var(--primary) 50%, transparent)"
-                      | otherwise   = "var(--muted)"
-              extraClass = if isCurrent then " tutorial-pulse" else ""
-          in H.div_
-            [ HP.class_ ("rounded-sm flex-1" <> extraClass)
-            , style_ [ ("height", "6px")
-                     , ("background", bgColor)
-                     ]
-            ]
-            []
-        ) allLessons)
-    , H.p_
-        [ HP.class_ "text-xs text-muted-foreground" ]
-        [ text (ms (show completedCount) <> " of " <> ms (show totalLessons) <> " lessons complete") ]
-    ]
-
-viewJumpTo :: TutorialModel -> View TutorialModel TutorialAction
-viewJumpTo m =
-  let completed = filter (\l -> tlId l `elem` tmCompletedLessons m) allLessons
-  in if null completed
-       then text ""
-       else H.div_
-         [ HP.class_ "mb-4" ]
-         [ H.select_
-             [ HP.class_ "w-full rounded-md border border-border bg-card text-foreground text-sm p-2"
-             , H.onChange TSelectLesson
-             ]
-             ( H.option_
-                 [ HP.value_ ""
-                 , boolProp "disabled" True
-                 , boolProp "selected" True
-                 ]
-                 [ text "Jump to completed lesson\x2026" ]
-             : map (\l -> H.option_
-                 [ HP.value_ (tlId l) ]
-                 [ text ("\x2713 " <> tlTitle l) ]
-               ) completed
-             )
-         ]
-
-viewBigLessonCard :: TutorialLesson -> View TutorialModel TutorialAction
-viewBigLessonCard lesson =
+viewModuleSection :: MisoString -> TutorialModule -> TutorialModel -> Maybe MisoString -> View TutorialModel TutorialAction
+viewModuleSection title md m nextId =
   H.div_
-    [ HP.class_ "rounded-xl border border-primary bg-card p-6 shadow-lg cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick (TSelectLesson (tlId lesson))
+    [ HP.class_ "club-lesson-group" ]
+    [ H.h3_ [ HP.class_ "club-h3" ] [ text title ]
+    , H.ul_ [ HP.class_ "club-list" ] (map row (moduleLessons md))
     ]
-    [ H.div_
-        [ HP.class_ "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2" ]
-        [ text (moduleLabel (tlModule lesson)) ]
-    , H.h2_
-        [ HP.class_ "text-xl font-bold text-foreground mb-2" ]
-        [ text (tlTitle lesson) ]
-    , H.button_
-        [ HP.class_ "btn bg-primary text-primary-foreground w-full"
-        , style_ [("touch-action", "manipulation")]
-        , SVG.onClick (TSelectLesson (tlId lesson))
-        ]
-        [ text "Start" ]
-    ]
-
-moduleLabel :: TutorialModule -> MisoString
-moduleLabel BeginnerModule     = "Beginner"
-moduleLabel IntermediateModule = "Intermediate"
-moduleLabel AdvancedModule     = "Advanced"
-
--- ---------------------------------------------------------------------------
--- Browse mode (all lessons completed — full list)
--- ---------------------------------------------------------------------------
-
-viewBrowseAll :: TutorialModel -> View TutorialModel TutorialAction
-viewBrowseAll m =
-  H.div_
-    [ HP.class_ "w-full flex flex-col items-center" ]
-    [ H.div_
-        [ HP.class_ "w-full max-w-sm" ]
-        [ H.h1_
-            [ HP.class_ "text-2xl font-bold text-foreground mb-2"
-            , style_ [("margin-top", "4em")]
+  where
+    row l =
+      H.li_ []
+        [ H.button_
+            [ HP.class_ "club-list-link club-lesson-row"
+            , style_ [("touch-action", "manipulation")]
+            , SVG.onClick (TSelectLesson (tlId l))
             ]
-            [ text "Learn Tafl" ]
-        , H.p_
-            [ HP.class_ "text-sm text-muted-foreground mb-6" ]
-            [ text "All lessons complete! Revisit any lesson below." ]
-        , viewModuleSection "Beginner" BeginnerModule m
-        , viewModuleSection "Intermediate" IntermediateModule m
-        , viewModuleSection "Advanced" AdvancedModule m
+            [ H.span_ [ HP.class_ (if isDone m l then "club-tick club-tick-done" else "club-tick"), HP.aria_ "hidden" "true" ]
+                [ text (if isDone m l then "\x2713" else "") ]
+            , H.span_ []
+                [ H.span_ [ HP.class_ "club-strong" ] [ text (tlTitle l) ]
+                , H.span_ [ HP.class_ "club-small club-muted club-block" ] [ text (tlDescription l) ]
+                ]
+            , status l
+            ]
         ]
-    ]
-
-viewModuleSection :: MisoString -> TutorialModule -> TutorialModel -> View TutorialModel TutorialAction
-viewModuleSection title mod' m =
-  let lessons = moduleLessons mod'
-  in H.div_
-    [ HP.class_ "mb-6"
-    , style_ [("margin-bottom", "2em")]
-    ]
-    [ H.div_
-        [ HP.class_ "text-xs font-semibold text-muted-foreground uppercase tracking-wider"
-        , style_ [("margin-bottom", "0.75rem"), ("margin-top", "0.5rem")]
-        ]
-        [ text title ]
-    , H.div_
-        [ HP.class_ "flex flex-col gap-2" ]
-        (map (viewLessonCard m) lessons)
-    ]
-
-viewLessonCard :: TutorialModel -> TutorialLesson -> View TutorialModel TutorialAction
-viewLessonCard m lesson =
-  let completed = tlId lesson `elem` tmCompletedLessons m
-      -- Find first uncompleted lesson
-      firstUncompleted = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> tlId l
-        []    -> ""
-      isNext = tlId lesson == firstUncompleted
-  in H.div_
-    [ HP.class_ ("rounded-lg border cursor-pointer transition-colors bg-card hover:bg-accent active:bg-accent/80 focus:bg-accent"
-        <> if isNext then " border-primary" else " border-border")
-    , style_ [("touch-action", "manipulation"), ("padding", "0.875rem 1rem")]
-    , SVG.onClick (TSelectLesson (tlId lesson))
-    ]
-    [ H.div_
-        [ HP.class_ "flex justify-between items-center" ]
-        [ H.span_
-            [ HP.class_ "font-medium text-foreground" ]
-            [ text (tlTitle lesson) ]
-        , if completed
-            then H.span_
-              [ HP.class_ "text-green-500 text-sm" ]
-              [ text "\x2713" ]
-            else text ""
-        ]
-    ]
+    status l
+      | isDone m l               = H.span_ [ HP.class_ "club-badge club-badge-open" ] [ text "Completed" ]
+      | Just (tlId l) == nextId  = H.span_ [ HP.class_ "club-badge" ] [ text "Up next" ]
+      | otherwise                = text ""
 
 -- ---------------------------------------------------------------------------
 -- Active lesson view
@@ -262,7 +136,6 @@ viewTutorialBoard :: GameState -> TutorialStep -> TutorialModel -> View Tutorial
 viewTutorialBoard gs step m =
   let board = gsBoard gs
       n = boardSize board
-      total = sqSize * n
       pieceK r c = "p-" <> ms r <> "-" <> ms c
 
       -- Determine which pieces should be dimmed
@@ -276,116 +149,35 @@ viewTutorialBoard gs step m =
           ]
         _ -> []
 
-      -- Highlight squares
-      highlights = tsHighlightSquares step
-
-      -- Valid move dots
-      validDots = tmValidMoves m
-
-      -- Selection highlight
-      selectedSq = tmSelected m
-
-  in SVG.svg_
-    [ SP.viewBox_ ("0 0 " <> ms total <> " " <> ms total)
-    , HP.width_ "100%"
-    , HP.class_ "block aspect-square"
-    ]
-    ( svgDefs
-    -- Board squares
-    : [ renderSquareBg n r c | r <- [0..n-1], c <- [0..n-1] ]
-    -- Special squares
-    ++ renderSpecialSquares gs n
-    -- Highlight squares (pulse/glow)
-    ++ map (renderHighlight (tsPlayerSide step)) highlights
-    -- Selection highlight
-    ++ maybe [] (\sel -> [renderSelection sel]) selectedSq
-    -- Last move (green origin, piece-colored destination)
-    ++ renderTutorialLastMove gs
+  in viewPlayBoard gs
+    [ SVG.g_ [] (map renderHighlight (tsHighlightSquares step))
+    , SVG.g_ [] [ renderSelected sq | Just sq <- [tmSelected m] ]
+    , SVG.g_ [] (renderLastMove gs)
     -- Pieces (with dimming)
-    ++ [ SVG.g_
-         (if (r, c) `elem` dimmedPieces
-          then [style_ [("opacity", "0.3")]]
-          else [])
-         [ renderPiece (pieceK r c) True r c (pieceAt board (Coords r c)) ]
-       | r <- [0..n-1], c <- [0..n-1]
-       , pieceAt board (Coords r c) /= Empty
-       ]
-    -- Valid move dots
-    ++ map renderValidDot validDots
-    -- Capture poofs
-    ++ renderCapturePoofs (tmCapturePoofs m)
-    -- Click targets (invisible rects for the whole board)
-    ++ [ SVG.rect_
-          [ SP.x_ (ms (c * sqSize))
-          , SP.y_ (ms (r * sqSize))
-          , HP.width_ (ms sqSize)
-          , HP.height_ (ms sqSize)
-          , SP.fill_ "transparent"
-          , SVG.onClick (TCellClicked (Coords r c))
-          , style_ [("cursor", "pointer")]
-          ]
-       | r <- [0..n-1], c <- [0..n-1]
-       ]
-    )
+    , SVG.g_ []
+        [ SVG.g_
+            [ style_ [("opacity", "0.3")] | (r, c) `elem` dimmedPieces ]
+            [ renderPiece (pieceK r c) True r c (pieceAt board (Coords r c)) ]
+        | r <- [0..n-1], c <- [0..n-1]
+        , pieceAt board (Coords r c) /= Empty
+        ]
+    , SVG.g_ [] (map renderMoveDot (tmValidMoves m))
+    , SVG.g_ [] (renderCapturePoofs (tmCapturePoofs m))
+    , SVG.g_ []
+        [ renderClickSquare "pointer" (TCellClicked sq) sq
+        | r <- [0..n-1], c <- [0..n-1], let sq = Coords r c ]
+    ]
 
-renderHighlight :: Side -> HighlightSquare -> View TutorialModel TutorialAction
-renderHighlight _side (HighlightSquare (Coords r c) style') =
-  let opacity = case style' of
-        PulseHighlight -> "35%"
-        GlowHighlight  -> "45%"
-      color = "color-mix(in oklch, #22c55e " <> opacity <> ", transparent)"
-      animClass = case style' of
-        PulseHighlight -> "tutorial-pulse"
-        GlowHighlight  -> "tutorial-glow"
-  in SVG.rect_
+renderHighlight :: HighlightSquare -> View TutorialModel TutorialAction
+renderHighlight (HighlightSquare (Coords r c) style') =
+  SVG.rect_
     [ SP.x_ (ms (c * sqSize + 1))
     , SP.y_ (ms (r * sqSize + 1))
     , HP.width_ (ms (sqSize - 2))
     , HP.height_ (ms (sqSize - 2))
-    , SP.fill_ color
-    , SP.rx_ "3"
-    , HP.class_ animClass
-    ]
-
--- | Tutorial last move: piece-colored for both origin and destination
--- (same as regular game). Green highlights come from renderHighlight.
-renderTutorialLastMove :: GameState -> [View TutorialModel TutorialAction]
-renderTutorialLastMove gs = case gsLastAction gs of
-  Nothing -> []
-  Just (MoveAction f t) ->
-    let movedPiece = pieceAt (gsBoard gs) t
-        hlColor = case movedPiece of
-          King     -> "color-mix(in oklch, var(--piece-king) 40%, transparent)"
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 30%, transparent)"
-          _        -> "color-mix(in oklch, var(--piece-defender) 50%, transparent)"
-        mkRect (Coords r c) = SVG.rect_
-          [ SP.x_ (ms (c * sqSize))
-          , SP.y_ (ms (r * sqSize))
-          , HP.width_ (ms sqSize)
-          , HP.height_ (ms sqSize)
-          , SP.fill_ hlColor
-          ]
-    in [ mkRect f, mkRect t ]
-
-renderSelection :: Coords -> View TutorialModel TutorialAction
-renderSelection (Coords r c) =
-  SVG.rect_
-    [ SP.x_ (ms (c * sqSize))
-    , SP.y_ (ms (r * sqSize))
-    , HP.width_ (ms sqSize)
-    , HP.height_ (ms sqSize)
-    , SP.fill_ "rgba(59, 130, 246, 0.25)"
-    ]
-
-renderValidDot :: Coords -> View TutorialModel TutorialAction
-renderValidDot (Coords r c) =
-  let cx = c * sqSize + sqSize `div` 2
-      cy = r * sqSize + sqSize `div` 2
-  in SVG.circle_
-    [ SP.cx_ (ms cx)
-    , SP.cy_ (ms cy)
-    , SP.r_ "6"
-    , SP.fill_ "rgba(59, 130, 246, 0.5)"
+    , HP.class_ (case style' of
+        PulseHighlight -> "board-hint tutorial-pulse"
+        GlowHighlight  -> "board-hint tutorial-glow")
     ]
 
 -- ---------------------------------------------------------------------------

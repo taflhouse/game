@@ -4,11 +4,10 @@ module App.View.Lounge (viewLounge) where
 import Data.List (nub)
 import Miso
 import Miso.CSS (style_)
-import Miso.String (MisoString, ms)
+import Miso.String (MisoString, ms, fromMisoString)
 import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
-import qualified Miso.Svg.Property as SP
 
 import Supabase.Miso.Auth (Session(..), User(..))
 
@@ -16,53 +15,41 @@ import Tafl.Board (Piece(..), Board, Coords(..), boardSize, pieceAt)
 import Tafl.Game (initialState, act)
 import Tafl.Game.State (GameState(..))
 import Tafl.Rules (BoardVariant(..))
+import Tafl.Tips (Tip, publishedTips)
 
-import App.JSON (GameRow(..), Profile(..))
+import App.JSON (GameRow(..))
 import App.Model
 import App.Action
 import App.Route (variantSlugMs, variantName, lookupVariant)
+import App.View.Club
+import App.View.ClubBoard
+import App.View.Tip
 
 -- ---------------------------------------------------------------------------
--- Lounge Screen
+-- Home screen
+--
+-- Laid out after the C1 "club with a Norse undertone" design
+-- (docs/designs/landing/c1-norse-club/index.html), cut down to a way into a
+-- game, the games being played now, and the newest tip. Everything else has
+-- its own page: see App.View.Learn, App.View.Ladder and App.View.Tournament.
 -- ---------------------------------------------------------------------------
 
 viewLounge :: Model -> View Model Action
 viewLounge m =
   H.div_
-    [ HP.class_ "w-full max-w-7xl" ]
-    ( [ viewHero ]
-   ++ (if mLoungeLoading m then []
-        else
-          (if null allGames
-             then []
-             else [ viewFilterPills (mLoungeFilter m) allGames ]
-               ++ [ viewGameSection True  "LIVE GAMES" filteredLive viewLiveCard | not (null filteredLive) ]
-               ++ [ viewGameSection False "OPEN GAMES" filteredOpen (viewOpenCard m) | not (null filteredOpen) ]
-          )
-        ++ lowerSection
-       )
+    [ HP.class_ "club-home" ]
+    (  [ viewHero m ]
+    ++ [ viewTables m | not (mLoungeLoading m), not (null allGames) ]
+    ++ concat [ [ viewPlaitDivider "plait-1", viewStudy t ]
+              | t : _ <- [publishedTips (fromMisoString (mToday m))] ]
     )
   where
-    mUid = fmap (userId . sessionUser) (mSession m)
-    -- Filter out the current user's own waiting games
-    openGames = filter (not . isOwnGame mUid) (mLoungeOpen m)
-    liveGames = mLoungeLive m
-    allGames  = openGames ++ liveGames
-    -- Apply client-side variant filter
-    variantMatch gr = case mLoungeFilter m of
-      Nothing -> True
-      Just v  -> grwVariant gr == v
-    filteredOpen = filter variantMatch openGames
-    filteredLive = filter variantMatch liveGames
-    hasContent   = not (null allGames) || not (null (mRankings m))
-    myUsername   = fmap pUsername (mProfile m)
-    lowerItems =
-         [ viewRankings myUsername (mRankings m) | not (null (mRankings m)) ]
-      ++ [ viewEpigraph | hasContent ]
-    lowerSection = case lowerItems of
-      []  -> []
-      [x] -> [ x ]
-      xs  -> [ H.div_ [ HP.class_ "lounge-lower-grid" ] xs ]
+    allGames = loungeOpenGames m ++ mLoungeLive m
+
+-- | Open games, less the current user's own waiting games.
+loungeOpenGames :: Model -> [GameRow]
+loungeOpenGames m = filter (not . isOwnGame mUid) (mLoungeOpen m)
+  where mUid = fmap (userId . sessionUser) (mSession m)
 
 -- | Check if a game row belongs to the current user.
 isOwnGame :: Maybe MisoString -> GameRow -> Bool
@@ -74,106 +61,125 @@ isOwnGame (Just uid) gr =
 -- Hero
 -- ---------------------------------------------------------------------------
 
-viewHero :: View Model Action
-viewHero =
-  H.div_
-    [ HP.class_ "lounge-hero" ]
+viewHero :: Model -> View Model Action
+viewHero m =
+  H.section_
+    [ HP.class_ "club-hero", HP.aria_ "labelledby" "hero-title" ]
     [ H.div_
-        [ HP.class_ "lounge-hero-copy" ]
-        [ H.h1_
-            [ HP.class_ "lounge-hero-title" ]
-            [ text "One king."
-            , H.br_ []
-            , text "Sixteen attackers."
-            , H.br_ []
-            , H.em_ [] [ text "Four ways out." ]
-            ]
-        , H.p_
-            [ HP.class_ "lounge-hero-lede" ]
-            [ text "Play Hnefatafl and its regional variants against real opponents; practice against AI or pick up a live match." ]
-        , H.div_
-            [ HP.class_ "lounge-cta-card" ]
-            [ H.button_
-                [ HP.class_ "btn-lg w-full"
-                , style_ [("touch-action", "manipulation")]
-                , SVG.onClick GotoConfig
-                ]
-                [ iconPlus, text "New Game" ]
-            , viewOrDivider
-            , H.button_
-                [ HP.class_ "btn-lg-ghost w-full"
-                , style_ [("touch-action", "manipulation")]
-                , SVG.onClick GotoJoin
-                ]
-                [ text "Join by Code" ]
-            ]
-        ]
-    , viewBoardArt
-    ]
-
-iconPlus :: View Model Action
-iconPlus =
-  SVG.svg_
-    [ SP.viewBox_ "0 0 24 24", HP.width_ "16", HP.height_ "16"
-    , SP.fill_ "none", SP.stroke_ "currentcolor", SP.strokeWidth_ "2"
-    , SP.strokeLinecap_ "round"
-    ]
-    [ SVG.path_ [ SP.d_ "M12 5v14M5 12h14" ] ]
-
--- | Ambient tablut board (9x9 opening position, per boardTablut in
--- src/Tafl/Game/Board.hs) shown beside the hero copy on wide screens.
--- Purely decorative — hidden below the hero's collapse breakpoint (see
--- .lounge-board-art in styles.css).
-viewBoardArt :: View Model Action
-viewBoardArt =
-  H.div_
-    [ HP.class_ "lounge-board-art" ]
-    [ SVG.svg_
-        [ SP.viewBox_ "0 0 220 220" ]
-        [ SVG.g_ [ HP.class_ "lounge-board-grid" ] boardGridLines
-        , SVG.rect_
-            [ HP.class_ "lounge-board-edge"
-            , SP.x_ "2", SP.y_ "2", HP.width_ "198", HP.height_ "198"
-            ]
-        , SVG.g_ [ HP.class_ "lounge-piece-attacker" ] (map dot attackerCoords)
-        , SVG.g_ [ HP.class_ "lounge-piece-defender" ] (map dot defenderCoords)
-        , SVG.circle_
-            [ HP.class_ "lounge-king-ring", SP.cx_ "101", SP.cy_ "101", SP.r_ "9" ]
-        , SVG.polygon_
-            [ HP.class_ "lounge-piece-king"
-            , SP.points_ "101,93.5 108.5,107 93.5,107"
+        [ HP.class_ "club-hero-copy" ]
+        (  [ H.h1_
+               [ HP.class_ "club-hero-title", HP.id_ "hero-title" ]
+               [ text "Play Tafl online" ]
+           , H.p_
+               [ HP.class_ "club-hero-lede" ]
+               [ text "Play Europe\x2019s oldest board game, Hnefatafl, and its regional variants. Take on live opponents or a game engine, and watch matches as they happen." ]
+           , H.div_
+               [ HP.class_ "club-hero-actions" ]
+               [ H.button_
+                   [ HP.class_ "club-btn club-btn-primary club-btn-lg"
+                   , style_ [("touch-action", "manipulation")]
+                   , SVG.onClick GotoConfig
+                   ]
+                   [ text "New game" ]
+               , H.div_ [ HP.class_ "club-or" ] [ H.span_ [] [ text "or join a table" ] ]
+               , H.form_
+                   [ HP.class_ "club-join", H.onSubmit SubmitHomeCode ]
+                   [ H.label_ [ HP.for_ "home-invite-code", HP.class_ "club-label" ] [ text "Invite code" ]
+                   , H.div_
+                       [ HP.class_ "club-join-row" ]
+                       [ H.input_
+                           [ HP.id_ "home-invite-code"
+                           , HP.class_ "club-input club-input-code"
+                           , HP.type_ "text"
+                           , HP.placeholder_ "3f9a1c7e"
+                           , HP.autocomplete_ False
+                           , HP.aria_ "describedby" "home-invite-hint"
+                           , HP.value_ (mHomeCodeInput m)
+                           , H.onInput SetHomeCodeInput
+                           ]
+                       , H.button_
+                           [ HP.class_ "club-btn club-btn-outline"
+                           , HP.type_ "submit"
+                           , style_ [("touch-action", "manipulation")]
+                           ]
+                           [ text "Join" ]
+                       ]
+                   , H.p_
+                       [ HP.class_ "club-hint", HP.id_ "home-invite-hint" ]
+                       [ text "Eight characters (0\x2013\&9, a\x2013\&f), as sent by your opponent." ]
+                   ]
+               ]
+           ]
+        ++ [ H.p_
+               [ HP.class_ "club-hero-note" ]
+               [ text "No account needed to play. Sign in to keep a rating and a record of your games." ]
+           | mSession m == Nothing ]
+        )
+    , H.figure_
+        [ HP.class_ "club-hero-figure" ]
+        [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard heroBoard ]
+        , H.figcaption_
+            [ HP.class_ "club-figcaption" ]
+            [ H.span_ [] [ H.span_ [ HP.class_ "club-fig" ] [ text "Fig. 1" ], text " Tablut, 9\xD7\&9, as set for play." ]
+            , H.span_ []
+                [ text (count Attacker <> " attackers \xB7 " <> count Defender <> " defenders and the king") ]
             ]
         ]
     ]
   where
-    dot (cx, cy) =
-      SVG.circle_ [ SP.cx_ (ms (show (cx :: Int))), SP.cy_ (ms (show (cy :: Int))), SP.r_ "5" ]
+    pieces = boardFromState (gsBoard (initialState Tablut))
+    count p = ms (show (length (filter ((== p) . snd) pieces)))
+    heroBoard = ClubBoard
+      { cbId         = "hb"
+      , cbSize       = boardSize (gsBoard (initialState Tablut))
+      , cbCornerWidth = 1
+      , cbTitle      = "Tablut, 9 by 9, opening position"
+      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The four corner squares are brass-inlaid escape squares."
+      , cbPieces     = pieces
+      , cbHighlights = []
+      , cbArrow      = Nothing
+      }
 
-    -- 9x9 grid, cell = 22 (edges at 2 and 200, same frame as before).
-    gridCoords :: [Int]
-    gridCoords = [2, 24 .. 200]
+-- ---------------------------------------------------------------------------
+-- The newest tip
+-- ---------------------------------------------------------------------------
 
-    boardGridLines :: [View Model Action]
-    boardGridLines =
-         [ SVG.line_ [ SP.x1_ (ms (show p)), SP.y1_ "2", SP.x2_ (ms (show p)), SP.y2_ "200" ] | p <- gridCoords ]
-      ++ [ SVG.line_ [ SP.x1_ "2", SP.y1_ (ms (show p)), SP.x2_ "200", SP.y2_ (ms (show p)) ] | p <- gridCoords ]
+viewStudy :: Tip -> View Model Action
+viewStudy t =
+  H.section_
+    [ HP.class_ "club-section", HP.id_ "study", HP.aria_ "labelledby" "study-title" ]
+    [ sectionHead "study-title" "A position to study"
+        [ H.p_ [ HP.class_ "club-subtle" ] [ text (tipSummary t) ] ]
+    , viewTipStudy t
+    , H.div_
+        [ HP.class_ "club-more" ]
+        [ navLink "More tips" GotoTips
+        , navLink "Start the lessons" GotoLearn
+        ]
+    ]
 
-    -- Attackers: four groups of four at the cardinal edges (16 total).
-    attackerCoords :: [(Int, Int)]
-    attackerCoords =
-      [ (79,13),(101,13),(123,13),(101,35)
-      , (79,189),(101,189),(123,189),(101,167)
-      , (13,79),(13,101),(13,123),(35,101)
-      , (189,79),(189,101),(189,123),(167,101)
-      ]
+-- ---------------------------------------------------------------------------
+-- At the tables: the live lounge
+-- ---------------------------------------------------------------------------
 
-    -- Defenders: the tight cross around the king (8 total).
-    defenderCoords :: [(Int, Int)]
-    defenderCoords =
-      [ (101,57),(101,79)
-      , (57,101),(79,101),(123,101),(145,101)
-      , (101,123),(101,145)
-      ]
+viewTables :: Model -> View Model Action
+viewTables m =
+  H.section_
+    [ HP.class_ "club-section club-tables", HP.aria_ "label" "Games at the tables" ]
+    (  [ viewFilterPills (mLoungeFilter m) allGames ]
+    ++ [ viewGameSection True  "LIVE GAMES" filteredLive viewLiveCard | not (null filteredLive) ]
+    ++ [ viewGameSection False "OPEN GAMES" filteredOpen (viewOpenCard m) | not (null filteredOpen) ]
+    )
+  where
+    openGames = loungeOpenGames m
+    liveGames = mLoungeLive m
+    allGames  = openGames ++ liveGames
+    -- Apply client-side variant filter
+    variantMatch gr = case mLoungeFilter m of
+      Nothing -> True
+      Just v  -> grwVariant gr == v
+    filteredOpen = filter variantMatch openGames
+    filteredLive = filter variantMatch liveGames
 
 -- ---------------------------------------------------------------------------
 -- Filter pills
@@ -354,57 +360,3 @@ formatTimeMs :: Int -> MisoString
 formatTimeMs totalMs =
   let mins = totalMs `div` 60000
   in ms (show mins) <> " min"
-
--- ---------------------------------------------------------------------------
--- Rankings
--- ---------------------------------------------------------------------------
-
-viewRankings :: Maybe MisoString -> [Profile] -> View Model Action
-viewRankings myUsername profiles =
-  H.div_
-    [ HP.class_ "lounge-rankings" ]
-    [ H.div_
-        [ HP.class_ "lounge-rankings-head" ]
-        [ H.h2_ [ HP.class_ "lounge-rankings-title" ] [ text "Ladder" ] ]
-    , H.div_
-        []
-        (zipWith (viewRankingRow myUsername) [1..] profiles)
-    ]
-
-viewRankingRow :: Maybe MisoString -> Int -> Profile -> View Model Action
-viewRankingRow myUsername rank p =
-  H.div_
-    [ HP.class_ (if myUsername == Just (pUsername p)
-                   then "lounge-rank-row lounge-rank-row-me"
-                   else "lounge-rank-row")
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick (GotoPlayer (pUsername p))
-    ]
-    [ H.span_ [ HP.class_ "lounge-rank-n" ] [ text (ms (show rank)) ]
-    , H.span_ [ HP.class_ "lounge-rank-name" ] [ text (pUsername p) ]
-    , H.span_ [ HP.class_ "lounge-rank-rating" ] [ text (ms (show (round (pRating p) :: Int))) ]
-    , H.span_ [ HP.class_ "lounge-rank-games" ] [ text (ms (show (pGamesRated p)) <> " games") ]
-    ]
-
--- ---------------------------------------------------------------------------
--- Epigraph
--- ---------------------------------------------------------------------------
-
-viewEpigraph :: View Model Action
-viewEpigraph =
-  H.div_
-    [ HP.class_ "lounge-epigraph" ]
-    [ H.p_ [] [ text "\x201CThey played tafl in the meadow and were merry.\x201D" ]
-    , H.cite_ [] [ text "\x2014 Vǫluspá, stanza 8" ]
-    ]
-
-viewOrDivider :: View Model Action
-viewOrDivider =
-  H.div_
-    [ HP.class_ "flex items-center gap-3 w-full"
-    , style_ [("margin-top", "1em"), ("margin-bottom", "1em")]
-    ]
-    [ H.div_ [ HP.class_ "flex-1 border-t border-border" ] []
-    , H.span_ [ HP.class_ "text-xs text-muted-foreground uppercase" ] [ text "or" ]
-    , H.div_ [ HP.class_ "flex-1 border-t border-border" ] []
-    ]

@@ -111,6 +111,15 @@ viewSignUp m =
             [ HP.class_ "text-xl font-bold mb-4 text-center"
             ]
             [ text "Sign Up" ]
+        , H.p_
+            [ HP.class_ "text-sm text-muted-foreground" ]
+            [ text "Guests can play and follow every lesson. An account adds:" ]
+        , H.ul_
+            [ HP.class_ "club-rule-list mb-4" ]
+            [ H.li_ [] [ text "A rating and a public profile" ]
+            , H.li_ [] [ text "Entry to tournaments" ]
+            , H.li_ [] [ text "A record of your games, with replays" ]
+            ]
         , H.form_
             [ HP.class_ "flex flex-col gap-3"
             , H.onSubmit DoSignUp

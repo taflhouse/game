@@ -17,10 +17,9 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 
 import App.JSON (Profile(..), ChatMessage(..))
 import App.Model (GameMode(..), TimeControl(..), ViewMode(..))
-import App.Board (sqSize, normalBoardWidthCss, coordStr, svgDefs, renderSquareBg,
-                  renderSpecialSquares, renderPiece, renderLastMove, renderCapturePoofs,
-                  renderSpectatorArrows,
-                  viewBoardContainer, viewEvalBar, viewClocks)
+import App.Board (normalBoardWidthCss, coordStr, viewPlayBoard, renderPiece, renderLastMove,
+                  renderSelected, renderMoveDot, renderClickSquare, renderCapturePoofs,
+                  renderSpectatorArrows, viewBoardContainer, viewEvalBar, viewClocks)
 import App.Game.Model
 import App.Game.Action
 
@@ -220,32 +219,23 @@ viewSVGBoard gm =
   let gs    = gmGameState gm
       board = gsBoard gs
       n     = boardSize board
-      total = sqSize * n
-      mAnim = gmAnimateMove gm
-  in SVG.svg_
-    [ SP.viewBox_ ("0 0 " <> ms total <> " " <> ms total)
-    , HP.width_ "100%"
-    , HP.class_ "block aspect-square"
+      squares = [ Coords r c | r <- [0..n-1], c <- [0..n-1] ]
+      cursor = clickCursor gm
+  -- Each layer is its own <g>, so one growing or shrinking never shifts the
+  -- others.  Every (r,c) position is rendered (empty squares get a keyed
+  -- placeholder <g>) so the piece list stays stable across moves.  When
+  -- animating, the moved piece is rendered at its FROM index (preserving DOM
+  -- element identity) with the TO transform, so the CSS transition fires
+  -- reliably.
+  in viewPlayBoard gs
+    [ SVG.g_ [] (renderLastMove gs)
+    , SVG.g_ [] [ renderSelected sq | Just sq <- [gmSelected gm] ]
+    , SVG.g_ [] (renderSpectatorArrows board (gmArrowStart gm) (gmArrows gm))
+    , SVG.g_ [] [ renderBoardSlot (gmAnimateMove gm) board n r c | Coords r c <- squares ]
+    , SVG.g_ [] (map renderMoveDot (gmValidMoves gm))
+    , SVG.g_ [] (renderCapturePoofs (gmCapturePoofs gm))
+    , SVG.g_ [] [ renderClickSquare cursor (GCellClicked sq) sq | sq <- squares ]
     ]
-    -- Every (r,c) position is rendered (empty squares get a keyed placeholder
-    -- <g>) so the child list stays stable across moves.  When animating, the
-    -- moved piece is rendered at its FROM index (preserving DOM element
-    -- identity) with the TO transform, so the CSS transition fires reliably.
-    ( svgDefs
-    : [ renderSquareBg n r c | r <- [0..n-1], c <- [0..n-1] ]
-    ++ renderSpecialSquares gs n
-    ++ [ SVG.g_ [] (renderHighlights gm n) ]
-    ++ [ SVG.g_ [] (renderValidDots gm n) ]
-    ++ [ SVG.g_ []
-         [ renderBoardSlot mAnim board n r c
-         | r <- [0..n-1], c <- [0..n-1]
-         ]
-       ]
-    ++ renderLastMove gs n
-    ++ renderCapturePoofs (gmCapturePoofs gm)
-    ++ renderSpectatorArrows (gmArrowStart gm) (gmArrows gm)
-    ++ [ renderClickTarget gm n r c | r <- [0..n-1], c <- [0..n-1] ]
-    )
 
 -- | Render a single board slot.  Keeps the child list stable at n*n elements
 -- so Miso always patches in place (same index, same key).  When animating,
@@ -273,63 +263,20 @@ renderBoardSlot mAnim board _n r c =
          then renderPiece k False r c p
          else SVG.g_ [key_ k] []
 
--- | Render selected square highlight
-renderHighlights :: GameModel -> Int -> [View GameModel GameAction]
-renderHighlights gm _n = case gmSelected gm of
-  Nothing -> []
-  Just sc@(Coords r c) ->
-    let hlColor = case pieceAt (gsBoard (gmGameState gm)) sc of
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 45%, transparent)"
-          Defender -> "color-mix(in oklch, var(--piece-defender) 45%, transparent)"
-          King     -> "color-mix(in oklch, var(--piece-king) 45%, transparent)"
-          _        -> "rgba(80,200,120,0.45)"
-    in [ SVG.rect_
-        [ SP.x_ (ms (c * sqSize))
-        , SP.y_ (ms (r * sqSize))
-        , HP.width_ (ms sqSize)
-        , HP.height_ (ms sqSize)
-        , SP.fill_ hlColor
-        ] ]
-
--- | Render valid move indicators
-renderValidDots :: GameModel -> Int -> [View GameModel GameAction]
-renderValidDots gm _n =
-  let dotColor = case gmSelected gm of
-        Nothing -> "rgba(80,200,120,0.6)"
-        Just sc -> case pieceAt (gsBoard (gmGameState gm)) sc of
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 60%, transparent)"
-          Defender -> "color-mix(in oklch, var(--piece-defender) 60%, transparent)"
-          King     -> "color-mix(in oklch, var(--piece-king) 60%, transparent)"
-          _        -> "rgba(80,200,120,0.6)"
-  in [ SVG.circle_
-      [ SP.cx_ (ms (col coord * sqSize + sqSize `div` 2))
-      , SP.cy_ (ms (row coord * sqSize + sqSize `div` 2))
-      , SP.r_ (ms (sqSize `div` 5))
-      , SP.fill_ dotColor
-      ]
-  | coord <- gmValidMoves gm ]
-
--- | Render click targets for each square
-renderClickTarget :: GameModel -> Int -> Int -> Int -> View GameModel GameAction
-renderClickTarget gm _n r c =
-  let gs = gmGameState gm
-      side = turnSide gs
-      aiBlocked = (gmGameMode gm == AiMode && gmAiSide gm == side)
-               || gmAiOpponent gm == Just side
-      mpBlocked = gmGameMode gm == MultiplayerMode && gmPlayerSide gm /= Just side
-      isSpectator = gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
-      blocked = gmAiThinking gm || aiBlocked || mpBlocked || finished (gsResult gs)
-      cur = if isSpectator then "crosshair"
-            else if blocked then "default" else "pointer"
-  in SVG.rect_
-    [ SP.x_ (ms (c * sqSize))
-    , SP.y_ (ms (r * sqSize))
-    , HP.width_ (ms sqSize)
-    , HP.height_ (ms sqSize)
-    , SP.fill_ "transparent"
-    , style_ [("cursor", cur), ("touch-action", "manipulation")]
-    , SVG.onClick (GCellClicked (Coords r c))
-    ]
+-- | Cursor over the board: whether a click plays, draws an arrow or does nothing.
+clickCursor :: GameModel -> MisoString
+clickCursor gm
+  | isSpectator = "crosshair"
+  | blocked     = "default"
+  | otherwise   = "pointer"
+  where
+    gs = gmGameState gm
+    side = turnSide gs
+    aiBlocked = (gmGameMode gm == AiMode && gmAiSide gm == side)
+             || gmAiOpponent gm == Just side
+    mpBlocked = gmGameMode gm == MultiplayerMode && gmPlayerSide gm /= Just side
+    isSpectator = gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
+    blocked = gmAiThinking gm || aiBlocked || mpBlocked || finished (gsResult gs)
 
 -- | Get the game state to display based on browse index
 displayedGameState :: GameModel -> GameState
@@ -405,9 +352,8 @@ viewStatus gm =
       borderColor
         | not (finished result) = "transparent"
         | otherwise = case winner result of
-            Just AttackerSide -> "var(--piece-attacker)"
-            Just DefenderSide -> "var(--piece-defender)"
-            _                 -> "var(--muted-foreground)"
+            Just _  -> "var(--club-brass)"
+            Nothing -> "var(--muted-foreground)"
       capSuffix
         | finished result || null caps = ""
         | otherwise = let c = length caps
@@ -712,13 +658,13 @@ moveBtn gm idx gs n isCurrent =
           in ms (show idx) <> ". " <> sideChar <> " "
                <> ms (coordStr n f) <> "-" <> ms (coordStr n t)
       label = pointer <> moveLabel
-      (textColor, borderLeftColor) = case movedPiece of
-        Attacker -> ("var(--piece-attacker)", "var(--piece-attacker)")
-        King     -> ("var(--piece-king)", "var(--piece-king)")
-        Defender -> ("var(--piece-defender)", "var(--piece-defender)")
-        Empty    -> ("var(--foreground)", "transparent")
+      pieceColor = case movedPiece of
+        Attacker -> "var(--piece-attacker)"
+        King     -> "var(--piece-king)"
+        Defender -> "var(--piece-defender)"
+        Empty    -> "transparent"
       activeCls = " border-l-2"
-      moveStyle = [("color", textColor), ("border-left-color", borderLeftColor)]
+      moveStyle = [("border-left-color", pieceColor)]
       boldCls = if isHuman || isCurrent then " font-bold" else ""
   in H.button_
     [ HP.class_ ("text-xs font-mono text-left w-full py-1 px-2 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground" <> activeCls <> boldCls)

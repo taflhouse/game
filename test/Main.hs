@@ -7,13 +7,16 @@ import Hedgehog
 import qualified Hedgehog.Gen as Gen
 import qualified Hedgehog.Range as Range
 import qualified Data.Vector as V
-import Data.List (sort)
+import Data.List (nub, sort)
+import qualified Data.Text as T
 
 import Tafl.Board
 import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, variantDefaultRules)
 import Tafl.Game (act, initialState, GameState(..), GameResult(..))
 import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Move (getPossibleActions, isActionPossible)
+import Tafl.Game.State (turnSide)
+import Tafl.Tips
 import Tafl.Game.Symmetry (canonicalBoardKey, rotate90, mirrorBoard, symmetryVariants)
 
 -- ---------------------------------------------------------------------------
@@ -386,6 +389,28 @@ main = hspec $ do
           gs' = act gs (MoveAction (Coords 2 5) (Coords 2 8))
       gsCaptures gs' `shouldBe` [Coords 1 8]
 
+  -- -------------------------------------------------------------------------
+  -- Tips: every published line must be true of the engine
+  -- -------------------------------------------------------------------------
+  describe "Tips" $ do
+    it "have unique ids and real dates" $ do
+      nub (map tipId allTips) `shouldBe` map tipId allTips
+      map tipDate allTips `shouldSatisfy` all validDate
+
+    it "stay hidden until their date" $ do
+      map tipId (publishedTips "") `shouldBe` []
+      let d = maximum (map tipDate allTips)
+      length (publishedTips (d <> "T00:00:00Z")) `shouldBe` length allTips
+      filter ((== d) . tipDate) (publishedTips "2026-12-27T09:00:00Z") `shouldBe'` []
+
+    it "blocking beside the corner fails, as leave-a-gap-by-the-corner says" $ do
+      let t  = head [ x | x <- allTips, tipId x == "leave-a-gap-by-the-corner" ]
+          mv a b = MoveAction (squareAt 9 a) (squareAt 9 b)
+          gs = foldl act (tipState t) [mv "b6" "b1", mv "e1" "c1"]
+      gsCaptures gs `shouldBe` [squareAt 9 "b1"]
+
+    mapM_ tipSpec allTips
+
   describe "Exit forts" $ do
     -- A king in an edge pocket walled in on all three open sides: sealed
     -- against attackers, but with nowhere to go.
@@ -493,6 +518,48 @@ main = hspec $ do
       gs <- forAll genGameState
       let actions = getPossibleActions gs
       assert $ all (\a -> from a /= to a) actions
+
+-- ---------------------------------------------------------------------------
+-- Tips
+-- ---------------------------------------------------------------------------
+
+validDate :: T.Text -> Bool
+validDate d = case map T.unpack (T.splitOn "-" d) of
+  [y, m, dd] -> length y == 4 && length m == 2 && length dd == 2
+             && m >= "01" && m <= "12" && dd >= "01" && dd <= "31"
+  _ -> False
+
+shouldBe' :: [Tip] -> [Tip] -> Expectation
+shouldBe' a b = map tipId a `shouldBe` map tipId b
+
+tipSpec :: Tip -> Spec
+tipSpec t = it (T.unpack (tipId t)) $ do
+  let gs0    = tipState t
+      moves  = tipMoves t
+      states = scanl act gs0 moves
+      first  = states !! 1
+      wins s gs = finished (gsResult gs) && winner (gsResult gs) == Just s
+      winning gs = any (wins (turnSide gs) . act gs) (getPossibleActions gs)
+      replies = map (act first) (getPossibleActions first)
+      landing = to (head moves)
+  turnSide gs0 `shouldBe` tipSide t
+  -- The line is legal and nothing ends it early.
+  [ isActionPossible gs m | (gs, m) <- zip states moves ] `shouldSatisfy` and
+  map (finished . gsResult) (init states) `shouldSatisfy` all not
+  case tipClaim t of
+    WinsNow     -> first `shouldSatisfy` wins (tipSide t)
+    ForcesWin   -> do
+      replies `shouldSatisfy` (not . null)
+      replies `shouldSatisfy` all (\gs -> not (finished (gsResult gs)) && winning gs)
+      last states `shouldSatisfy` wins (tipSide t)
+    StopsEscape -> do
+      gs0 { gsTurn = gsTurn gs0 + 1 } `shouldSatisfy` winning
+      first `shouldSatisfy` (not . winning)
+    Takes n     -> length (nub (gsCaptures first)) `shouldBe` n
+    StandsSafe  -> do
+      gsCaptures first `shouldBe` []
+      pieceAt (gsBoard first) landing `shouldSatisfy` (/= Empty)
+      concatMap gsCaptures replies `shouldSatisfy` notElem landing
 
 -- ---------------------------------------------------------------------------
 -- Generators

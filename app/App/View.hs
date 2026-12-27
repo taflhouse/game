@@ -26,6 +26,9 @@ import App.View.Home (viewYourGames, viewPlayerDetail)
 import App.View.Config (viewConfig, viewConfigure)
 import App.View.Profile (viewProfile, viewProfileEdit)
 import App.View.Join (viewJoin)
+import App.View.Club (viewFooter)
+import App.View.Ladder (viewLadder)
+import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard)
 import App.View.Lounge (viewLounge)
 import App.View.Tournament (viewTournaments, viewTournamentDetail, viewCreateTournament)
 
@@ -81,11 +84,17 @@ viewModel gameComp replayComp tutorialComp _ m =
                   YourGamesScreen   -> viewYourGames m
                   PlayerScreen      -> viewPlayerDetail m
                   LearnScreen       -> viewLearnScreen tutorialComp m
+                  TipsScreen        -> viewTips m
+                  TipScreen tid     -> viewTip tid m
+                  BoardsScreen      -> viewBoards m
+                  BoardScreen v     -> viewBoard v m
+                  LadderScreen      -> viewLadder m
                   LoungeScreen      -> viewLounge m  -- legacy, redirects to home
                   TournamentsScreen      -> viewTournaments m
                   TournamentScreen       -> viewTournamentDetail m
                   CreateTournamentScreen -> viewCreateTournament m
                   LoadingScreen     -> text ""
+            , if hasFooter m then viewFooter (ladderOpen m) (not (null (mPastGames m))) (mSession m /= Nothing && isNothing (mGuestName m)) else text ""
             ]
         ]
     , viewToast m
@@ -121,12 +130,35 @@ viewReplayScreen replayComp m = case mReplayGameId m of
       ]
       [ text "Loading..." ]
 
--- | Mount the tutorial component.
+-- | The browsing pages carry the site footer. Games, lessons in progress and
+-- forms don't.
+hasFooter :: Model -> Bool
+hasFooter m = case mScreen m of
+  HomeScreen        -> True
+  LoungeScreen      -> True
+  LearnScreen       -> isNothing (mTutorialLessonId m)
+  TipsScreen        -> True
+  TipScreen _       -> True
+  BoardsScreen      -> True
+  BoardScreen _     -> True
+  LadderScreen      -> True
+  TournamentsScreen -> True
+  _                 -> False
+
+-- | Mount the tutorial component, under the section's tabs while no lesson is
+-- open. The key carries the lesson, so moving between lessons by any route
+-- (links, Back, the navbar) starts the component fresh.
 viewLearnScreen :: Component Model TutorialProps TutorialModel TutorialAction -> Model -> View Model Action
 viewLearnScreen tutorialComp m =
-  mountWithProps_ "tutorial"
-    (TutorialProps (mTutorialLessonId m))
-    tutorialComp
+  H.div_
+    [ HP.class_ "w-full" ]
+    [ if isNothing (mTutorialLessonId m)
+        then H.div_ [ HP.class_ "club-home" ] [ viewLearnNav (mScreen m) ]
+        else text ""
+    , mountWithProps_ ("tutorial-" <> maybe "list" id (mTutorialLessonId m))
+        (TutorialProps (mTutorialLessonId m))
+        tutorialComp
+    ]
 
 viewToast :: Model -> View Model Action
 viewToast m = case mToast m of
@@ -159,67 +191,63 @@ viewNavbar m =
     [ H.div_
         [ HP.class_ "flex items-center justify-between px-4 py-3 mx-auto w-full max-w-7xl"
         ]
-        [ -- Left: brand
-          H.span_
-            [ HP.class_ "navbar-brand flex items-center gap-2 text-xl font-bold tracking-widest text-foreground/80 cursor-pointer select-none"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick GotoHome
-            ]
-            [ brandLogoLight, brandLogoDark, text "TAFLHOUSE" ]
-        , -- Right: controls
+        [ -- Left: brand, then the pages
           H.div_
-            [ HP.class_ "flex items-center gap-2"
+            [ HP.class_ "flex items-center" ]
+            [ H.span_
+                [ HP.class_ "navbar-brand flex items-center gap-2 cursor-pointer select-none"
+                , style_ [("touch-action", "manipulation")]
+                , SVG.onClick GotoHome
+                ]
+                [ brandLogo, text "Taflhouse" ]
+            , H.div_
+                [ HP.class_ "nav-pages" ]
+                ([ learnLink, tournamentsLink ] ++ [ ladderLink | ladderOpen m ])
             ]
-            (  viewLfgToggle m : viewPushBell m : viewThemeSwitch m
-            :  (tournamentsLink : learnLink : navAuthButtons m)
-            ++ [ viewNavMenu m ]
-            )
+        , -- Right: status and settings icons, then the account
+          H.div_
+            [ HP.class_ "flex items-center gap-2" ]
+            [ viewLfgToggle m
+            , viewPushBell m
+            , viewThemeSwitch m
+            , H.div_ [ HP.class_ "nav-account" ] (navAuthButtons m)
+            , viewNavMenu m
+            ]
         ]
     ]
 
--- | Logo mark for light mode. Mirrors static/assets/taflhouse-logo-light.svg
--- exactly; swapped for 'brandLogoDark' via the same @dark:@ class pattern
--- 'viewThemeSwitch' toggles.
-brandLogoLight :: View Model Action
-brandLogoLight = brandLogo "dark:hidden" "#E0E0F0"
-
--- | Logo mark for dark mode. Mirrors static/assets/taflhouse-logo-dark.svg.
-brandLogoDark :: View Model Action
-brandLogoDark = brandLogo "hidden dark:block" "#0F0F1A"
-
-brandLogo :: MisoString -> MisoString -> View Model Action
-brandLogo visibilityClass bgColor =
+-- | Logo mark: a bordered board, the cross of the original logo as one
+-- solid shape, and the king at its centre. Coloured by the
+-- .brand-mark rules. The favicons in static/ are the same drawing.
+brandLogo :: View Model Action
+brandLogo =
   SVG.svg_
-    [ HP.class_ ("brand-mark " <> visibilityClass)
-    , SP.viewBox_ "0 0 1002 952"
-    , SP.fill_ "none"
+    [ HP.class_ "brand-mark"
+    , SP.viewBox_ "0 0 32 32"
+    , HP.aria_ "hidden" "true"
     ]
-    ( SVG.rect_
-        [ SP.x_ "13.5", SP.y_ "13.5", HP.width_ "974.766", HP.height_ "924.589"
-        , SP.fill_ bgColor, SP.stroke_ "#6E57CF", SP.strokeWidth_ "27"
-        ]
-    : [ SVG.rect_
-          [ SP.x_ x, SP.y_ y, HP.width_ "25.1698", HP.height_ "25.1698"
-          , SP.fill_ "#6E56CF", SP.stroke_ "#6E57CF", SP.strokeWidth_ "25.1698"
-          ]
-      | (x, y) <- pieceCoords
-      ]
+    (  [ SVG.rect_
+           [ HP.class_ "brand-mark-board"
+           , SP.x_ "1.33", SP.y_ "1.33", HP.width_ "29.34", HP.height_ "29.34", SP.rx_ "2.67"
+           ]
+       ]
+    ++ [ SVG.rect_ [ HP.class_ "brand-mark-cross", SP.x_ x, SP.y_ y, HP.width_ w, HP.height_ h ]
+       | (x, y, w, h) <- cross
+       ]
+    ++ [ SVG.circle_ [ HP.class_ "brand-mark-king", SP.cx_ "16", SP.cy_ "16", SP.r_ "3.25" ] ]
     )
   where
-    pieceCoords :: [(MisoString, MisoString)]
-    pieceCoords =
-      [ ("488.107","237.585"), ("544.487","237.585"), ("431.726","237.585")
-      , ("262.585","406.726"), ("262.585","519.487")
-      , ("488.107","293.965"), ("488.107","350.346"), ("488.107","406.726"), ("488.107","463.107")
-      , ("544.487","463.107"), ("600.868","463.107"), ("431.726","463.107")
-      , ("375.346","463.107"), ("318.965","463.107")
-      , ("657.248","463.107"), ("713.628","463.107"), ("713.628","406.726"), ("713.628","519.487")
-      , ("262.585","463.107")
-      , ("488.107","519.487"), ("488.107","575.868"), ("488.107","632.248"), ("488.107","688.628")
-      , ("544.487","688.628"), ("431.726","688.628")
+    cross :: [(MisoString, MisoString, MisoString, MisoString)]
+    cross =
+      [ ("14", "5", "4", "22")   -- upright
+      , ("5", "14", "22", "4")   -- crossbar
+      , ("11", "5", "10", "3")   -- the four ends
+      , ("11", "24", "10", "3")
+      , ("5", "11", "3", "10")
+      , ("24", "11", "3", "10")
       ]
 
--- | "Tournaments" link in the navbar. Hidden below 640px (see 'viewNavMenu'
+-- | "Tournaments" link in the navbar. Hidden below 768px (see 'viewNavMenu'
 -- and the @.nav-wide-only@ rule in static/assets/styles.css).
 tournamentsLink :: View Model Action
 tournamentsLink =
@@ -230,7 +258,7 @@ tournamentsLink =
     ]
     [ text "Tournaments" ]
 
--- | "Learn" link in the navbar. Hidden below 640px (see 'viewNavMenu').
+-- | "Learn" link in the navbar. Hidden below 768px (see 'viewNavMenu').
 learnLink :: View Model Action
 learnLink =
   H.span_
@@ -240,7 +268,17 @@ learnLink =
     ]
     [ text "Learn" ]
 
--- | Hamburger menu holding "Tournaments" and "Learn" below 640px, where
+-- | "Ladder" link in the navbar. Hidden below 768px (see 'viewNavMenu').
+ladderLink :: View Model Action
+ladderLink =
+  H.span_
+    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+    , style_ [("touch-action", "manipulation")]
+    , SVG.onClick GotoLadder
+    ]
+    [ text "Ladder" ]
+
+-- | Hamburger menu holding the standalone nav links below 768px, where
 -- there isn't room to show them as standalone nav links (see 'tournamentsLink').
 viewNavMenu :: Model -> View Model Action
 viewNavMenu m =
@@ -276,23 +314,19 @@ viewNavMenu m =
                    , ("margin-top", "0.5em"), ("min-width", "8rem"), ("z-index", "50")
                    ]
           ]
-          (  [ H.button_
-                 [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                 , style_ [("touch-action", "manipulation")]
-                 , SVG.onClick GotoTournaments
-                 ]
-                 [ text "Tournaments" ]
-             ]
-          ++ [ H.button_
-                 [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                 , style_ [("touch-action", "manipulation")]
-                 , SVG.onClick GotoLearn
-                 ]
-                 [ text "Learn" ]
-             ]
+          (  [ item "Learn" GotoLearn, item "Tournaments" GotoTournaments ]
+          ++ [ item "Ladder" GotoLadder | ladderOpen m ]
           )
         else text ""
     ]
+  where
+    item label action =
+      H.button_
+        [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick action
+        ]
+        [ text label ]
 
 -- | Bell icon for push notifications — shows current permission state.
 viewPushBell :: Model -> View Model Action
@@ -636,6 +670,15 @@ iconMonitor =
     , SVG.line_ [ SP.x1_ "12", SP.x2_ "12", SP.y1_ "17", SP.y2_ "21" ]
     ]
 
+profileItem :: MisoString -> Action -> View Model Action
+profileItem label action =
+  H.button_
+    [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
+    , style_ [("touch-action", "manipulation")]
+    , SVG.onClick action
+    ]
+    [ text label ]
+
 navAuthButtons :: Model -> [View Model Action]
 navAuthButtons m =
     case mSession m of
@@ -672,25 +715,9 @@ navAuthButtons m =
                            , ("margin-top", "0.5em"), ("min-width", "8rem"), ("z-index", "50")
                            ]
                   ]
-                  [ H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick GotoYourGames
-                      ]
-                      [ text "Your Games" ]
-                  , H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick GotoProfile
-                      ]
-                      [ text "Profile" ]
-                  , H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick DoSignOut
-                      ]
-                      [ text "Logout" ]
-                  ]
+                  (  [ profileItem "Your Games" GotoYourGames | not (null (mPastGames m)) ]
+                  ++ [ profileItem "Profile" GotoProfile, profileItem "Logout" DoSignOut ]
+                  )
                 else text ""
             ]
         ]

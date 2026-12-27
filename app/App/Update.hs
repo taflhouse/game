@@ -7,9 +7,11 @@ import Prelude hiding ((.))
 import Control.Category ((.))
 import Control.Concurrent (threadDelay)
 import Control.Monad (filterM, forM_, when)
+import Data.Char (isSpace, toLower)
 import Data.IORef (IORef, readIORef, writeIORef)
 import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
+import Data.Ord (Down(..))
 import Miso hiding ((!!))
 import Miso.DSL (fromJSValUnchecked, asyncCallback, asyncCallback1, Function(..))
 import Miso.String (MisoString, ms, fromMisoString)
@@ -76,6 +78,29 @@ updateModel loungeChannelRef = \case
     modify $ \m -> m { mNavMenuOpen = False }
     io_ $ pushURI learnURI
 
+  GotoTips -> do
+    modify $ \m -> m { mTipFilter = Nothing }
+    io_ $ pushURI tipsURI
+
+  GotoTip tid ->
+    io_ $ pushURI (tipURI tid)
+
+  GotoBoards ->
+    io_ $ pushURI boardsURI
+
+  GotoBoard v ->
+    io_ $ pushURI (boardURI v)
+
+  GotoLadder -> do
+    modify $ \m -> m { mNavMenuOpen = False }
+    io_ $ pushURI ladderURI
+
+  SetTipFilter v ->
+    modify $ \m -> m { mTipFilter = v }
+
+  SetToday now ->
+    modify $ \m -> m { mToday = now }
+
   ToggleConfigExpand ->
     modify $ \m -> m { mConfigExpanded = not (mConfigExpanded m), mConfigModeChosen = False }
 
@@ -109,6 +134,8 @@ updateModel loungeChannelRef = \case
 
   HandleURI uri -> do
     modify $ \x -> x { mToast = Nothing }
+    withSink $ \sink -> js_nowISO >>= sink . SetToday
+    io_ js_scrollToTop
     m <- get
     -- Clean up lounge channel when leaving home screen (lounge)
     when (mScreen m == HomeScreen && not (isHomeRoute (parseRoute uri))) $
@@ -149,10 +176,8 @@ updateModel loungeChannelRef = \case
           , mLoungeFilter = Nothing
           , mLoungeOpen = []
           , mLoungeLive = []
-          , mRankings = []
           }
         loadLoungeGames
-        loadRankings
         subscribeToTable "lounge" "games" ""
           LoungeRealtimeChange LoungeRealtimeSubscribed LoungeRealtimeError
       PlayerRoute uname -> do
@@ -200,6 +225,17 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mScreen = LearnScreen, mTutorialLessonId = Nothing }
       LearnLessonRoute lid ->
         modify $ \x -> x { mScreen = LearnScreen, mTutorialLessonId = Just lid }
+      TipsRoute ->
+        modify $ \x -> x { mScreen = TipsScreen }
+      TipRoute tid ->
+        modify $ \x -> x { mScreen = TipScreen tid }
+      BoardsRoute ->
+        modify $ \x -> x { mScreen = BoardsScreen }
+      BoardRoute v ->
+        modify $ \x -> x { mScreen = BoardScreen v }
+      LadderRoute -> do
+        modify $ \x -> x { mScreen = LadderScreen, mRankingsLoading = True }
+        loadRankings
       TournamentsRoute -> do
         modify $ \x -> x
           { mScreen = TournamentsScreen
@@ -531,13 +567,20 @@ updateModel loungeChannelRef = \case
     withSink $ \sink -> do
       mode <- js_getThemeMode
       sink (SetThemeMode mode)
+    -- Decides whether anything links to the ladder (see ladderOpen)
+    loadRankings
 
   -- Games / migration ----------------------------------------------------
 
   GamesLoaded val ->
     case fromJSON val of
-      Success games -> modify $ \m -> m { mPastGames = games, mGamesLoading = False }
-      Error _       -> modify $ \m -> m { mPastGames = [], mGamesLoading = False }
+      -- One of several overlapping queries (see loadPastGames), so merge by id.
+      Success games -> modify $ \m -> m
+        { mPastGames = sortOn (Down . grPlayedAt)
+            (games ++ filter ((`notElem` map grId games) . grId) (mPastGames m))
+        , mGamesLoading = False
+        }
+      Error _       -> modify $ \m -> m { mGamesLoading = False }
 
   GamesLoadError _ ->
     modify $ \m -> m { mGamesLoading = False }
@@ -562,6 +605,8 @@ updateModel loungeChannelRef = \case
       insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> NoOp) (\_ -> NoOp)
       ) games
     io_ js_clearLocalGames
+    -- Drop anything loaded for the guest session this account replaces.
+    modify $ \m -> m { mPastGames = [] }
     loadPastGames
 
   -- Profile --------------------------------------------------------------
@@ -1012,11 +1057,11 @@ updateModel loungeChannelRef = \case
 
   RankingsLoaded val ->
     case fromJSON val of
-      Success profiles -> modify $ \x -> x { mRankings = profiles }
-      Error _          -> modify $ \x -> x { mRankings = [] }
+      Success profiles -> modify $ \x -> x { mRankings = profiles, mRankingsLoading = False }
+      Error _          -> modify $ \x -> x { mRankings = [], mRankingsLoading = False }
 
   RankingsLoadError _ ->
-    modify $ \x -> x { mRankings = [] }
+    modify $ \x -> x { mRankings = [], mRankingsLoading = False }
 
   GotoPlayer uname ->
     io_ $ pushURI (playerURI uname)
@@ -1090,6 +1135,23 @@ updateModel loungeChannelRef = \case
 
   JoinFromLounge code ->
     io_ $ pushURI (joinURI code)
+
+  -- Home -----------------------------------------------------------------
+
+  SetHomeCodeInput s ->
+    modify $ \x -> x { mHomeCodeInput = s }
+
+  -- An empty code falls through to the bare join screen, which asks for one.
+  SubmitHomeCode -> do
+    m <- get
+    let code = map toLower (filter (not . isSpace) (fromMisoString (mHomeCodeInput m) :: String))
+    modify $ \x -> x { mHomeCodeInput = "" }
+    io_ $ pushURI (if null code then joinBareURI else joinURI (ms code))
+
+  -- "Play" on a board or tip page: preselect the board, then open setup.
+  PlayVariant v -> do
+    modify $ \x -> x { mVariant = v }
+    io_ $ pushURI configURI
 
   -- Replay ---------------------------------------------------------------
 
@@ -1494,12 +1556,16 @@ loadPastGames = do
         errCb <- errorCallback sink
           (\_ -> LocalGamesLoaded [])
         js_loadLocalGames okCb errCb
-    Just _ -> do
+    -- Every game is publicly readable, so ask for this user's by column. The
+    -- filters can't express OR; GamesLoaded merges the results.
+    Just sess -> do
+      let uid = userId (sessionUser sess)
       modify $ \x -> x { mGamesLoading = True }
-      selectWithFilters "games" "*"
-        [neq "status" ("cancelled" :: MisoString)]
-        (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
-        GamesLoaded GamesLoadError
+      forM_ ["user_id", "attacker_id", "defender_id"] $ \column ->
+        selectWithFilters "games" "*"
+          [eq column uid, neq "status" ("cancelled" :: MisoString)]
+          (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
+          GamesLoaded GamesLoadError
 
 -- | Migrate local games to Supabase on auth success.
 migrateLocalGames :: Session -> Effect ROOT () Model Action
@@ -1635,7 +1701,7 @@ loadRankings :: Effect ROOT () Model Action
 loadRankings =
   selectWithFilters "profiles" "*"
     [gt "games_rated" (0 :: Int)]
-    (FetchOptions Nothing Nothing (Just ("rating", False)) (Just 20))
+    (FetchOptions Nothing Nothing (Just ("rating", False)) (Just ladderSize))
     RankingsLoaded RankingsLoadError
 
 -- | Deduplicate game rows by ID.

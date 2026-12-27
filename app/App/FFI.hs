@@ -4,6 +4,7 @@ module App.FFI
     js_playMoveSound
   , js_playCaptureSound
   , js_playJoinSound
+  , js_scrollToTop
   , js_playWinSound
   , js_playLoseSound
   , js_playDrawSound
@@ -100,6 +101,8 @@ foreign import javascript unsafe "globalThis.playMoveSound()"
   js_playMoveSound :: IO ()
 foreign import javascript unsafe "globalThis.playCaptureSound($1)"
   js_playCaptureSound :: Bool -> IO ()
+foreign import javascript unsafe "document.getElementById('app-scroll')?.scrollTo(0,0)"
+  js_scrollToTop :: IO ()
 foreign import javascript unsafe "globalThis.playJoinSound()"
   js_playJoinSound :: IO ()
 foreign import javascript unsafe "globalThis.playWinSound()"
@@ -349,6 +352,8 @@ js_playMoveSound :: IO ()
 js_playMoveSound = pure ()
 js_playCaptureSound :: Bool -> IO ()
 js_playCaptureSound _ = pure ()
+js_scrollToTop :: IO ()
+js_scrollToTop = pure ()
 js_playJoinSound :: IO ()
 js_playJoinSound = pure ()
 js_playWinSound :: IO ()

@@ -23,6 +23,13 @@ data Action
   | GotoConfig
   | GotoJoin
   | GotoLearn
+  | GotoTips
+  | GotoTip MisoString
+  | GotoBoards
+  | GotoBoard BoardVariant
+  | GotoLadder
+  | SetTipFilter (Maybe BoardVariant)
+  | SetToday MisoString
   | ToggleConfigExpand
   | HandleURI URI
   -- Game config
@@ -146,6 +153,10 @@ data Action
   | LoungeRealtimeError MisoString
   | SetLoungeFilter (Maybe MisoString)
   | JoinFromLounge MisoString
+  -- Home
+  | SetHomeCodeInput MisoString
+  | SubmitHomeCode
+  | PlayVariant BoardVariant
   -- Rankings / Player detail
   | RankingsLoaded Value
   | RankingsLoadError MisoString

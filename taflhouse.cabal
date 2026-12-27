@@ -15,6 +15,7 @@ library
                       , Tafl.Game.Symmetry
                       , Tafl.Game
                       , Tafl.AI
+                      , Tafl.Tips
   build-depends:        base
                       , containers
                       , vector
@@ -26,7 +27,7 @@ test-suite tests
   type:               exitcode-stdio-1.0
   hs-source-dirs:     test
   main-is:            Main.hs
-  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector
+  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector, text
   default-language:   GHC2021
 
 executable app
@@ -54,6 +55,11 @@ executable app
                       , App.View.Profile
                       , App.View.Join
                       , App.View.Lounge
+                      , App.View.Club
+                      , App.View.ClubBoard
+                      , App.View.Ladder
+                      , App.View.Learn
+                      , App.View.Tip
                       , App.View.Tournament
                       , App.Game.Model
                       , App.Game.Action
