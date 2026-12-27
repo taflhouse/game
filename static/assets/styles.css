@@ -7169,6 +7169,15 @@ code.hljs {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
+/* The field and its button share an edge, so the field's focus ring goes round
+   both and the button's sits inside it. */
+.club-join-row:has(.club-input:focus-visible) {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.club-join-row .club-input:focus-visible { outline: none; }
+.club-join-row .club-btn:focus-visible { outline-offset: -4px; }
 .club-hero-note {
   max-width: 28rem;
   margin-top: 1rem;
