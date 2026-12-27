@@ -19,6 +19,8 @@ module App.Model
   , authError
   , authMessage
   , authLoading
+    -- * Tip playback
+  , TipDemo(..)
     -- * Model
   , Model(..)
   , initModel
@@ -128,6 +130,13 @@ data GameInitData
 -- Model
 -- ---------------------------------------------------------------------------
 
+-- | How far a tip's line has been played on its board.
+data TipDemo = TipDemo
+  { tdTip  :: !MisoString   -- ^ the tip shown part-way; every other tip is at its start
+  , tdStep :: !Int          -- ^ moves played
+  , tdRun  :: !Int          -- ^ goes up on every click, so a timer from an earlier one is ignored
+  } deriving Eq
+
 data Model = Model
   { -- Navigation
     mScreen           :: !Screen
@@ -199,6 +208,7 @@ data Model = Model
     -- Learn
   , mToday            :: !MisoString         -- ISO timestamp; "" until read. Decides which tips are out
   , mTipFilter        :: Maybe BoardVariant
+  , mTipDemo          :: !TipDemo
     -- Player detail
   , mPlayerDetail     :: Maybe Profile
   , mPlayerGames      :: [GameRow]
@@ -282,6 +292,7 @@ instance Eq Model where
     && mRankings a == mRankings b
     && mRankingsLoading a == mRankingsLoading b
     && mToday a == mToday b && mTipFilter a == mTipFilter b
+    && mTipDemo a == mTipDemo b
     && mPlayerDetail a == mPlayerDetail b && mPlayerGames a == mPlayerGames b
     && mPlayerGamesLoading a == mPlayerGamesLoading b
     && mTutorialLessonId a == mTutorialLessonId b
@@ -382,6 +393,7 @@ initModel = Model
   , mRankingsLoading  = False
   , mToday            = ""
   , mTipFilter        = Nothing
+  , mTipDemo          = TipDemo "" 0 0
   , mPlayerDetail     = Nothing
   , mPlayerGames      = []
   , mPlayerGamesLoading = False

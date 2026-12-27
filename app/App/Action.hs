@@ -30,6 +30,10 @@ data Action
   | GotoLadder
   | SetTipFilter (Maybe BoardVariant)
   | SetToday MisoString
+  -- Tip playback
+  | PlayTip MisoString Int        -- tip, moves in its line
+  | ShowTipStep MisoString Int    -- tip, moves played
+  | AdvanceTip Int Int            -- run, moves in the line
   | ToggleConfigExpand
   | HandleURI URI
   -- Game config

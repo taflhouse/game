@@ -7011,6 +7011,7 @@ code.hljs {
 }
 .club-btn:focus-visible,
 .club-link:focus-visible,
+.club-move:focus-visible,
 .club-lesson-link:focus-visible,
 .club-input:focus-visible,
 .club-home summary:focus-visible {
@@ -7203,6 +7204,13 @@ code.hljs {
   width: 100%;
   height: auto;
 }
+/* Pieces slide when a tip's moves are played; a taken one fades as the
+   capturing piece arrives. */
+.club-piece { transition: transform 0.45s ease-in-out, opacity 0.3s ease 0.35s; }
+.club-piece-taken { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .club-piece { transition: none; }
+}
 .club-frame-hi { stop-color: color-mix(in oklab, var(--club-walnut) 88%, white); }
 .club-frame-mid { stop-color: var(--club-walnut); }
 .club-frame-lo { stop-color: color-mix(in oklab, var(--club-walnut) 62%, black); }
@@ -7269,6 +7277,11 @@ code.hljs {
     gap: 3rem;
   }
 }
+.club-study-play {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
 .club-study-text { min-width: 0; }
 .club-study-text .club-prose { margin-top: 0.75rem; }
 .club-dropcap::first-letter {
@@ -7285,13 +7298,20 @@ code.hljs {
   margin-top: 2rem;
   border-block: 1px solid var(--border);
 }
-.club-moves li {
+.club-move {
   display: grid;
   grid-template-columns: 2.5rem 6rem minmax(0, 1fr);
   align-items: baseline;
   gap: 0 0.75rem;
-  padding-block: 1rem;
+  width: 100%;
+  padding: 1rem 0.5rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
+.club-move:hover { background: color-mix(in oklab, var(--primary) 6%, transparent); }
+.club-move-current,
+.club-move-current:hover { background: color-mix(in oklab, var(--primary) 14%, transparent); }
 .club-moves li + li { border-top: 1px solid var(--border); }
 .club-move-n {
   font-family: var(--font-display);

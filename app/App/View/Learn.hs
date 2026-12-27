@@ -110,7 +110,7 @@ viewTip tid m = learnPage m $ case lookupPublishedTip (fromMisoString (mToday m)
     [ H.section_
         [ HP.class_ "club-page" ]
         [ H.p_ [ HP.class_ "club-subtle" ] [ text (tipSummary t) ]
-        , viewTipStudy t
+        , viewTipStudy (mTipDemo m) t
         , H.div_
             [ HP.class_ "club-more" ]
             [ playButton (tipVariant t)
@@ -234,6 +234,8 @@ viewBoard v m = learnPage m
       , cbTitle       = name <> ", " <> variantGrid v <> ", opening position"
       , cbDesc        = count Attacker <> " attackers around the edges, " <> count Defender <> " defenders around the king in the centre."
       , cbPieces      = boardFromState start
+      , cbNow = stillBoard
+      , cbLastMove = Nothing
       , cbHighlights  = []
       , cbArrow       = Nothing
       }

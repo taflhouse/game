@@ -9,6 +9,7 @@
 module App.View.ClubBoard
   ( ClubBoard(..)
   , boardFromState
+  , stillBoard
   , viewClubBoard
     -- * Parts, for boards that add their own layers
   , cellSize
@@ -23,8 +24,10 @@ module App.View.ClubBoard
   , viewPlaitDivider
   ) where
 
+import Data.List (partition)
 import Numeric (showFFloat)
 import Miso hiding (files, (!!))
+import Miso.CSS (style_)
 import Miso.Property (textProp)
 import Miso.String (MisoString, ms)
 import qualified Miso.Html as H
@@ -41,6 +44,10 @@ data ClubBoard = ClubBoard
   , cbTitle      :: MisoString
   , cbDesc       :: MisoString
   , cbPieces     :: [(Coords, Piece)]
+  , cbNow        :: Coords -> (Coords, Bool)
+    -- ^ where the piece listed on a square stands now, and whether it is
+    -- still on the board; 'stillBoard' for a plain diagram
+  , cbLastMove   :: Maybe (Coords, Coords)
   , cbHighlights :: [Coords]          -- ^ dashed green squares (e.g. open corners)
   , cbArrow      :: Maybe (Coords, Coords)
   }
@@ -53,6 +60,10 @@ boardFromState b =
   , let p = pieceAt b (Coords r c), p /= Empty
   ]
   where n = boardSize b
+
+-- | Every piece stands where it is listed.
+stillBoard :: Coords -> (Coords, Bool)
+stillBoard sq = (sq, True)
 
 -- | Side of a square, and the width of the frame around the field.
 cellSize, boardMargin :: Int
@@ -93,14 +104,29 @@ viewClubBoard cb =
        ]
     ++ boardBase (cbId cb) n (cbCornerWidth cb)
     ++ map (squareOutline . centre) (cbHighlights cb)
-    ++ [ arrowShape (cbId cb) False (centre a) (centre b) | Just (a, b) <- [cbArrow cb] ]
-    ++ concat [ pieceShapes (cbId cb) (centre sq) p | (sq, p) <- cbPieces cb, p == Attacker ]
-    ++ concat [ pieceShapes (cbId cb) (centre sq) p | (sq, p) <- cbPieces cb, p /= Attacker ]
+    ++ [ SVG.g_ [] [ lastSquare sq | Just (a, b) <- [cbLastMove cb], sq <- [a, b] ]
+       , SVG.g_ [] [ arrowShape (cbId cb) False (centre a) (centre b) | Just (a, b) <- [cbArrow cb] ]
+       , SVG.g_ [] (map piece (attackers ++ others))
+       ]
     )
   where
     n = cbSize cb
     w = fromIntegral (boardExtent n) :: Double
     pid suffix = cbId cb <> "-" <> suffix
+    (attackers, others) = partition ((== Attacker) . snd) (cbPieces cb)
+    lastSquare sq =
+      let (x, y) = centre sq
+      in SVG.rect_ [ HP.class_ "board-last-move", SP.x_ (fmt (x - cell / 2)), SP.y_ (fmt (y - cell / 2))
+                   , HP.width_ (fmt cell), HP.height_ (fmt cell) ]
+    -- Keyed by its first square, so a piece that moves slides there.
+    piece (start@(Coords r c), p) =
+      let (now, onBoard) = cbNow cb start
+          (x, y) = centre now
+      in SVG.g_ [ key_ (pid ("p" <> ms r <> "-" <> ms c))
+                , HP.class_ (if onBoard then "club-piece" else "club-piece club-piece-taken")
+                , style_ [("transform", "translate(" <> fmt x <> "px," <> fmt y <> "px)")]
+                ]
+           (pieceShapes (cbId cb) (0, 0) p)
 
 -- | Gradients, grain, shadow and arrowhead. The prefix must match the one
 -- given to the other parts, and be unique on the page.

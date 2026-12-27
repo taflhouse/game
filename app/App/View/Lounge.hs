@@ -40,7 +40,7 @@ viewLounge m =
     [ HP.class_ "club-home" ]
     (  [ viewHero m ]
     ++ [ viewTables m | not (mLoungeLoading m), not (null allGames) ]
-    ++ concat [ [ viewPlaitDivider "plait-1", viewStudy t ]
+    ++ concat [ [ viewPlaitDivider "plait-1", viewStudy (mTipDemo m) t ]
               | t : _ <- [publishedTips (fromMisoString (mToday m))] ]
     )
   where
@@ -136,6 +136,8 @@ viewHero m =
       , cbTitle      = "Tablut, 9 by 9, opening position"
       , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The four corner squares are brass-inlaid escape squares."
       , cbPieces     = pieces
+      , cbNow = stillBoard
+      , cbLastMove = Nothing
       , cbHighlights = []
       , cbArrow      = Nothing
       }
@@ -144,13 +146,13 @@ viewHero m =
 -- The newest tip
 -- ---------------------------------------------------------------------------
 
-viewStudy :: Tip -> View Model Action
-viewStudy t =
+viewStudy :: TipDemo -> Tip -> View Model Action
+viewStudy demo t =
   H.section_
     [ HP.class_ "club-section", HP.id_ "study", HP.aria_ "labelledby" "study-title" ]
     [ sectionHead "study-title" "A position to study"
         [ H.p_ [ HP.class_ "club-subtle" ] [ text (tipSummary t) ] ]
-    , viewTipStudy t
+    , viewTipStudy demo t
     , H.div_
         [ HP.class_ "club-more" ]
         [ navLink "More tips" GotoTips

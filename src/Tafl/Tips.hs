@@ -125,7 +125,7 @@ allTips =
           , ("d1", "g1", "The king walks out through the eastern corner.")
           ]
       , tipQuestion = "Why the attackers cannot defend"
-      , tipAnswer = "One move can close only one road. Capturing the king takes four sides, and on the edge the attackers can reach three."
+      , tipAnswer = "A single move can\8217t close both roads. Capturing the king takes four sides, and on the edge the attackers can reach three."
       , tipClaim = ForcesWin
       }
   , Tip
@@ -171,7 +171,7 @@ allTips =
       , tipAttackers = ["d4", "f4", "e10", "i6", "b7"]
       , tipDefenders = ["e8", "c4", "g4", "f7"]
       , tipKing = "f6"
-      , tipLine = [ ("e8", "e4", "Both attackers are caught, on d4 and on f4.") ]
+      , tipLine = [ ("e8", "e4", "The attackers on d4 and f4 are both caught.") ]
       , tipQuestion = "How to spot the square"
       , tipAnswer = "Find two enemies with one empty square between them. If your pieces hold the far sides, that empty square wins both."
       , tipClaim = Takes 2

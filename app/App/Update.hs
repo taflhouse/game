@@ -101,6 +101,22 @@ updateModel loungeChannelRef = \case
   SetToday now ->
     modify $ \m -> m { mToday = now }
 
+  -- Tip playback ---------------------------------------------------------
+
+  PlayTip tid total -> do
+    modify $ \m -> m { mTipDemo = TipDemo tid 1 (tdRun (mTipDemo m) + 1) }
+    scheduleTipMove total
+
+  ShowTipStep tid step ->
+    modify $ \m -> m { mTipDemo = TipDemo tid step (tdRun (mTipDemo m) + 1) }
+
+  AdvanceTip run total -> do
+    m <- get
+    let demo = mTipDemo m
+    when (tdRun demo == run && tdStep demo < total) $ do
+      modify $ \x -> x { mTipDemo = demo { tdStep = tdStep demo + 1 } }
+      scheduleTipMove total
+
   ToggleConfigExpand ->
     modify $ \m -> m { mConfigExpanded = not (mConfigExpanded m), mConfigModeChosen = False }
 
@@ -133,7 +149,7 @@ updateModel loungeChannelRef = \case
     io_ $ pushURI homeURI
 
   HandleURI uri -> do
-    modify $ \x -> x { mToast = Nothing }
+    modify $ \x -> x { mToast = Nothing, mTipDemo = TipDemo "" 0 (tdRun (mTipDemo x) + 1) }
     withSink $ \sink -> js_nowISO >>= sink . SetToday
     io_ js_scrollToTop
     m <- get
@@ -1758,3 +1774,12 @@ reloadTournament tid = do
     [eq "tournament_id" tid]
     (FetchOptions Nothing Nothing (Just ("score", False)) Nothing)
     TournamentPlayersLoaded TournamentLoadError
+
+-- | Queue the next move of the tip being played, leaving time to read the note.
+scheduleTipMove :: Int -> Effect ROOT () Model Action
+scheduleTipMove total = do
+  demo <- mTipDemo <$> get
+  when (tdStep demo < total) $
+    withSink $ \sink -> do
+      threadDelay 2400000
+      sink (AdvanceTip (tdRun demo) total)
