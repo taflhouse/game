@@ -440,9 +440,14 @@ updateModel loungeChannelRef = \case
         modify $ \m -> m
           { mSession    = Just sess
           , mLocalGames = []
+          -- Nothing from a guest session carries over to the account.
+          , mPastGames  = []
+          , mGuestName  = Nothing
+          , mJoinNameInput = if mGuestName m == Nothing then mJoinNameInput m else ""
           }
         assign mAuth initAuthState
         migrateLocalGames sess
+        loadPastGames
         loadProfile sess
         m <- get
         case mDeferredMpAction m of
@@ -502,6 +507,8 @@ updateModel loungeChannelRef = \case
       { mSession         = Nothing
       , mScreen          = HomeScreen
       , mPastGames       = []
+      , mGamesLoading    = False
+      , mGamesLoad       = GamesLoad (glRun (mGamesLoad x) + 1) 0 False []
       , mLocalGames      = []
       , mProfile         = Nothing
       , mNeedsUsername    = False
@@ -588,24 +595,24 @@ updateModel loungeChannelRef = \case
 
   -- Games / migration ----------------------------------------------------
 
-  GamesLoaded val ->
+  GamesLoaded run val ->
     case fromJSON val of
-      -- One of several overlapping queries (see loadPastGames), so merge by id.
-      Success games -> modify $ \m -> m
-        { mPastGames = sortOn (Down . grPlayedAt)
-            (games ++ filter ((`notElem` map grId games) . grId) (mPastGames m))
-        , mGamesLoading = False
-        }
-      Error _       -> modify $ \m -> m { mGamesLoading = False }
+      Success games -> gamesAnswered run (Just games)
+      Error _       -> gamesAnswered run Nothing
 
-  GamesLoadError _ ->
-    modify $ \m -> m { mGamesLoading = False }
+  GamesLoadError run ->
+    gamesAnswered run Nothing
+
+  ReloadPastGames ->
+    loadPastGames
 
   LocalGamesLoaded games ->
     modify $ \m -> m { mLocalGames = games }
 
   DoMigrateGames uid games -> do
-    mapM_ (\gr -> do
+    -- The last insert to be sent reloads the list, whether it worked or not.
+    let done = replicate (length games - 1) NoOp ++ [ReloadPastGames]
+    mapM_ (\(gr, next) -> do
       let gameData = object
             [ "user_id"     .= uid
             , "variant"     .= grVariant gr
@@ -618,12 +625,9 @@ updateModel loungeChannelRef = \case
             , "played_at"   .= grPlayedAt gr
             , "moves"       .= grMoves gr
             ]
-      insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> NoOp) (\_ -> NoOp)
-      ) games
+      insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> next) (\_ -> next)
+      ) (zip games done)
     io_ js_clearLocalGames
-    -- Drop anything loaded for the guest session this account replaces.
-    modify $ \m -> m { mPastGames = [] }
-    loadPastGames
 
   -- Profile --------------------------------------------------------------
 
@@ -1530,7 +1534,7 @@ updateModel loungeChannelRef = \case
           Just sess -> loadProfile sess
           Nothing   -> pure ()
       Just "rated_downgraded" ->
-        updateModel loungeChannelRef (ShowToast "Your opponent joined as a guest \x2014 this game is now casual.")
+        updateModel loungeChannelRef (ShowToast "Your opponent joined as a guest. The game is now casual.")
       Just "game_unmounted" ->
         -- Zen is per-component, so clear the root's copy on the way out or the
         -- next game screen mounts with the navbar already hidden.
@@ -1573,15 +1577,44 @@ loadPastGames = do
           (\_ -> LocalGamesLoaded [])
         js_loadLocalGames okCb errCb
     -- Every game is publicly readable, so ask for this user's by column. The
-    -- filters can't express OR; GamesLoaded merges the results.
+    -- filters can't express OR; gamesAnswered merges the results.
     Just sess -> do
       let uid = userId (sessionUser sess)
-      modify $ \x -> x { mGamesLoading = True }
-      forM_ ["user_id", "attacker_id", "defender_id"] $ \column ->
+          columns = ["user_id", "attacker_id", "defender_id"]
+          run = glRun (mGamesLoad m) + 1
+      modify $ \x -> x { mGamesLoading = True
+                       , mGamesLoad = GamesLoad run (length columns) False [] }
+      forM_ columns $ \column ->
         selectWithFilters "games" "*"
           [eq column uid, neq "status" ("cancelled" :: MisoString)]
           (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
-          GamesLoaded GamesLoadError
+          (GamesLoaded run) (\_ -> GamesLoadError run)
+
+-- | Take in one query's answer, or its failure. The last one replaces the list.
+-- After a failure the games already listed are kept, and the player is told.
+gamesAnswered :: Int -> Maybe [GameRecord] -> Effect ROOT () Model Action
+gamesAnswered run answer = do
+  m <- get
+  let load = mGamesLoad m
+      load' = load
+        { glPending = glPending load - 1
+        , glFailed  = glFailed load || answer == Nothing
+        , glFound   = glFound load `addGames` fromMaybe [] answer
+        }
+      games | glFailed load' = glFound load' `addGames` mPastGames m
+            | otherwise      = glFound load'
+  when (run == glRun load) $
+    if glPending load' > 0
+      then modify $ \x -> x { mGamesLoad = load' }
+      else modify $ \x -> x
+        { mGamesLoad    = load' { glFound = [] }
+        , mGamesLoading = False
+        , mPastGames    = sortOn (Down . grPlayedAt) games
+        , mToast        = if glFailed load' then Just "Some of your games didn't load. Reload the page to try again."
+                                            else mToast x
+        }
+  where
+    addGames xs ys = xs ++ filter ((`notElem` map grId xs) . grId) ys
 
 -- | Migrate local games to Supabase on auth success.
 migrateLocalGames :: Session -> Effect ROOT () Model Action

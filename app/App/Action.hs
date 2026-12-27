@@ -61,8 +61,9 @@ data Action
   | ValidateSession Session
   | SessionRestored (Maybe Session)
   -- Home
-  | GamesLoaded Value
-  | GamesLoadError MisoString
+  | GamesLoaded Int Value         -- run
+  | GamesLoadError Int            -- run
+  | ReloadPastGames
   | ChooseTheme MisoString
   | SetThemeMode MisoString
   | ToggleQuoteRef

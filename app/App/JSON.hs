@@ -10,6 +10,7 @@ module App.JSON
     GameRow(..)
   , Profile(..)
   , GameRecord(..)
+  , sideInGame
   , ChatMessage(..)
   , parseChatMessage
     -- * Tournament types
@@ -179,6 +180,9 @@ data GameRecord = GameRecord
   , grTotalMoves :: !Int
   , grAiDepth    :: Maybe Int
   , grMoves      :: Maybe [MoveAction]
+  , grAttackerId   :: Maybe MisoString
+  , grDefenderId   :: Maybe MisoString
+  , grAttackerName :: Maybe MisoString
   } deriving (Eq, Show)
 
 instance FromJSON GameRecord where
@@ -194,6 +198,25 @@ instance FromJSON GameRecord where
       <*> v .: "total_moves"
       <*> v .: "ai_depth"
       <*> v .:? "moves"
+      <*> v .:? "attacker_id"
+      <*> v .:? "defender_id"
+      <*> v .:? "attacker_name"
+
+-- | The side a player had in a game. Nothing for practice games, where one
+-- person plays both.
+sideInGame :: MisoString -> GameRecord -> Maybe MisoString
+sideInGame uid gr = case grAiSide gr of
+  Just "attacker" -> Just "defender"
+  Just "defender" -> Just "attacker"
+  _ -> case (grAttackerId gr == Just uid, grDefenderId gr == Just uid) of
+    (True, False) -> Just "attacker"
+    (False, True) -> Just "defender"
+    -- An engine that takes over an unanswered challenge is stored under the
+    -- player's own id, with the name "AI".
+    (True, True)
+      | grAttackerName gr == Just "AI" -> Just "defender"
+      | otherwise                      -> Just "attacker"
+    (False, False) -> Nothing
 
 -- ---------------------------------------------------------------------------
 -- ChatMessage

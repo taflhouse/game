@@ -19,6 +19,8 @@ module App.Model
   , authError
   , authMessage
   , authLoading
+    -- * Loading past games
+  , GamesLoad(..)
     -- * Tip playback
   , TipDemo(..)
     -- * Model
@@ -130,6 +132,15 @@ data GameInitData
 -- Model
 -- ---------------------------------------------------------------------------
 
+-- | A load of the player's games in progress. It takes several queries, and
+-- 'mPastGames' is replaced once, when the last one answers.
+data GamesLoad = GamesLoad
+  { glRun     :: !Int           -- ^ goes up on every load and sign-out, so late answers are ignored
+  , glPending :: !Int           -- ^ queries still to answer
+  , glFailed  :: !Bool          -- ^ whether any of them failed
+  , glFound   :: [GameRecord]
+  } deriving Eq
+
 -- | How far a tip's line has been played on its board.
 data TipDemo = TipDemo
   { tdTip  :: !MisoString   -- ^ the tip shown part-way; every other tip is at its start
@@ -163,6 +174,7 @@ data Model = Model
     -- Home
   , mPastGames        :: [GameRecord]
   , mGamesLoading     :: !Bool
+  , mGamesLoad        :: !GamesLoad
   , mLocalGames       :: [GameRecord]
   , mShowQuoteRef     :: !Bool
   , mQuoteRefGen      :: !Int
@@ -263,6 +275,7 @@ instance Eq Model where
     && mEditUsername a == mEditUsername b && mEditDisplayName a == mEditDisplayName b
     && mProfileDropdown a == mProfileDropdown b && mNavMenuOpen a == mNavMenuOpen b
     && mPastGames a == mPastGames b && mGamesLoading a == mGamesLoading b
+    && mGamesLoad a == mGamesLoad b
     && mLocalGames a == mLocalGames b
     && mShowQuoteRef a == mShowQuoteRef b && mQuoteRefGen a == mQuoteRefGen b
     && mIsRated a == mIsRated b && mSidePreference a == mSidePreference b
@@ -354,6 +367,7 @@ initModel = Model
   , mNavMenuOpen      = False
   , mPastGames        = []
   , mGamesLoading     = False
+  , mGamesLoad        = GamesLoad 0 0 False []
   , mLocalGames       = []
   , mShowQuoteRef     = False
   , mQuoteRefGen      = 0

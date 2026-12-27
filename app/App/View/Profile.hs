@@ -11,7 +11,7 @@ import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
 
-import App.JSON (Profile(..), GameRecord(..))
+import App.JSON (Profile(..), GameRecord(..), sideInGame)
 import App.Model
 import App.Action
 
@@ -44,8 +44,13 @@ viewProfile m =
                 , ratingRow (pRating profile) (pRatingRd profile)
                 , summaryRow ("Rated Games", ms (show (pGamesRated profile)))
                 , summaryRow ("Games Played", ms (show (length (mPastGames m))))
-                , let wins = length $ filter (\gr -> grWinner gr /= Nothing) (mPastGames m)
-                      total = length (mPastGames m)
+                -- Finished games against an opponent. Draws count as games, not wins.
+                , let decided = [ (side, grWinner gr)
+                                | gr <- mPastGames m
+                                , grResultDesc gr /= "in_progress"
+                                , Just side <- [sideInGame (pId profile) gr] ]
+                      wins = length [ () | (side, won) <- decided, won == Just side ]
+                      total = length decided
                       rate = if total > 0 then show (wins * 100 `div` total) <> "%" else "-"
                   in summaryRow ("Win Rate", ms rate)
                 , H.button_
@@ -151,7 +156,7 @@ ratingRow r rd =
         ([ text rStr ] ++
          [ H.span_
              [ HP.class_ "text-muted-foreground cursor-help"
-             , HP.title_ "Provisional \x2014 play more rated games to settle your rating"
+             , HP.title_ "Provisional. Play more rated games to settle it."
              ]
              [ text "?" ]
          | provisional ])
