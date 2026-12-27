@@ -87,15 +87,67 @@ function dropSavedPage() {
   const saved = document.getElementById('saved-page');
   if (!saved || dropping) return;
   dropping = true;
-  const heading = saved.querySelector('h1')?.textContent;
-  const giveUp = performance.now() + 3000;
+  const headings = (root) => [...root.querySelectorAll('h1, h2, h3')].filter((h) => root === saved || !saved.contains(h));
+  const wanted = headings(saved);
+  const title = wanted.find((h) => h.tagName === 'H1')?.textContent;
+  const start = performance.now();
+  let titleDrawn;
   const check = () => {
-    const drawn = [...document.querySelectorAll('h1')].some((h) => !saved.contains(h) && h.textContent === heading);
-    if (drawn || performance.now() > giveUp) saved.remove();
+    const now = performance.now();
+    const drawn = headings(document);
+    if (drawn.some((h) => h.tagName === 'H1' && h.textContent === title)) titleDrawn ??= now;
+    // The home page draws its tip a moment after the rest. Don't wait long for
+    // a full match: a signed-in player's page can have fewer sections.
+    const complete = titleDrawn && (drawn.length >= wanted.length || now - titleDrawn > 500);
+    if (complete || now - start > 3000) replaceSavedPage(saved);
     else requestAnimationFrame(check);
   };
   requestAnimationFrame(check);
 }
+
+// Whatever the visitor did on the saved page carries over to the app: how far
+// they scrolled, what they typed or opened, and the last button they pressed.
+let pressed = null;
+const label = (el) => el.getAttribute('aria-label') || el.textContent.trim();
+
+function replaceSavedPage(saved) {
+  const all = (root, selector) => [...root.querySelectorAll(selector)].filter((el) => root === saved || !saved.contains(el));
+  const twin = (el, selector, same) =>
+    all(document, selector).filter(same)[all(saved, selector).filter(same).indexOf(el)];
+
+  const scrolled = saved.querySelector('#app-scroll')?.scrollTop ?? 0;
+  const typed = all(saved, 'input').filter((el) => el.value || el === document.activeElement)
+    .map((el) => ({ el: twin(el, 'input', (x) => x.placeholder === el.placeholder), value: el.value, focused: el === document.activeElement }));
+  const opened = all(saved, 'details[open]').map((el) => {
+    const title = (d) => d.querySelector('summary')?.textContent;
+    return twin(el, 'details', (x) => title(x) === title(el));
+  });
+  const press = pressed && twin(pressed, 'button', (x) => label(x) === label(pressed));
+
+  saved.remove();
+  for (const el of opened) if (el) el.open = true;
+  for (const { el, value, focused } of typed) {
+    if (!el) continue;
+    if (value) {
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (focused) el.focus({ preventScroll: true });
+  }
+  const scroller = document.getElementById('app-scroll');
+  if (scroller) scroller.scrollTop = scrolled;
+  // After the app has taken in what was typed, as for an invite code.
+  if (press) setTimeout(() => press.click(), typed.length ? 100 : 0);
+}
+
+document.addEventListener('click', (e) => {
+  const button = e.target.closest?.('#saved-page button');
+  if (!button) return;
+  e.preventDefault();
+  pressed?.removeAttribute('aria-busy');
+  pressed = button;
+  button.setAttribute('aria-busy', 'true');
+}, true);
 
 // Links inside the app are real links. A plain click is the app's to handle;
 // one for a new tab or window is the browser's. Links on a saved page load

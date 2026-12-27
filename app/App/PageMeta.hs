@@ -27,7 +27,9 @@ data PageMeta = PageMeta
 -- address here are saved as HTML at build time (see e2e/prerender.mjs).
 pageMeta :: Model -> Maybe PageMeta
 pageMeta m = case mScreen m of
-  HomeScreen -> public homeURI "Play Hnefatafl and other tafl games online" homeDescription
+  HomeScreen
+    | mToday m == "" -> Nothing   -- the tip isn't there yet
+    | otherwise -> public homeURI "Play Hnefatafl and other tafl games online" homeDescription
   LearnScreen -> case mTutorialLessonId m of
     Nothing -> public learnURI "Learn to play Hnefatafl"
       "Interactive lessons on the rules and tactics of Hnefatafl, starting with how the pieces move."

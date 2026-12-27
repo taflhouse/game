@@ -75,3 +75,55 @@ test('links change the page without a reload, and open new tabs', async ({ page,
   await expect(tab).toHaveURL('/tournaments');
   await expect(page).toHaveURL('/learn');
 });
+
+test.describe('before the app has loaded', () => {
+  // Holds the app back until the test lets it go.
+  async function openSaved(browser, baseURL, path) {
+    const page = await (await browser.newContext({ baseURL })).newPage();
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/app.wasm', async (route) => { await held; await route.continue(); });
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('#saved-page h1')).toBeVisible();
+    await page.waitForFunction(() => globalThis.setPageMeta);
+    return { page, start: async () => { release(); await expect(page.locator('#saved-page')).toHaveCount(0); } };
+  }
+
+  test('scrolling carries over', async ({ browser, baseURL }) => {
+    const { page, start } = await openSaved(browser, baseURL, '/');
+    // Text moves a little when its fonts arrive, so scroll after that.
+    await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some((f) => f.status === 'loaded'));
+    await page.locator('#saved-page #app-scroll').evaluate((el) => el.scrollTo(0, 500));
+    const height = () => page.locator('#app-scroll').evaluate((el) => el.scrollHeight);
+    const saved = await height();
+    await start();
+    expect(await height()).toBe(saved); // nothing jumps
+    expect(await page.locator('#app-scroll').evaluate((el) => el.scrollTop)).toBe(500);
+    await page.context().close();
+  });
+
+  test('an early press on New game works', async ({ browser, baseURL }) => {
+    const { page, start } = await openSaved(browser, baseURL, '/');
+    await page.locator('#saved-page').getByRole('button', { name: 'New game', exact: true }).first().click();
+    await start();
+    await expect(page).toHaveURL('/new-game');
+    await page.context().close();
+  });
+
+  test('an invite code typed early is used', async ({ browser, baseURL }) => {
+    const { page, start } = await openSaved(browser, baseURL, '/');
+    await page.locator('#saved-page').getByLabel('Invite code').fill('abc12345');
+    await page.locator('#saved-page form').getByRole('button', { name: 'Join', exact: true }).click();
+    await start();
+    await expect(page).toHaveURL(/\/join\/abc12345/);
+    await page.context().close();
+  });
+
+  test('an opened lesson stays open', async ({ browser, baseURL }) => {
+    const { page, start } = await openSaved(browser, baseURL, '/learn/beginner/movement');
+    await page.locator('#saved-page summary').click();
+    await start();
+    await expect(page.locator('.club-lesson-text')).toHaveAttribute('open', '');
+    await page.context().close();
+  });
+});

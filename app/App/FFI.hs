@@ -105,7 +105,7 @@ foreign import javascript unsafe "globalThis.playMoveSound()"
   js_playMoveSound :: IO ()
 foreign import javascript unsafe "globalThis.playCaptureSound($1)"
   js_playCaptureSound :: Bool -> IO ()
-foreign import javascript unsafe "document.getElementById('app-scroll')?.scrollTo(0,0)"
+foreign import javascript unsafe "if (!document.getElementById('saved-page')) document.getElementById('app-scroll')?.scrollTo(0,0)"
   js_scrollToTop :: IO ()
 foreign import javascript unsafe "matchMedia('(prefers-reduced-motion: reduce)').matches"
   js_reducedMotion :: IO Bool

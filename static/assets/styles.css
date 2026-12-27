@@ -7798,6 +7798,8 @@ code.hljs {
 
 /* A saved page stands in for the app until the app has drawn it. */
 body:has(> #saved-page) > div:not(#saved-page) { display: none; }
+#saved-page button[aria-busy=true] { cursor: progress; animation: saved-press 1s ease-in-out infinite alternate; }
+@keyframes saved-press { to { opacity: 0.55; } }
 .has-session #saved-page :is(.nav-account, .club-hero-note) { visibility: hidden; }
 
 .club-lesson-text { width: 100%; max-width: 42rem; }
