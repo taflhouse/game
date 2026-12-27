@@ -3,8 +3,18 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Taflhouse: A home for tafl players</title>
+    <title>Play Hnefatafl and other tafl games online | Taflhouse</title>
     <meta name="description" content="Play tafl online, one of the oldest board games of northern Europe. Take on live opponents or a game engine in your browser.">
+    <!-- e2e/prerender.mjs rewrites the title and description for each page. -->
+    <meta property="og:site_name" content="Taflhouse">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Play Hnefatafl and other tafl games online | Taflhouse">
+    <meta property="og:description" content="Play tafl online, one of the oldest board games of northern Europe. Take on live opponents or a game engine in your browser.">
+    <meta property="og:image" content="https://taflhouse.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A wooden Tablut board with its pieces in the opening position">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -32,6 +42,9 @@
         document.documentElement.classList.add('dark');
         document.querySelector('meta[name=theme-color]').content = '#1a140f';
       }
+      // A saved page shows "Sign In". Hide that from players who already are.
+      if (Object.keys(localStorage).some(function(k) { return /^sb-.*-auth-token$/.test(k); }))
+        document.documentElement.classList.add('has-session');
     </script>
   </head>
   <body>

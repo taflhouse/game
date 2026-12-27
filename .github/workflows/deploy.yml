@@ -36,6 +36,12 @@ jobs:
           SUPABASE_KEY: ${{ github.ref_name == 'main' && secrets.PROD_SUPABASE_KEY || secrets.STAGING_SUPABASE_KEY }}
           VAPID_PUBLIC_KEY: ${{ github.ref_name == 'main' && secrets.PROD_VAPID_PUBLIC_KEY || secrets.STAGING_VAPID_PUBLIC_KEY }}
 
+      # Pages must stay crawlable for search engines to see this.
+      - name: Keep staging out of search results
+        if: github.ref_name != 'main'
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex\n' > public/_headers
+
       - uses: supabase/setup-cli@v1
         with:
           version: 2.109.1

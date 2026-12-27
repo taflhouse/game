@@ -1,0 +1,77 @@
+import { readFileSync } from 'node:fs';
+import { test, expect } from '../fixtures.mjs';
+
+const SITE = 'https://taflhouse.com';
+
+test('every page in the sitemap has its own HTML', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url.replace(SITE, ''));
+  expect(paths).toEqual(expect.arrayContaining(['/', '/learn', '/learn/boards/tablut', '/learn/beginner/movement', '/tournaments']));
+
+  const titles = new Set();
+  for (const path of paths) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toContain(`<link rel="canonical" href="${SITE}${path}">`);
+    expect(html.match(/<h1/g), path).toHaveLength(1);
+    expect(html, path).not.toContain('noindex');
+    titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
+  }
+  expect(titles.size).toBe(paths.length);
+  expect(await (await request.get('/robots.txt')).text()).toContain(`${SITE}/sitemap.xml`);
+});
+
+test('unknown addresses are 404s and the app\'s own are not', async ({ request }) => {
+  for (const path of ['/nonsense', '/learn/nonsense', '/learn/tips/nonsense']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  for (const path of ['/sign-in', '/sign-up', '/new-game', '/new-game/ai', '/join', '/join/abc123', '/play/x', '/games/x',
+    '/player/someone', '/profile', '/profile/edit', '/your-games', '/ladder', '/tournaments/new', '/tournaments/join/abc']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(await response.text(), path).toContain('noindex');
+  }
+});
+
+test('Cloudflare is set up for saved pages', () => {
+  for (const name of ['production', 'staging']) {
+    expect(readFileSync(new URL(`../../wrangler.${name}.toml`, import.meta.url), 'utf8')).toContain('not_found_handling = "404-page"');
+  }
+});
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the public pages can be read and followed', async ({ browser, baseURL }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false, baseURL })).newPage();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play tafl online');
+    await page.getByRole('link', { name: 'Learn', exact: true }).click();
+    await page.getByRole('link', { name: 'Boards', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Tablut', exact: true }).click();
+    await expect(page).toHaveTitle('Tablut board, 9×9 | Taflhouse');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tablut');
+    await page.context().close();
+  });
+});
+
+test('links change the page without a reload, and open new tabs', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => { globalThis.stillHere = true; });
+  await page.getByRole('link', { name: 'Learn', exact: true }).click();
+  await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');
+  await expect(page).toHaveURL('/learn');
+  await page.getByRole('link', { name: /How Pieces Move/ }).click();
+  await expect(page).toHaveTitle('How Pieces Move: Hnefatafl lesson | Taflhouse');
+  expect(await page.evaluate(() => globalThis.stillHere)).toBe(true);
+  await page.goBack();
+  await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');
+
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('link', { name: 'Tournaments', exact: true }).first().click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await expect(tab).toHaveURL('/tournaments');
+  await expect(page).toHaveURL('/learn');
+});

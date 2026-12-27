@@ -3,7 +3,22 @@ import { connect, createPlayer, removePlayers } from './db.mjs';
 
 export { expect };
 
+// Public pages show saved HTML until the app has drawn them. Tests are about
+// the app, so wait for it.
+function waitForApp(page) {
+  for (const name of ['goto', 'reload']) {
+    const open = page[name].bind(page);
+    page[name] = async (...args) => {
+      const response = await open(...args);
+      await expect(page.locator('#saved-page')).toHaveCount(0);
+      return response;
+    };
+  }
+  return page;
+}
+
 export const test = base.extend({
+  page: async ({ page }, use) => use(waitForApp(page)),
   db: async ({}, use) => {
     const db = await connect();
     await use(db);
@@ -19,7 +34,7 @@ export const test = base.extend({
   newVisitor: async ({ browser, cleanup }, use) => {
     const pages = [];
     await use(async () => {
-      const page = await (await browser.newContext()).newPage();
+      const page = waitForApp(await (await browser.newContext()).newPage());
       pages.push(page);
       return page;
     });

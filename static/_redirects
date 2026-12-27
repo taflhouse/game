@@ -1,0 +1,18 @@
+# Addresses that only the app can draw. Public pages are saved as files by
+# e2e/prerender.mjs. Add a line here when adding a route in app/App/Route.hs.
+/lounge / 301
+/sign-in /app 200
+/sign-up /app 200
+/new-game /app 200
+/profile /app 200
+/profile/edit /app 200
+/your-games /app 200
+/join /app 200
+/ladder /app 200
+/tournaments/new /app 200
+/new-game/* /app 200
+/play/* /app 200
+/games/* /app 200
+/join/* /app 200
+/player/* /app 200
+/tournaments/* /app 200

@@ -34,6 +34,7 @@ their own accounts and delete them afterwards, and refuse to run against a hoste
 ```bash
 make build             # with the local values from .envrc
 cd e2e && npm ci && npx playwright install --only-shell chromium
+npm run prerender      # save the public pages as HTML, after each build
 npm test               # serves public/ itself, on :8090
 ```
 
@@ -70,6 +71,16 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - Initializes `@supabase/supabase-js` client (bundled in `static/vendor/`, see `vendor/build.mjs`)
 - Exposes `globalThis` functions called from Haskell via FFI: `runSupabase`, `runSupabaseSelect`, `runSupabaseUpdate`, `subscribePostgresChanges`, `removeChannel`, `getSupabaseSession`, `generateUUID`, `playMoveSound`, etc.
 - Loads WASM via `@bjorn3/browser_wasi_shim` (also in `static/vendor/`) and calls `hs_start`
+
+### Public pages and search engines
+
+`e2e/prerender.mjs` opens the built app and saves each public page as HTML, with `sitemap.xml`. Visitors see the saved page (`#saved-page`) until the app has drawn the same one.
+
+- `app/App/PageMeta.hs` gives each screen its title and description. A screen with an address there is public, and every title and description must be unique.
+- Pages are found by following links, so a public page needs a real link to it (`goto` or `linkTo` in `App.View.Club`).
+- A route only the app can draw needs a line in `static/_redirects`. Unknown addresses are 404s.
+- Tips are saved on the day of the build. A tip dated later works from its day on, but its address is a 404 to search engines until the next deploy.
+- Staging sends `X-Robots-Tag: noindex`.
 
 ### Supabase Integration
 

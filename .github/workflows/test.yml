@@ -94,6 +94,13 @@ jobs:
             wasm-tools strip -o public/app.wasm public/app.wasm
           '
 
+      - name: Save the public pages as HTML
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm run prerender
+
       - name: Keep the site for the deploy
         uses: actions/upload-artifact@v4
         with:
@@ -104,12 +111,6 @@ jobs:
 
       - name: Point the site at local Supabase
         run: sed -i "s|__SUPABASE_URL__|$API_URL|g; s|__SUPABASE_KEY__|$ANON_KEY|g; s|__VAPID_PUBLIC_KEY__||g" public/index.js
-
-      - name: Install Playwright
-        working-directory: e2e
-        run: |
-          npm ci
-          npx playwright install --with-deps --only-shell chromium
 
       - name: Test
         working-directory: e2e
