@@ -8,7 +8,7 @@ import Tafl.Rules (RuleSet(..))
 import Tafl.Game.State
 import Tafl.Game (act)
 import Tafl.Game.Move (getPossibleActions)
-import Tafl.Game.Symmetry (checkRepetition)
+import Tafl.Game.Symmetry (checkRepetition, mayRepeatNext)
 
 -- | AI configuration.
 data AiConfig = AiConfig
@@ -97,16 +97,22 @@ alphaBeta config gs depth alpha beta nodes
          else goMin rest b' n'
 
 -- | The search doesn't see repetition, so take out the moves that would lose the
--- game to it, unless there are no others.
+-- game to it, now or on the opponent's next move. If that leaves nothing, a loss
+-- that needs the opponent to find it comes first.
 withoutRepeats :: GameState -> [MoveAction] -> [MoveAction]
 withoutRepeats gs moves
   | repetitionLoser rules /= Just (turnSide gs) = moves
   | all (< repetitionTurnLimit rules - 1) (gsBoardHistory gs) = moves
-  | null safe = moves
-  | otherwise = safe
+  | not (null safe) = map fst safe
+  | not (null playable) = map fst playable
+  | otherwise = moves
   where
-    rules = gsRules gs
-    safe  = filter (not . checkRepetition . act gs) moves
+    rules    = gsRules gs
+    playable = [ (mv, after) | mv <- moves, let after = act gs mv, not (checkRepetition after) ]
+    safe     = filter (not . losesNext . snd) playable
+    losesNext after =
+      not (finished (gsResult after)) && mayRepeatNext after
+        && any (checkRepetition . act after) (getPossibleActions after)
 
 -- | Strip board history and action tracking to avoid expensive D4 symmetry
 -- computation in every 'act' call during the search tree.

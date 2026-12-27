@@ -4,6 +4,7 @@ module Tafl.Game.Symmetry
   , addBoardToHistory
   , checkRepetition
   , repetitionWarning
+  , mayRepeatNext
   , rotate90
   , mirrorBoard
   , symmetryVariants
@@ -86,3 +87,19 @@ repetitionWarning :: GameState -> Maybe Side
 repetitionWarning gs
   | timesSeen gs == repetitionTurnLimit (gsRules gs) - 1 = repetitionLoser (gsRules gs)
   | otherwise = Nothing
+
+-- | A quick test for whether the side to move might bring about the repetition
+-- that ends the game. Its move leaves the other side's pieces alone, so they
+-- must already stand as they did in a position that is one short of the limit.
+-- Only for rules where repeating is a loss, whose keys keep the board as it is.
+mayRepeatNext :: GameState -> Bool
+mayRepeatNext gs = any sameOthers (Map.keys (Map.filter (>= limit - 1) (gsBoardHistory gs)))
+  where
+    limit = repetitionTurnLimit (gsRules gs)
+    mover = turnSide gs
+    nextTurn = if mover == AttackerSide then "d" else "a"
+    others = T.map hide (boardToKey (gsBoard gs))
+    sameOthers key = nextTurn `T.isSuffixOf` key && T.map hide (T.dropEnd 1 key) == others
+    hide ch
+      | (ch == '1') == (mover == AttackerSide) && ch /= '|' = '0'
+      | otherwise = ch

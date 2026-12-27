@@ -10,6 +10,7 @@ import qualified Data.Vector as V
 import Data.List (nub, sort)
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as T
+import Data.Text (Text)
 
 import Tafl.Board
 import Tafl.AI (AiConfig(..), bestMove)
@@ -629,6 +630,16 @@ main = hspec $ do
           Just mv = bestMove (AiConfig 1 200) gs
       finished (gsResult (go gs "g8" "f8")) `shouldBe` True
       finished (gsResult (act gs mv)) `shouldBe` False
+
+    it "the computer defends against an attacker who only moves back and forth" $ do
+      let play :: Int -> (Text, Text) -> GameState -> GameState
+          play k (a, b) gs
+            | k == 0 || finished (gsResult gs) = gs
+            | even (gsTurn gs) = play (k - 1) (b, a) (go gs a b)
+            | otherwise = maybe gs (play (k - 1) (a, b) . act gs) (bestMove (AiConfig 2 3000) gs)
+          end v move = desc (gsResult (play 60 move (initialState v)))
+      [ end v move | v <- [Tablut, Brandubh, Classic], move <- [("d1", "c1"), ("a4", "a3")] ]
+        `shouldSatisfy` notElem "Position repeated three times"
 
     it "two attackers capture the king in the open on Brandubh and Tablut" $ do
       won (go (at Brandubh [("b5", King), ("a5", Attacker), ("c1", Attacker), ("f2", Defender)] AttackerSide) "c1" "c5") `shouldBe` Just AttackerSide
