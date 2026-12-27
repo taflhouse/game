@@ -238,6 +238,7 @@ data Model = Model
   , mIsMacOS          :: !Bool
     -- Theme
   , mThemeMode        :: !MisoString     -- "light" / "dark" / "system"
+  , mThemeTip         :: !Bool           -- pointing out the theme button
     -- Tournaments
   , mTournaments        :: [TournamentRow]
   , mTournamentsLoading :: !Bool
@@ -318,6 +319,7 @@ instance Eq Model where
     && mIsEdge a == mIsEdge b
     && mIsMacOS a == mIsMacOS b
     && mThemeMode a == mThemeMode b
+    && mThemeTip a == mThemeTip b
     && mTournaments a == mTournaments b
     && mTournamentsLoading a == mTournamentsLoading b
     && mTournament a == mTournament b
@@ -421,7 +423,8 @@ initModel = Model
   , mIsSafari         = False
   , mIsEdge           = False
   , mIsMacOS          = False
-  , mThemeMode        = "system"
+  , mThemeMode        = "light"
+  , mThemeTip         = False
   , mTournaments        = []
   , mTournamentsLoading = False
   , mTournament         = Nothing

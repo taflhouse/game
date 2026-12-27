@@ -71,7 +71,8 @@ data Action
   | GamesLoadError Int            -- run
   | ReloadPastGames
   | ChooseTheme MisoString
-  | SetThemeMode MisoString
+  | SetThemeMode MisoString Bool   -- ^ stored mode, and whether to show the tip
+  | DismissThemeTip
   | ToggleQuoteRef
   | DismissQuoteRef
   | DismissQuoteRefTimed Int

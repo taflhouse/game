@@ -577,19 +577,24 @@ viewLfgToggle m =
     , viewReadyPopover m
     ]
 
--- | Light/Dark/System switch. "System" (the default) means the app just
--- follows the OS's own color-scheme preference, live — see 'js_getThemeMode'
--- / 'js_setTheme' and the pre-paint script in static/index.html.
+-- | Light/Dark/System switch. Light until the player chooses; "system" follows
+-- the OS live. See 'js_getThemeMode' / 'js_setTheme' and the pre-paint script
+-- in static/index.html.
 viewThemeSwitch :: Model -> View Model Action
 viewThemeSwitch m =
-  H.button_
-    [ HP.class_ "theme-switch-btn"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick (ChooseTheme next)
-    , HP.title_ label
+  H.div_
+    [ HP.class_ "nav-anchor" ]
+    [ H.button_
+        [ HP.class_ (if showTip then "theme-switch-btn theme-switch-lit" else "theme-switch-btn")
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick (ChooseTheme next)
+        , HP.title_ label
+        ]
+        [ icon ]
+    , if showTip then viewThemeTip else text ""
     ]
-    [ icon ]
   where
+    showTip = mThemeTip m && mScreen m == HomeScreen
     current = mThemeMode m
     (next, icon) = case current of
       "light" -> ("dark",   iconSun)
@@ -599,6 +604,20 @@ viewThemeSwitch m =
       "light" -> "Light theme (click for dark)"
       "dark"  -> "Dark theme (click for system)"
       _       -> "Match system (click for light)"
+
+-- | Points at the theme switch, for players whose device is in dark mode.
+viewThemeTip :: View Model Action
+viewThemeTip =
+  H.div_
+    [ HP.class_ "card theme-tip", HP.role_ "status" ]
+    [ H.p_ [] [ text "Switch between light, dark and your device's setting here." ]
+    , H.button_
+        [ HP.class_ "club-btn club-btn-outline"
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick DismissThemeTip
+        ]
+        [ text "Got it" ]
+    ]
 
 themeIconAttrs =
   [ SP.viewBox_ "0 0 24 24"

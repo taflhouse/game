@@ -23,30 +23,35 @@ const supabase = createClient('__SUPABASE_URL__', SUPABASE_KEY, {
 });
 globalThis.supabase = supabase;
 
+// 'light', 'dark' or 'system' (follow the OS). Light until a player chooses.
+// The script in index.html does the same before first paint.
+const THEME_KEY = 'taflhouse_theme';
+const THEME_TIP_KEY = 'taflhouse_theme_tip';
+const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+
+globalThis.getThemeMode = () => localStorage.getItem(THEME_KEY) || 'light';
+
 function applyTheme() {
-  const stored = localStorage.getItem('taflhouse_theme');
-  const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const mode = getThemeMode();
+  const dark = mode === 'dark' || (mode === 'system' && deviceDark.matches);
   document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1a140f' : '#fbf7ee';
 }
 
-// mode: 'light' | 'dark' | 'system'. "system" means always follow the OS,
-// so it's stored as the absence of a key rather than a snapshot of it.
 globalThis.setTheme = (mode) => {
-  if (mode === 'system') {
-    localStorage.removeItem('taflhouse_theme');
-  } else {
-    localStorage.setItem('taflhouse_theme', mode);
-  }
+  localStorage.setItem(THEME_KEY, mode);
   applyTheme();
 };
 
-globalThis.getThemeMode = () => localStorage.getItem('taflhouse_theme') || 'system';
+// Point out the theme button to players whose device is dark, until they
+// choose a theme or close the tip.
+globalThis.themeTipDue = () =>
+  deviceDark.matches && !localStorage.getItem(THEME_KEY) && !localStorage.getItem(THEME_TIP_KEY);
+globalThis.dismissThemeTip = () => localStorage.setItem(THEME_TIP_KEY, 'seen');
 
 // Live-follow the OS while in "system" mode, for a tab left open across a
 // day/night switch.
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (!localStorage.getItem('taflhouse_theme')) applyTheme();
-});
+deviceDark.addEventListener('change', applyTheme);
 
 globalThis.generateUUID = function() { return crypto.randomUUID(); };
 

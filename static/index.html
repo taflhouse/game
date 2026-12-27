@@ -15,8 +15,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Taflhouse">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#fbf7ee" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1a140f" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbf7ee">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -25,11 +24,14 @@
     <script defer src="https://cdn.jsdelivr.net/npm/basecoat-css@0.3.6/dist/js/all.min.js"></script>
     <link href="/assets/styles.css" rel="stylesheet" />
     <script>
-      // Apply the stored theme (or the OS preference, if "system"/nothing is
-      // stored) before first paint to avoid a flash.
+      // Apply the stored theme before first paint to avoid a flash. Light until
+      // the player chooses. Keep in step with applyTheme in index.js.
       var storedTheme = localStorage.getItem('taflhouse_theme');
-      var prefersDark = storedTheme ? storedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) document.documentElement.classList.add('dark');
+      var useDark = storedTheme === 'dark' || (storedTheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (useDark) {
+        document.documentElement.classList.add('dark');
+        document.querySelector('meta[name=theme-color]').content = '#1a140f';
+      }
     </script>
   </head>
   <body>

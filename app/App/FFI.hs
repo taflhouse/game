@@ -70,6 +70,8 @@ module App.FFI
   , js_getHostname
   , js_setTheme
   , js_getThemeMode
+  , js_themeTipDue
+  , js_dismissThemeTip
   , js_generateQRDataURL
   , js_nowISO
   , js_elapsedMs
@@ -118,6 +120,10 @@ foreign import javascript unsafe "globalThis.setTheme($1)"
   js_setTheme_raw :: JSVal -> IO ()
 foreign import javascript unsafe "globalThis.getThemeMode()"
   js_getThemeMode_raw :: IO JSVal
+foreign import javascript unsafe "globalThis.themeTipDue()"
+  js_themeTipDue :: IO Bool
+foreign import javascript unsafe "globalThis.dismissThemeTip()"
+  js_dismissThemeTip :: IO ()
 foreign import javascript unsafe "globalThis.loadLocalGames($1,$2)"
   js_loadLocalGames_ffi :: JSVal -> JSVal -> IO ()
 foreign import javascript unsafe "globalThis.clearLocalGames()"
@@ -370,7 +376,11 @@ js_playDrawSound = pure ()
 js_setTheme_raw :: JSVal -> IO ()
 js_setTheme_raw _ = pure ()
 js_getThemeMode_raw :: IO JSVal
-js_getThemeMode_raw = toJSVal ("system" :: MisoString)
+js_getThemeMode_raw = toJSVal ("light" :: MisoString)
+js_themeTipDue :: IO Bool
+js_themeTipDue = pure False
+js_dismissThemeTip :: IO ()
+js_dismissThemeTip = pure ()
 js_loadLocalGames :: Function -> Function -> IO ()
 js_loadLocalGames _ _ = pure ()
 js_clearLocalGames :: IO ()
@@ -524,7 +534,7 @@ js_getHostname = unsafePerformIO $ fromJSValUnchecked =<< js_getHostname_raw
 js_setTheme :: MisoString -> IO ()
 js_setTheme mode = toJSVal mode >>= js_setTheme_raw
 
--- | Current theme mode, as stored (or "system" if nothing is stored).
+-- | Current theme mode, as stored (or "light" if nothing is stored).
 js_getThemeMode :: IO MisoString
 js_getThemeMode = fromJSValUnchecked =<< js_getThemeMode_raw
 

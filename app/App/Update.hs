@@ -388,10 +388,14 @@ updateModel loungeChannelRef = \case
 
   ChooseTheme mode -> do
     io_ (js_setTheme mode)
-    modify $ \m -> m { mThemeMode = mode }
+    modify $ \m -> m { mThemeMode = mode, mThemeTip = False }
 
-  SetThemeMode mode ->
-    modify $ \m -> m { mThemeMode = mode }
+  SetThemeMode mode tip ->
+    modify $ \m -> m { mThemeMode = mode, mThemeTip = tip }
+
+  DismissThemeTip -> do
+    io_ js_dismissThemeTip
+    modify $ \m -> m { mThemeTip = False }
 
   -- Toast ----------------------------------------------------------------
 
@@ -629,7 +633,8 @@ updateModel loungeChannelRef = \case
     -- Sync the theme mode chosen by the pre-paint script in index.html
     withSink $ \sink -> do
       mode <- js_getThemeMode
-      sink (SetThemeMode mode)
+      tip  <- js_themeTipDue
+      sink (SetThemeMode mode tip)
     -- Decides whether anything links to the ladder (see ladderOpen)
     loadRankings
 

@@ -33,6 +33,41 @@ test('the home page plays a game through to the king\'s escape', async ({ page }
   await expect(board.locator('.board-last-move')).toHaveCount(0);
 });
 
+test.describe('on a device in dark mode', () => {
+  test.use({ colorScheme: 'dark' });
+  const html = (page) => page.locator('html');
+  const tip = (page) => page.locator('.theme-tip');
+
+  test('the site starts light and points out the theme button once', async ({ page }) => {
+    await page.goto('/');
+    await expect(tip(page)).toBeVisible();
+    await expect(html(page)).not.toHaveClass(/dark/);
+    await tip(page).getByRole('button', { name: 'Got it' }).click();
+    await expect(tip(page)).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator('.theme-switch-btn')).toBeVisible();
+    await expect(page.locator('.club-hero-title')).toBeVisible();
+    await expect(tip(page)).toHaveCount(0);
+    await expect(html(page)).not.toHaveClass(/dark/);
+  });
+
+  test('the theme button goes from light to dark to the device\'s setting', async ({ page }) => {
+    await page.goto('/');
+    await expect(tip(page)).toBeVisible();
+    await page.getByTitle('Light theme').click();
+    await expect(html(page)).toHaveClass(/dark/);
+    await expect(tip(page)).toHaveCount(0);
+    await page.getByTitle('Dark theme').click();
+
+    await page.reload(); // the choice to match the device is remembered
+    await expect(page.getByTitle('Match system')).toBeVisible();
+    await expect(html(page)).toHaveClass(/dark/);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html(page)).not.toHaveClass(/dark/);
+  });
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
