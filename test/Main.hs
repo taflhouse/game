@@ -16,6 +16,7 @@ import Tafl.Game (act, initialState, GameState(..), GameResult(..))
 import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Move (getPossibleActions, isActionPossible)
 import Tafl.Game.State (turnSide)
+import Tafl.PastGames
 import Tafl.Tips
 import Tafl.Game.Symmetry (canonicalBoardKey, rotate90, mirrorBoard, symmetryVariants)
 
@@ -410,6 +411,82 @@ main = hspec $ do
       gsCaptures gs `shouldBe` [squareAt 9 "b1"]
 
     mapM_ tipSpec allTips
+
+  -- -------------------------------------------------------------------------
+  -- Past games: whose win it was, and putting the list together
+  -- -------------------------------------------------------------------------
+  describe "Past games" $ do
+    let me = "me" :: String
+        blank = PastGame Nothing Nothing Nothing False False Nothing
+        attacking = blank { pgAttacker = Just me, pgDefender = Just "you" }
+        defending = blank { pgAttacker = Just "you", pgDefender = Just me }
+        won s g = g { pgWinner = Just s }
+
+    it "a loss is not a win" $ do
+      winRate me [won DefenderSide attacking] `shouldBe` Just 0
+      winRate me [won AttackerSide defending] `shouldBe` Just 0
+      winRate me [won AttackerSide attacking] `shouldBe` Just 100
+
+    it "a draw counts as a game" $
+      winRate me [attacking, won DefenderSide defending] `shouldBe` Just 50
+
+    it "the player has the side the engine doesn't" $ do
+      playerSide me blank { pgAiSide = Just AttackerSide } `shouldBe` Just DefenderSide
+      playerSide me blank { pgAiSide = Just DefenderSide } `shouldBe` Just AttackerSide
+
+    it "an engine standing in under the player's id is told apart" $ do
+      let both = blank { pgAttacker = Just me, pgDefender = Just me }
+      playerSide me both { pgAiAttacks = True } `shouldBe` Just DefenderSide
+      playerSide me both `shouldBe` Just AttackerSide
+
+    it "practice, unfinished and other people's games are left out" $
+      winRate me [ won AttackerSide blank
+                 , attacking { pgInProgress = True }
+                 , won AttackerSide attacking { pgAttacker = Just "them" }
+                 ] `shouldBe` Nothing
+
+  describe "Loading past games" $ do
+    -- A game is its id and when it was played.
+    let answer run got listed l = answerLoad fst snd run got (listed :: [(Int, Int)]) l
+        step (Waiting l) f = f l
+        step other _       = other
+        new = beginLoad 3 noLoad
+        run1 = loadRun new
+
+    it "replaces the list after the last answer, newest first and without repeats" $
+      case answer run1 (Just [(1, 10)]) [] new
+             `step` answer run1 (Just [(2, 30), (1, 10)]) []
+             `step` answer run1 (Just [(3, 20)]) [] of
+        Loaded _ complete games -> (complete, games) `shouldBe` (True, [(2, 30), (3, 20), (1, 10)])
+        other -> expectationFailure (show other)
+
+    it "drops a game that is no longer returned, such as a cancelled one" $
+      case answer run1 (Just []) [(9, 90)] new
+             `step` answer run1 (Just [(1, 10)]) [(9, 90)]
+             `step` answer run1 (Just []) [(9, 90)] of
+        Loaded _ _ games -> games `shouldBe` [(1, 10)]
+        other -> expectationFailure (show other)
+
+    it "keeps what was listed and reports it when a query fails" $
+      case answer run1 (Just [(1, 10)]) [(9, 90)] new
+             `step` answer run1 Nothing [(9, 90)]
+             `step` answer run1 (Just []) [(9, 90)] of
+        Loaded _ complete games -> (complete, games) `shouldBe` (False, [(9, 90), (1, 10)])
+        other -> expectationFailure (show other)
+
+    it "ignores answers to an earlier load or after a sign-out" $ do
+      answer run1 (Just [(1, 10)]) [] (beginLoad 3 new) `shouldBe` Ignored
+      answer run1 (Just [(1, 10)]) [] (cancelLoad new) `shouldBe` Ignored
+      answer (loadRun (cancelLoad new)) (Just [(1, 10)]) [] (cancelLoad new) `shouldBe` Ignored
+
+    it "gives the same list whatever order the answers arrive in" $ hedgehog $ do
+      -- Ids and times are the same number, so equal ids are the same game.
+      batches <- forAll $ Gen.list (Range.linear 1 5)
+        (Gen.list (Range.linear 0 6) ((\i -> (i, i)) <$> Gen.int (Range.linear 0 12)))
+      shuffled <- forAll $ Gen.shuffle batches
+      let l0 = beginLoad (length batches) noLoad
+          runAll bs = foldl (\acc b -> acc `step` answer (loadRun l0) (Just (nub b)) []) (Waiting l0) bs
+      runAll batches === runAll shuffled
 
   describe "Exit forts" $ do
     -- A king in an edge pocket walled in on all three open sides: sealed

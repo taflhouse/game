@@ -19,8 +19,6 @@ module App.Model
   , authError
   , authMessage
   , authLoading
-    -- * Loading past games
-  , GamesLoad(..)
     -- * Tip playback
   , TipDemo(..)
     -- * Model
@@ -37,6 +35,7 @@ import Supabase.Miso.Auth (Session)
 import Supabase.Miso.Realtime (Channel)
 
 import Tafl.Board (Side(..))
+import Tafl.PastGames (GamesLoad, noLoad)
 import Tafl.Rules (BoardVariant(..))
 
 import App.JSON (Profile, GameRow, GameRecord, TournamentRow, TournamentPlayerRow, TournamentPairingRow)
@@ -132,15 +131,6 @@ data GameInitData
 -- Model
 -- ---------------------------------------------------------------------------
 
--- | A load of the player's games in progress. It takes several queries, and
--- 'mPastGames' is replaced once, when the last one answers.
-data GamesLoad = GamesLoad
-  { glRun     :: !Int           -- ^ goes up on every load and sign-out, so late answers are ignored
-  , glPending :: !Int           -- ^ queries still to answer
-  , glFailed  :: !Bool          -- ^ whether any of them failed
-  , glFound   :: [GameRecord]
-  } deriving Eq
-
 -- | How far a tip's line has been played on its board.
 data TipDemo = TipDemo
   { tdTip  :: !MisoString   -- ^ the tip shown part-way; every other tip is at its start
@@ -174,7 +164,7 @@ data Model = Model
     -- Home
   , mPastGames        :: [GameRecord]
   , mGamesLoading     :: !Bool
-  , mGamesLoad        :: !GamesLoad
+  , mGamesLoad        :: !(GamesLoad GameRecord)
   , mLocalGames       :: [GameRecord]
   , mShowQuoteRef     :: !Bool
   , mQuoteRefGen      :: !Int
@@ -367,7 +357,7 @@ initModel = Model
   , mNavMenuOpen      = False
   , mPastGames        = []
   , mGamesLoading     = False
-  , mGamesLoad        = GamesLoad 0 0 False []
+  , mGamesLoad        = noLoad
   , mLocalGames       = []
   , mShowQuoteRef     = False
   , mQuoteRefGen      = 0

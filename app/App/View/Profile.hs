@@ -11,7 +11,9 @@ import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
 
-import App.JSON (Profile(..), GameRecord(..), sideInGame)
+import Tafl.PastGames (winRate)
+
+import App.JSON (Profile(..), toPastGame)
 import App.Model
 import App.Action
 
@@ -44,15 +46,8 @@ viewProfile m =
                 , ratingRow (pRating profile) (pRatingRd profile)
                 , summaryRow ("Rated Games", ms (show (pGamesRated profile)))
                 , summaryRow ("Games Played", ms (show (length (mPastGames m))))
-                -- Finished games against an opponent. Draws count as games, not wins.
-                , let decided = [ (side, grWinner gr)
-                                | gr <- mPastGames m
-                                , grResultDesc gr /= "in_progress"
-                                , Just side <- [sideInGame (pId profile) gr] ]
-                      wins = length [ () | (side, won) <- decided, won == Just side ]
-                      total = length decided
-                      rate = if total > 0 then show (wins * 100 `div` total) <> "%" else "-"
-                  in summaryRow ("Win Rate", ms rate)
+                , summaryRow ("Win Rate", maybe "-" (\pct -> ms (show pct) <> "%")
+                                            (winRate (pId profile) (map toPastGame (mPastGames m))))
                 , H.button_
                     [ HP.class_ "btn w-full mt-2"
                     , style_ [("touch-action", "manipulation")]

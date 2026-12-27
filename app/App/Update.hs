@@ -30,6 +30,7 @@ import Supabase.Miso.Database (insert, selectWithFilters, updateTable, InsertOpt
 import Supabase.Miso.Realtime (Channel, subscribeToTable, removeChannel)
 
 
+import Tafl.PastGames (Answered(..), answerLoad, beginLoad, cancelLoad, loadRun)
 import Tafl.Rules (BoardVariant(..), variantSlug)
 
 import App.JSON (GameRow(..), Profile(..), GameRecord(..), TournamentRow(..), TournamentPlayerRow(..), TournamentPairingRow(..))
@@ -508,7 +509,7 @@ updateModel loungeChannelRef = \case
       , mScreen          = HomeScreen
       , mPastGames       = []
       , mGamesLoading    = False
-      , mGamesLoad       = GamesLoad (glRun (mGamesLoad x) + 1) 0 False []
+      , mGamesLoad       = cancelLoad (mGamesLoad x)
       , mLocalGames      = []
       , mProfile         = Nothing
       , mNeedsUsername    = False
@@ -1581,40 +1582,29 @@ loadPastGames = do
     Just sess -> do
       let uid = userId (sessionUser sess)
           columns = ["user_id", "attacker_id", "defender_id"]
-          run = glRun (mGamesLoad m) + 1
-      modify $ \x -> x { mGamesLoading = True
-                       , mGamesLoad = GamesLoad run (length columns) False [] }
+          load = beginLoad (length columns) (mGamesLoad m)
+          run = loadRun load
+      modify $ \x -> x { mGamesLoading = True, mGamesLoad = load }
       forM_ columns $ \column ->
         selectWithFilters "games" "*"
           [eq column uid, neq "status" ("cancelled" :: MisoString)]
           (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
           (GamesLoaded run) (\_ -> GamesLoadError run)
 
--- | Take in one query's answer, or its failure. The last one replaces the list.
--- After a failure the games already listed are kept, and the player is told.
+-- | Take in one query's answer, or its failure (see 'answerLoad').
 gamesAnswered :: Int -> Maybe [GameRecord] -> Effect ROOT () Model Action
 gamesAnswered run answer = do
   m <- get
-  let load = mGamesLoad m
-      load' = load
-        { glPending = glPending load - 1
-        , glFailed  = glFailed load || answer == Nothing
-        , glFound   = glFound load `addGames` fromMaybe [] answer
-        }
-      games | glFailed load' = glFound load' `addGames` mPastGames m
-            | otherwise      = glFound load'
-  when (run == glRun load) $
-    if glPending load' > 0
-      then modify $ \x -> x { mGamesLoad = load' }
-      else modify $ \x -> x
-        { mGamesLoad    = load' { glFound = [] }
-        , mGamesLoading = False
-        , mPastGames    = sortOn (Down . grPlayedAt) games
-        , mToast        = if glFailed load' then Just "Some of your games didn't load. Reload the page to try again."
-                                            else mToast x
-        }
-  where
-    addGames xs ys = xs ++ filter ((`notElem` map grId xs) . grId) ys
+  case answerLoad grId grPlayedAt run answer (mPastGames m) (mGamesLoad m) of
+    Ignored -> pure ()
+    Waiting load -> modify $ \x -> x { mGamesLoad = load }
+    Loaded load complete games -> modify $ \x -> x
+      { mGamesLoad    = load
+      , mGamesLoading = False
+      , mPastGames    = games
+      , mToast        = if complete then mToast x
+                        else Just "Some of your games didn't load. Reload the page to try again."
+      }
 
 -- | Migrate local games to Supabase on auth success.
 migrateLocalGames :: Session -> Effect ROOT () Model Action

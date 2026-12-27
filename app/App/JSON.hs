@@ -10,7 +10,7 @@ module App.JSON
     GameRow(..)
   , Profile(..)
   , GameRecord(..)
-  , sideInGame
+  , toPastGame
   , ChatMessage(..)
   , parseChatMessage
     -- * Tournament types
@@ -26,6 +26,7 @@ import qualified Data.Text as T
 
 import Tafl.Board (Coords(..), MoveAction(..), Side(..))
 import Tafl.Game.State (GameResult(..))
+import Tafl.PastGames (PastGame(..))
 
 -- ---------------------------------------------------------------------------
 -- Miso.JSON instances (Miso uses its own ToJSON/FromJSON, not Data.Aeson)
@@ -202,21 +203,20 @@ instance FromJSON GameRecord where
       <*> v .:? "defender_id"
       <*> v .:? "attacker_name"
 
--- | The side a player had in a game. Nothing for practice games, where one
--- person plays both.
-sideInGame :: MisoString -> GameRecord -> Maybe MisoString
-sideInGame uid gr = case grAiSide gr of
-  Just "attacker" -> Just "defender"
-  Just "defender" -> Just "attacker"
-  _ -> case (grAttackerId gr == Just uid, grDefenderId gr == Just uid) of
-    (True, False) -> Just "attacker"
-    (False, True) -> Just "defender"
-    -- An engine that takes over an unanswered challenge is stored under the
-    -- player's own id, with the name "AI".
-    (True, True)
-      | grAttackerName gr == Just "AI" -> Just "defender"
-      | otherwise                      -> Just "attacker"
-    (False, False) -> Nothing
+-- | The parts of a record that results are worked out from.
+toPastGame :: GameRecord -> PastGame MisoString
+toPastGame gr = PastGame
+  { pgAiSide     = grAiSide gr >>= side
+  , pgAttacker   = grAttackerId gr
+  , pgDefender   = grDefenderId gr
+  , pgAiAttacks  = grAttackerName gr == Just "AI"
+  , pgInProgress = grResultDesc gr == "in_progress"
+  , pgWinner     = grWinner gr >>= side
+  }
+  where
+    side "attacker" = Just AttackerSide
+    side "defender" = Just DefenderSide
+    side _          = Nothing :: Maybe Side
 
 -- ---------------------------------------------------------------------------
 -- ChatMessage

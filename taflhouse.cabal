@@ -16,6 +16,7 @@ library
                       , Tafl.Game
                       , Tafl.AI
                       , Tafl.Tips
+                      , Tafl.PastGames
   build-depends:        base
                       , containers
                       , vector
