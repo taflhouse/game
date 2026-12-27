@@ -32,19 +32,25 @@ data Frame = Frame
   }
 
 showcaseVariant :: BoardVariant
-showcaseVariant = Tablut
+showcaseVariant = Classic
 
 -- | From, to, and the arrows shown once the move is made.
 script :: [(Text, Text, [(Text, Text)])]
 script =
-  [ ("a6", "d6", [])
-  , ("g5", "g1", [])
-  , ("h5", "h1", [])                            -- takes g1
-  , ("f5", "f8", [])
-  , ("f1", "f7", [("e5", "g5"), ("g5", "g1")])  -- takes f8
-  , ("e5", "g5", [("g5", "g1")])
-  , ("f7", "f6", [("g5", "g1")])                -- takes e6
-  , ("g5", "g1", [])
+  [ ("a4", "e4", [])
+  , ("d6", "d4", [])                              -- takes e4
+  , ("b6", "d6", [])
+  , ("e7", "e10", [])
+  , ("d11", "d10", [])                            -- takes e10
+  , ("f7", "b7", [])
+  , ("d1", "d3", [])
+  , ("f6", "f7", [("f7", "c7")])
+  , ("d6", "d5", [("f7", "c7")])                  -- takes d4
+  , ("f7", "c7", [("c7", "c11"), ("c7", "c1")])
+  , ("d10", "c10", [("c7", "c1"), ("c1", "a1")])
+  , ("c7", "c1", [("c1", "a1")])
+  , ("e1", "d1", [("c1", "a1")])
+  , ("c1", "a1", [])
   ]
 
 showcaseMoves :: [MoveAction]

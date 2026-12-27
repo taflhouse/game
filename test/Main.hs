@@ -449,6 +449,23 @@ main = hspec $ do
       map over (init states) `shouldSatisfy` all not
       desc (gsResult (last states)) `shouldBe` "King escaped!"
 
+    it "takes the pieces its script says, and never passes up a win" $ do
+      map (map (squareName 11) . gsCaptures) (tail states)
+        `shouldBe` [[], ["e4"], [], [], ["e10"], [], [], [], ["d4"], [], [], [], [], []]
+      -- The king leaves as soon as a corner is open.
+      let canEscape gs = turnSide gs == DefenderSide && any (escapes . act gs) (getPossibleActions gs)
+      map canEscape states `shouldBe` [ i == length states - 2 | i <- [0 .. length states - 1] ]
+
+    it "gives the king two ways out that no single move closes" $ do
+      -- He stands on the open file. Whatever the reply, he can reach an edge
+      -- square from which the corner can't be closed.
+      let onFile = states !! 10
+          sure gs = not (over gs) && all (\r -> let b = act gs r in
+            not (over b) && any (escapes . act b) (getPossibleActions b)) (getPossibleActions gs)
+          kingMoves gs = [ m | m@(MoveAction a _) <- getPossibleActions gs, pieceAt (gsBoard gs) a == King ]
+          stopped = [ r | r <- getPossibleActions onFile, let b = act onFile r, not (any (sure . act b) (kingMoves b)) ]
+      stopped `shouldBe` []
+
     it "leaves the attackers no answer to the king's run" $ do
       let run = states !! (length states - 3)
           replies = map (act run) (getPossibleActions run)
