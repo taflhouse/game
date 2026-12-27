@@ -16,7 +16,8 @@ import App.Board (sqSize, normalBoardWidthCss, viewPlayBoard, viewBoardContainer
                   renderPiece, renderLastMove, renderSelected, renderMoveDot, renderClickSquare,
                   renderCapturePoofs)
 import App.Tutorial.Model
-import App.View.Club (sectionHead)
+import App.Route (learnURI, learnLessonURI)
+import App.View.Club (linkTo, pageHead)
 import App.Tutorial.Action
 import App.Tutorial.Lessons
 
@@ -37,7 +38,7 @@ viewLessonSelect :: TutorialModel -> View TutorialModel TutorialAction
 viewLessonSelect m =
   H.section_
     [ HP.class_ "club-home club-page club-page-narrow", HP.aria_ "labelledby" "lessons-title" ]
-    (  [ sectionHead "lessons-title" "Lessons"
+    (  [ pageHead "lessons-title" "Lessons"
            [ H.p_ [ HP.class_ "club-subtle" ]
                [ text (ms (show completedCount) <> " of " <> ms (show (length allLessons)) <> " complete") ] ]
        , H.div_ [ HP.class_ "club-progress", HP.aria_ "hidden" "true" ]
@@ -65,11 +66,11 @@ viewModuleSection title md m nextId =
   where
     row l =
       H.li_ []
-        [ H.button_
-            [ HP.class_ "club-list-link club-lesson-row"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick (TSelectLesson (tlId l))
-            ]
+        [ H.a_
+            (  [ HP.class_ "club-list-link club-lesson-row"
+               , style_ [("touch-action", "manipulation")]
+               ]
+            ++ linkTo (learnLessonURI (tlId l)) (TSelectLesson (tlId l)) )
             [ H.span_ [ HP.class_ (if isDone m l then "club-tick club-tick-done" else "club-tick"), HP.aria_ "hidden" "true" ]
                 [ text (if isDone m l then "\x2713" else "") ]
             , H.span_ []
@@ -100,15 +101,15 @@ viewActiveLesson lesson m =
         [ HP.class_ "w-full max-w-2xl mb-4"
         , style_ [("margin-top", "2em")]
         ]
-        [ H.span_
-            [ HP.class_ "text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick TBackToLessons
-            ]
+        [ H.a_
+            (  [ HP.class_ "text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+               , style_ [("touch-action", "manipulation")]
+               ]
+            ++ linkTo learnURI TBackToLessons )
             [ text "\x2190 All Lessons" ]
         ]
     , -- Title
-      H.h2_
+      H.h1_
         [ HP.class_ "text-lg font-bold text-foreground mb-4" ]
         [ text (tlTitle lesson) ]
     , -- Board + optional eval bar
@@ -124,8 +125,18 @@ viewActiveLesson lesson m =
       viewAutoAdvanceBar lesson step m
     , -- Instruction card
       viewInstructionCard lesson step m
+    , viewLessonText lesson
     , -- Congrats overlay
       if tmShowCongrats m then viewCongratsOverlay lesson else text ""
+    ]
+
+-- | Every step written out, for reading ahead or looking something up.
+viewLessonText :: TutorialLesson -> View TutorialModel TutorialAction
+viewLessonText lesson =
+  H.details_
+    [ HP.class_ "club-details club-lesson-text" ]
+    [ H.summary_ [] [ text "Read the whole lesson" ]
+    , H.ol_ [] [ H.li_ [] (text (tsInstruction s) : [ text (" " <> d) | Just d <- [tsDetail s] ]) | s <- tlSteps lesson ]
     ]
 
 -- ---------------------------------------------------------------------------

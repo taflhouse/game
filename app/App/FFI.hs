@@ -66,6 +66,7 @@ module App.FFI
     -- * Wrapped helpers
   , js_generateUUID
   , js_copyToClipboard
+  , js_setPageMeta
   , js_getOrigin
   , js_getHostname
   , js_setTheme
@@ -130,6 +131,8 @@ foreign import javascript unsafe "globalThis.clearLocalGames()"
   js_clearLocalGames :: IO ()
 foreign import javascript unsafe "globalThis.generateUUID()"
   js_generateUUID_raw :: IO JSVal
+foreign import javascript unsafe "globalThis.setPageMeta($1, $2, $3)"
+  js_setPageMeta_raw :: JSVal -> JSVal -> JSVal -> IO Bool
 foreign import javascript unsafe "globalThis.copyToClipboard($1)"
   js_copyToClipboard_raw :: JSVal -> IO ()
 foreign import javascript unsafe "globalThis.location.origin"
@@ -387,6 +390,8 @@ js_clearLocalGames :: IO ()
 js_clearLocalGames = pure ()
 js_generateUUID_raw :: IO JSVal
 js_generateUUID_raw = toJSVal ("00000000-0000-0000-0000-000000000000" :: MisoString)
+js_setPageMeta_raw :: JSVal -> JSVal -> JSVal -> IO Bool
+js_setPageMeta_raw _ _ _ = pure True
 js_copyToClipboard_raw :: JSVal -> IO ()
 js_copyToClipboard_raw _ = pure ()
 js_getOrigin_raw :: IO JSVal
@@ -517,6 +522,15 @@ js_getLocalStorage_raw _ = toJSVal ("" :: MisoString)
 
 js_generateUUID :: IO MisoString
 js_generateUUID = fromJSValUnchecked =<< js_generateUUID_raw
+
+-- | Title, description and address ("" for pages kept out of search). False if
+-- the address isn't the one open, as when the app has yet to read it.
+js_setPageMeta :: MisoString -> MisoString -> MisoString -> IO Bool
+js_setPageMeta title description path = do
+  t <- toJSVal title
+  d <- toJSVal description
+  p <- toJSVal path
+  js_setPageMeta_raw t d p
 
 js_copyToClipboard :: MisoString -> IO ()
 js_copyToClipboard s = toJSVal s >>= js_copyToClipboard_raw

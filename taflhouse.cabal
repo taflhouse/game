@@ -47,6 +47,7 @@ executable app
                       , App.Model
                       , App.Action
                       , App.Route
+                      , App.PageMeta
                       , App.FFI
                       , App.Board
                       , App.Update

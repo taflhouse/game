@@ -24,7 +24,7 @@ import App.Model
 import App.Action
 import App.Route (variantName, lookupVariant, playURI, gamePermalinkURI)
 import App.FFI (js_formatDeadline)
-import App.View.Club (sectionHead)
+import App.View.Club (pageHead)
 
 -- ---------------------------------------------------------------------------
 -- Tournament List (/tournaments)
@@ -36,7 +36,7 @@ viewTournaments :: Model -> View Model Action
 viewTournaments m =
   H.div_
     [ HP.class_ "club-home club-page club-page-narrow" ]
-    (  [ sectionHead "tournaments-title" "Tournaments" [] ]
+    (  [ pageHead "tournaments-title" "Tournaments" [] ]
     ++ [ H.div_ [ HP.class_ "club-page-body" ] [ viewTournamentsList (mTournaments m) ]
        | not (null (mTournaments m)) ]
     -- Joining and hosting are separate jobs, so each gets its own section.

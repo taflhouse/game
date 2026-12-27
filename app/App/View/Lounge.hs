@@ -153,7 +153,7 @@ viewStudy demo t =
     [ HP.class_ "club-section", HP.id_ "study", HP.aria_ "labelledby" "study-title" ]
     [ sectionHead "study-title" "A position to study"
         [ H.p_ [ HP.class_ "club-subtle" ] [ text (tipSummary t) ] ]
-    , viewTipStudy demo t
+    , viewTipStudy H.h3_ demo t
     , H.div_
         [ HP.class_ "club-more" ]
         [ navLink "More tips" GotoTips

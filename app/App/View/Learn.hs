@@ -40,8 +40,8 @@ viewLearnNav screen =
     ]
   where
     tab label action active =
-      H.button_
-        ( [ HP.class_ (if active then "club-tab club-tab-active" else "club-tab"), SVG.onClick action ]
+      H.a_
+        ( HP.class_ (if active then "club-tab club-tab-active" else "club-tab") : goto action
        ++ [ HP.aria_ "current" "page" | active ] )
         [ text label ]
 
@@ -59,7 +59,7 @@ viewTips :: Model -> View Model Action
 viewTips m = learnPage m
   [ H.section_
       [ HP.class_ "club-page", HP.aria_ "labelledby" "tips-title" ]
-      [ sectionHead "tips-title" "Tips"
+      [ pageHead "tips-title" "Tips"
           [ H.p_ [ HP.class_ "club-subtle" ] [ text "Short positions to study on each board." ] ]
       , H.div_
           [ HP.class_ "club-filter", HP.role_ "group", HP.aria_ "label" "Filter tips by board" ]
@@ -88,8 +88,8 @@ viewTipList showBoard tips = H.ul_ [ HP.class_ "club-list" ] (map row tips)
   where
     row t =
       H.li_ []
-        [ H.button_
-            [ HP.class_ "club-list-link", SVG.onClick (GotoTip (ms (tipId t))) ]
+        [ H.a_
+            (HP.class_ "club-list-link" : goto (GotoTip (ms (tipId t))))
             [ H.span_ [ HP.class_ "club-h3" ] [ text (tipTitleMs t) ]
             , H.span_ [ HP.class_ "club-small club-muted" ]
                 [ text (if showBoard then tipSummary t else ms (tipIntro t)) ]
@@ -102,7 +102,7 @@ viewTip tid m = learnPage m $ case lookupPublishedTip (fromMisoString (mToday m)
   Nothing ->
     [ H.section_
         [ HP.class_ "club-page" ]
-        [ sectionHead "tip-title" "Tip not found"
+        [ pageHead "tip-title" "Tip not found"
             [ H.p_ [ HP.class_ "club-subtle" ] [ navLink "See all tips" GotoTips ] ]
         ]
     ]
@@ -110,7 +110,7 @@ viewTip tid m = learnPage m $ case lookupPublishedTip (fromMisoString (mToday m)
     [ H.section_
         [ HP.class_ "club-page" ]
         [ H.p_ [ HP.class_ "club-subtle" ] [ text (tipSummary t) ]
-        , viewTipStudy (mTipDemo m) t
+        , viewTipStudy H.h1_ (mTipDemo m) t
         , H.div_
             [ HP.class_ "club-more" ]
             [ playButton (tipVariant t)
@@ -140,7 +140,7 @@ viewBoards :: Model -> View Model Action
 viewBoards m = learnPage m
   [ H.section_
       [ HP.class_ "club-page", HP.aria_ "labelledby" "catalogue-title" ]
-      [ sectionHead "catalogue-title" "Boards"
+      [ pageHead "catalogue-title" "Boards"
           [ H.p_ [ HP.class_ "club-subtle" ] [ text "Nine variants, from 7\xD7\&7 to 19\xD7\&19." ] ]
       , H.div_
           [ HP.class_ "club-table-wrap" ]
@@ -170,7 +170,7 @@ viewBoards m = learnPage m
              [ HP.class_ (if v == Classic then "club-row-feature" else "") ]
              [ H.td_ [ HP.class_ "club-numeral" ] [ text (roman i) ]
              , H.th_ [ HP.scope_ "row", HP.class_ "club-board-name" ]
-                 ( H.button_ [ HP.class_ "club-lesson-link", SVG.onClick (GotoBoard v) ] [ text name ]
+                 ( H.a_ (HP.class_ "club-lesson-link" : goto (GotoBoard v)) [ text name ]
                  : [ H.span_ [ HP.class_ "club-badge" ] [ text "House standard" ] | v == Classic ] )
              , H.td_ [ HP.class_ "club-tabular" ] [ text (variantGrid v) ]
              , H.td_ [ HP.class_ "club-hide-md" ] [ text provenance ]
@@ -196,7 +196,7 @@ viewBoard v m = learnPage m
               [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard setup ] ]
           , H.div_
               [ HP.class_ "club-study-text" ]
-              [ H.h2_ [ HP.class_ "club-h2", HP.id_ "board-title" ] [ text name ]
+              [ H.h1_ [ HP.class_ "club-h2", HP.id_ "board-title" ] [ text name ]
               , H.p_ [ HP.class_ "club-subtle" ] [ text provenance ]
               , H.p_ [ HP.class_ "club-prose" ] [ text sentence ]
               , H.dl_

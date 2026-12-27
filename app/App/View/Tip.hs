@@ -50,8 +50,12 @@ piecesAfter gs0 moves start = snd (foldl step (gs0, (start, True)) moves)
           sq' = if onBoard && sq == a then b else sq
       in (gs', (sq', onBoard && pieceAt (gsBoard gs') sq' /= Empty))
 
-viewTipStudy :: TipDemo -> Tip -> View Model Action
-viewTipStudy demo t =
+-- | The heading tag is the caller's: the tip is the subject of its own page,
+-- and one section of the home page.
+viewTipStudy
+  :: ([Attribute Action] -> [View Model Action] -> View Model Action)
+  -> TipDemo -> Tip -> View Model Action
+viewTipStudy heading demo t =
   H.div_
     [ HP.class_ "club-study" ]
     [ H.figure_
@@ -64,7 +68,7 @@ viewTipStudy demo t =
         ]
     , H.article_
         [ HP.class_ "club-study-text", HP.aria_ "labelledby" titleId ]
-        [ H.h3_ [ HP.class_ "club-h3 club-italic", HP.id_ titleId ] [ text (tipTitleMs t) ]
+        [ heading [ HP.class_ "club-h3 club-italic", HP.id_ titleId ] [ text (tipTitleMs t) ]
         , H.p_ [ HP.class_ "club-prose club-dropcap" ] [ text (ms (tipIntro t)) ]
         , H.ol_ [ HP.class_ "club-moves" ] (zipWith move [0 :: Int ..] (tipLine t))
         , H.details_

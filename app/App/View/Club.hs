@@ -2,7 +2,10 @@
 -- | Pieces shared by the club-styled pages: section headings, links, the
 -- notes on each board, the logo mark, and the site footer.
 module App.View.Club
-  ( sectionHead
+  ( pageHead
+  , sectionHead
+  , linkTo
+  , goto
   , navLink
   , playerButtons
   , roman
@@ -27,13 +30,44 @@ import Tafl.Rules (BoardVariant(..))
 
 import App.Action
 import App.Model
+import App.Route
+
+-- | The page's own heading. There is one per page.
+pageHead :: MisoString -> MisoString -> [View model action] -> View model action
+pageHead hid title extra =
+  H.div_ [] (H.h1_ [ HP.class_ "club-h2", HP.id_ hid ] [ text title ] : extra)
 
 sectionHead :: MisoString -> MisoString -> [View model action] -> View model action
 sectionHead hid title extra =
   H.div_ [] (H.h2_ [ HP.class_ "club-h2", HP.id_ hid ] [ text title ] : extra)
 
-navLink :: MisoString -> action -> View model action
-navLink label action = H.button_ [ HP.class_ "club-link", SVG.onClick action ] [ text label ]
+-- | Attributes for an @a@ that opens a page of the app. A plain click runs the
+-- action without a reload. Search engines, new tabs and a page whose app hasn't
+-- loaded yet use the address (see the click listener in static/index.js).
+linkTo :: URI -> action -> [Attribute action]
+linkTo uri action =
+  [ HP.href_ ("/" <> uriPath uri), HP.data_ "app-link" "", SVG.onClick action ]
+
+-- | 'linkTo' for the actions that open a page.
+goto :: Action -> [Attribute Action]
+goto action = maybe [ SVG.onClick action ] (`linkTo` action) $ case action of
+  GotoHome        -> Just homeURI
+  GotoConfig      -> Just configURI
+  GotoJoin        -> Just joinBareURI
+  GotoLearn       -> Just learnURI
+  GotoTips        -> Just tipsURI
+  GotoTip tid     -> Just (tipURI tid)
+  GotoBoards      -> Just boardsURI
+  GotoBoard v     -> Just (boardURI v)
+  GotoTournaments -> Just tournamentsURI
+  GotoLadder      -> Just ladderURI
+  GotoYourGames   -> Just yourGamesURI
+  GotoSignIn      -> Just signInURI
+  GotoSignUp      -> Just signUpURI
+  _               -> Nothing
+
+navLink :: MisoString -> Action -> View Model Action
+navLink label action = H.a_ (HP.class_ "club-link" : goto action) [ text label ]
 
 -- | Play or pause, and restart, for a board that plays its own moves. The name
 -- ("the game", "the moves") goes into the buttons' labels.

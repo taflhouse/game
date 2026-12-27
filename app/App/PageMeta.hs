@@ -1,0 +1,78 @@
+{-# LANGUAGE OverloadedStrings #-}
+-- | The title and description each page shows to browsers and search engines.
+module App.PageMeta
+  ( PageMeta(..)
+  , pageMeta
+  ) where
+
+import Miso (URI(..))
+import Miso.String (MisoString, ms, fromMisoString)
+
+import Tafl.Rules (BoardVariant(..))
+import Tafl.Tips
+
+import App.Model
+import App.Route
+import App.Tutorial.Lessons (TutorialLesson(..), lookupLesson)
+import App.View.Club (variantGrid, variantNotes)
+import App.View.Tip (tipSummary)
+
+data PageMeta = PageMeta
+  { pmTitle       :: MisoString
+  , pmDescription :: MisoString
+  , pmPath        :: Maybe MisoString   -- ^ address for search engines; Nothing keeps the page out
+  } deriving (Eq)
+
+-- | Nothing while the page is still working out what to show. Pages with an
+-- address here are saved as HTML at build time (see e2e/prerender.mjs).
+pageMeta :: Model -> Maybe PageMeta
+pageMeta m = case mScreen m of
+  HomeScreen -> public homeURI "Play Hnefatafl and other tafl games online" homeDescription
+  LearnScreen -> case mTutorialLessonId m of
+    Nothing -> public learnURI "Learn to play Hnefatafl"
+      "Interactive lessons on the rules and tactics of Hnefatafl, starting with how the pieces move."
+    Just lid -> case lookupLesson lid of
+      Just l  -> public (learnLessonURI lid) (tlTitle l <> ": Hnefatafl lesson")
+        (tlDescription l <> " An interactive lesson on the " <> boardName (tlVariant l) <> " board.")
+      Nothing -> private "Lesson not found"
+  TipsScreen
+    | mToday m == "" -> Nothing
+    | otherwise -> public tipsURI "Tafl tips and puzzles"
+        "Short positions to study on each board, with every move explained."
+  TipScreen tid
+    | mToday m == "" -> Nothing
+    | otherwise -> case lookupPublishedTip (fromMisoString (mToday m)) (fromMisoString tid) of
+        Just t  -> public (tipURI tid) (ms (tipTitle t) <> ": " <> boardName (tipVariant t) <> " tip")
+          (tipSummary t <> ". " <> ms (tipIntro t))
+        Nothing -> private "Tip not found"
+  BoardsScreen -> public boardsURI "Tafl boards and variants"
+    "Compare nine tafl boards, from Brandubh on 7\xD7\&7 to Alea Evangelii on 19\xD7\&19."
+  BoardScreen v ->
+    let (name, provenance, sentence) = variantNotes v
+    in public (boardURI v) (name <> " board, " <> variantGrid v)
+         (sentence <> " " <> provenance <> ". See the opening position and play online.")
+  TournamentsScreen -> public tournamentsURI "Tafl tournaments"
+    "Host a tafl tournament for your group in Swiss, round robin or elimination format."
+  LadderScreen           -> private "The ladder"
+  TournamentScreen       -> private "Tournament"
+  CreateTournamentScreen -> private "New tournament"
+  SignInScreen           -> private "Sign in"
+  SignUpScreen           -> private "Create an account"
+  ConfigScreen           -> private "New game"
+  ConfigureScreen        -> private "New game"
+  JoinScreen             -> private "Join a game"
+  GameScreen             -> private "Game"
+  ReplayScreen           -> private "Game replay"
+  ProfileScreen          -> private "Profile"
+  ProfileEditScreen      -> private "Edit profile"
+  YourGamesScreen        -> private "Your games"
+  PlayerScreen           -> private "Player"
+  LoadingScreen          -> Nothing
+  LoungeScreen           -> Nothing
+  where
+    public uri title description = Just (PageMeta (title <> suffix) description (Just ("/" <> uriPath uri)))
+    private title = Just (PageMeta (title <> suffix) homeDescription Nothing)
+    suffix = " | Taflhouse"
+    boardName v = let (name, _, _) = variantNotes v in name
+    -- Also in static/index.html.
+    homeDescription = "Play tafl online, one of the oldest board games of northern Europe. Take on live opponents or a game engine in your browser."

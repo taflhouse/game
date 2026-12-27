@@ -17,7 +17,7 @@ viewLadder :: Model -> View Model Action
 viewLadder m =
   H.section_
     [ HP.class_ "club-home club-page club-page-narrow", HP.aria_ "labelledby" "ladder-title" ]
-    [ sectionHead "ladder-title" "The ladder"
+    [ pageHead "ladder-title" "The ladder"
         [ H.p_ [ HP.class_ "club-subtle" ] [ text "The top twenty players by rating." ] ]
     , body
     ]

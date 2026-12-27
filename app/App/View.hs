@@ -26,7 +26,7 @@ import App.View.Home (viewYourGames, viewPlayerDetail)
 import App.View.Config (viewConfig, viewConfigure)
 import App.View.Profile (viewProfile, viewProfileEdit)
 import App.View.Join (viewJoin)
-import App.View.Club (brandLogo, viewFooter)
+import App.View.Club (brandLogo, goto, viewFooter)
 import App.View.Ladder (viewLadder)
 import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard)
 import App.View.Lounge (viewLounge)
@@ -194,11 +194,11 @@ viewNavbar m =
         [ -- Left: brand, then the pages
           H.div_
             [ HP.class_ "flex items-center" ]
-            [ H.span_
-                [ HP.class_ "navbar-brand flex items-center gap-2 cursor-pointer select-none"
-                , style_ [("touch-action", "manipulation")]
-                , SVG.onClick GotoHome
-                ]
+            [ H.a_
+                (  [ HP.class_ "navbar-brand flex items-center gap-2 cursor-pointer select-none"
+                   , style_ [("touch-action", "manipulation")]
+                   ]
+                ++ goto GotoHome )
                 [ brandLogo, text "Taflhouse" ]
             , H.div_
                 [ HP.class_ "nav-pages" ]
@@ -220,31 +220,31 @@ viewNavbar m =
 -- and the @.nav-wide-only@ rule in static/assets/styles.css).
 tournamentsLink :: View Model Action
 tournamentsLink =
-  H.span_
-    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick GotoTournaments
-    ]
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoTournaments )
     [ text "Tournaments" ]
 
 -- | "Learn" link in the navbar. Hidden below 768px (see 'viewNavMenu').
 learnLink :: View Model Action
 learnLink =
-  H.span_
-    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick GotoLearn
-    ]
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoLearn )
     [ text "Learn" ]
 
 -- | "Ladder" link in the navbar. Hidden below 768px (see 'viewNavMenu').
 ladderLink :: View Model Action
 ladderLink =
-  H.span_
-    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick GotoLadder
-    ]
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoLadder )
     [ text "Ladder" ]
 
 -- | Hamburger menu holding the standalone nav links below 768px, where

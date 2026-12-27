@@ -54,6 +54,59 @@ globalThis.dismissThemeTip = () => localStorage.setItem(THEME_TIP_KEY, 'seen');
 // day/night switch.
 deviceDark.addEventListener('change', applyTheme);
 
+// -- Pages, links and search engines --
+
+const SITE = 'https://taflhouse.com';
+
+function headTag(selector, create, attribute, value) {
+  let el = document.head.querySelector(selector);
+  if (value === null) return el?.remove();
+  if (!el) document.head.append(el = create());
+  el.setAttribute(attribute, value);
+}
+
+// Called from Haskell when the page changes. `path` is the page's address for
+// search engines, or "" for pages kept out of them. False means the app is
+// describing some other page than the open one, as it does before it has read
+// the address.
+globalThis.setPageMeta = (title, description, path) => {
+  if (path && path !== location.pathname) return false;
+  const tag = (name, attributes) => () => Object.assign(document.createElement(name), attributes);
+  document.title = title;
+  headTag('meta[name=description]', tag('meta', { name: 'description' }), 'content', description);
+  headTag('link[rel=canonical]', tag('link', { rel: 'canonical' }), 'href', path ? SITE + path : null);
+  headTag('meta[name=robots]', tag('meta', { name: 'robots' }), 'content', path ? null : 'noindex');
+  dropSavedPage();
+  return true;
+};
+
+// Public pages arrive as saved HTML, shown until the app has drawn the same
+// page (see e2e/prerender.mjs).
+let dropping = false;
+function dropSavedPage() {
+  const saved = document.getElementById('saved-page');
+  if (!saved || dropping) return;
+  dropping = true;
+  const heading = saved.querySelector('h1')?.textContent;
+  const giveUp = performance.now() + 3000;
+  const check = () => {
+    const drawn = [...document.querySelectorAll('h1')].some((h) => !saved.contains(h) && h.textContent === heading);
+    if (drawn || performance.now() > giveUp) saved.remove();
+    else requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+}
+
+// Links inside the app are real links. A plain click is the app's to handle;
+// one for a new tab or window is the browser's. Links on a saved page load
+// normally, since the app isn't listening there.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest?.('a[data-app-link]');
+  if (!link || link.closest('#saved-page')) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) e.stopPropagation();
+  else e.preventDefault();
+}, true);
+
 globalThis.generateUUID = function() { return crypto.randomUUID(); };
 
 globalThis.copyToClipboard = function(text) {

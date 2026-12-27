@@ -7796,6 +7796,20 @@ code.hljs {
 }
 .dark .brand-mark-king { fill: #d2a659; }
 
+/* A saved page stands in for the app until the app has drawn it. */
+body:has(> #saved-page) > div:not(#saved-page) { display: none; }
+.has-session #saved-page :is(.nav-account, .club-hero-note) { visibility: hidden; }
+
+.club-lesson-text { width: 100%; max-width: 42rem; }
+.club-lesson-text ol {
+  list-style: decimal;
+  padding: 0 0 1rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--club-ink-80);
+}
+.club-lesson-text li + li { margin-top: 0.5rem; }
+
 /* Navbar groups: pages sit beside the brand, the account sits after a rule. */
 .nav-pages { display: none; }
 .nav-account {
