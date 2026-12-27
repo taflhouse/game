@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn — Taflhouse</title>
+<meta name="description" content="The Taflhouse course of study: ten interactive lessons on Tablut 9×9, from the board and pieces to building an exit fort.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html" class="menu-active" aria-current="page">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+      <button class="btn btn-sm btn-ghost gap-2 px-1.5" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Account menu for Signe Holmqvist">
+        <span class="avatar avatar-placeholder">
+          <span class="w-7 rounded-full bg-base-300 text-base-content"><span class="text-xs font-semibold">SH</span></span>
+        </span>
+      </button>
+      <div class="dropdown dropdown-end z-10 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+        <div class="border-b border-base-300 px-3 pb-3 pt-1">
+          <p class="font-display text-xl font-semibold leading-tight">Signe Holmqvist</p>
+          <p class="text-xs text-base-content/70">Rating <span class="tabular-nums">2,148</span> &middot; Copenhagen</p>
+        </div>
+        <ul class="menu w-full p-0 pt-2 text-sm">
+          <li><a href="lounge.html#your-games"><i data-lucide="swords" class="size-4" aria-hidden="true"></i>Your games</a></li>
+          <li><a href="lounge.html#profile"><i data-lucide="user" class="size-4" aria-hidden="true"></i>Profile</a></li>
+          <li><a href="settings.html"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+          <li><a href="index.html"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu"><i data-lucide="menu" class="size-4" aria-hidden="true"></i>Menu</button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html" class="menu-active" aria-current="page">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ Preview-state switcher (mockup only) ============ -->
+<div class="border-b border-base-300 bg-base-200">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-x-3 gap-y-1 px-4 py-1.5 sm:px-6 lg:px-8">
+    <label for="preview-state" class="text-xs text-base-content/70">Preview state</label>
+    <select id="preview-state" class="select select-xs w-auto">
+      <option value="syllabus">Syllabus</option>
+      <option value="syllabus-all">Syllabus (all complete)</option>
+      <option value="lesson">Lesson</option>
+      <option value="lesson-complete">Lesson complete</option>
+      <option value="tutorial-complete">Tutorial complete</option>
+    </select>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ================================================================ -->
+<!-- VIEW A · Syllabus (/learn)                                       -->
+<!-- ================================================================ -->
+<div id="view-syllabus">
+
+  <section aria-labelledby="syllabus-title">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
+      <div class="min-w-0 lg:col-span-7">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">e5</span>
+          <div class="min-w-0">
+            <h1 id="syllabus-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">The course of study</h1>
+            <p class="mt-3 max-w-lg leading-relaxed text-base-content/80">Ten lessons on Tablut, Linnaeus&rsquo;s nine-by-nine board, taken in order. Each sets a position and asks you to find the move before it explains it.</p>
+          </div>
+        </div>
+
+        <!-- Progress: the course as one rank of ten squares -->
+        <div class="mt-10 max-w-xl">
+          <h2 class="sr-only">Your progress</h2>
+          <ol id="progress-marks" class="grid grid-cols-10 gap-1 sm:gap-2" aria-label="Lesson progress, one square per lesson"></ol>
+          <p class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span class="font-display text-4xl font-semibold leading-none tabular-nums" id="progress-count">3</span>
+            <span class="text-base-content/80" id="progress-label">of 10 lessons complete</span>
+          </p>
+          <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-base-content/70" aria-label="Key to the progress squares">
+            <li class="inline-flex items-center gap-1.5"><span class="inline-grid size-4 place-items-center bg-secondary text-secondary-content" aria-hidden="true"><i data-lucide="check" class="size-3"></i></span>Complete</li>
+            <li class="inline-flex items-center gap-1.5"><span class="inline-grid size-4 place-items-center border-2 border-accent bg-accent/20" aria-hidden="true"><i data-lucide="circle-dot" class="size-3"></i></span>Up next</li>
+            <li class="inline-flex items-center gap-1.5"><span class="inline-block size-4 border border-dashed border-base-content/40" aria-hidden="true"></span>Not started</li>
+          </ul>
+        </div>
+
+        <!-- Dominant action: continue -->
+        <div id="continue-block" class="mt-10 max-w-xl border-y border-base-300 py-6">
+          <a id="continue-link" href="#/learn/4" class="btn btn-primary btn-lg h-auto min-h-12 w-full justify-between gap-4 py-3 text-left sm:w-auto sm:px-8">
+            <span class="flex flex-col items-start">
+              <span class="text-xs font-normal uppercase tracking-[0.14em] opacity-80">Continue</span>
+              <span class="font-display text-2xl font-semibold leading-tight" id="continue-title">IV &middot; Trap and Capture</span>
+            </span>
+            <i data-lucide="arrow-right" class="size-5 shrink-0" aria-hidden="true"></i>
+          </a>
+          <p class="mt-3 text-sm text-base-content/70" id="continue-desc">Custodial capture: take a piece by closing it between two of yours.</p>
+        </div>
+
+        <!-- All complete -->
+        <div id="allcomplete-block" class="mt-10 hidden max-w-xl border-y border-base-300 py-6">
+          <p class="flex items-start gap-3">
+            <i data-lucide="trophy" class="mt-1 size-5 shrink-0 text-accent" aria-hidden="true"></i>
+            <span class="font-display text-2xl font-semibold leading-snug">All lessons complete. Revisit any lesson below.</span>
+          </p>
+          <a href="new-game.html" class="btn btn-primary mt-5">Play a game</a>
+        </div>
+
+        <!-- Jump to a completed lesson -->
+        <form id="jump-form" class="mt-6 max-w-xl">
+          <fieldset class="fieldset">
+            <label class="label" for="jump-select">Jump to a completed lesson</label>
+            <div class="join w-full">
+              <select id="jump-select" class="select join-item w-full"></select>
+              <button type="submit" class="btn btn-outline join-item" id="jump-go">Open</button>
+            </div>
+          </fieldset>
+        </form>
+        <p class="mt-4 max-w-xl text-sm text-base-content/70">Your place is kept while you are signed in. Progress shown is a sample.</p>
+      </div>
+
+      <figure class="min-w-0 lg:col-span-5 lg:pt-4">
+        <div class="mx-auto w-full max-w-[28rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+          <div id="syllabus-board"></div>
+        </div>
+        <figcaption class="mx-auto mt-4 max-w-[28rem] text-sm text-base-content/70"><span class="font-display text-base italic text-base-content">Fig. 1</span> Tablut, 9&times;9, as set for every lesson. The king starts on the throne at e5 and wins at any of the four corners.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The register -->
+  <section aria-labelledby="register-title" class="border-y border-base-300 bg-base-200">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
+      <div class="lg:col-span-4">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a1</span>
+          <h2 id="register-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">The register</h2>
+        </div>
+        <p class="mt-6 max-w-sm leading-relaxed text-base-content/80">Three terms, in the order the club teaches them. Finish a lesson and the next one opens; anything you have finished stays open to revisit.</p>
+      </div>
+      <div id="register" class="flex min-w-0 flex-col gap-12 lg:col-span-8"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================ -->
+<!-- VIEW B · Lesson (/learn/<id>)                                    -->
+<!-- ================================================================ -->
+<div id="view-lesson" hidden>
+  <section aria-labelledby="lesson-title">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <a href="#/learn" class="link link-hover inline-flex items-center gap-2 text-sm"><i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i>All lessons</a>
+
+      <div class="mt-6 flex items-start gap-4">
+        <span id="lesson-tag" class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f7</span>
+        <div class="min-w-0">
+          <h1 id="lesson-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">
+            <span id="lesson-numeral" class="text-base-content/60">IV</span>
+            <span id="lesson-name">Trap and Capture</span>
+          </h1>
+          <p class="mt-1 text-base-content/70" id="lesson-meta">Term I &middot; Beginner &middot; Tablut 9&times;9 &middot; 5 steps</p>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <figure class="min-w-0 lg:col-span-7">
+          <div class="mx-auto w-full max-w-[36rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+            <div id="lesson-board"></div>
+          </div>
+          <figcaption class="mx-auto mt-4 flex max-w-[36rem] flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm text-base-content/70">
+            <span><span class="font-display text-base italic text-base-content" id="fig-num">Fig. 2</span> <span id="fig-text"></span></span>
+            <span id="fig-reduced" class="text-xs">Pieces not in play are set aside.</span>
+          </figcaption>
+        </figure>
+
+        <div class="min-w-0 lg:col-span-5">
+          <div class="border-t border-base-content/20 pt-6 lg:sticky lg:top-6">
+            <h2 id="step-title" class="font-display text-3xl font-semibold leading-tight"></h2>
+            <p id="step-text" class="mt-3 leading-relaxed"></p>
+            <p id="step-detail" class="mt-2 text-sm text-base-content/70"></p>
+
+            <!-- Auto-advance (info steps) -->
+            <div id="autoplay" class="mt-6 flex items-center gap-3">
+              <progress id="autoplay-bar" class="progress h-1 flex-1" value="0" max="100" aria-label="Time until the next step"></progress>
+              <button type="button" id="autoplay-toggle" class="btn btn-xs btn-ghost gap-1.5" aria-pressed="false">
+                <span id="ap-pause" class="inline-flex items-center gap-1.5"><i data-lucide="pause" class="size-3.5" aria-hidden="true"></i>Pause</span>
+                <span id="ap-play" class="hidden items-center gap-1.5"><i data-lucide="play" class="size-3.5" aria-hidden="true"></i>Resume</span>
+              </button>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback" role="status" aria-live="polite" class="mt-6 min-h-12">
+              <div id="fb-ok" class="hidden items-start gap-2 text-success"><i data-lucide="circle-check" class="mt-0.5 size-5 shrink-0" aria-hidden="true"></i><p id="fb-ok-text" class="font-medium"></p></div>
+              <div id="fb-no" class="hidden items-start gap-2 text-error"><i data-lucide="x" class="mt-0.5 size-5 shrink-0" aria-hidden="true"></i><p id="fb-no-text"></p></div>
+              <div id="fb-note" class="hidden items-start gap-2 text-base-content/80"><i data-lucide="info" class="mt-0.5 size-5 shrink-0" aria-hidden="true"></i><p id="fb-note-text"></p></div>
+            </div>
+
+            <!-- Hint after two wrong attempts -->
+            <p id="hint" class="mt-3 hidden items-start gap-2 border-l-2 border-accent bg-accent/10 py-2 pl-3 pr-2 font-display text-lg italic leading-snug">
+              <i data-lucide="lightbulb" class="mt-1 size-4 shrink-0 text-accent" aria-hidden="true"></i><span id="hint-text"></span>
+            </p>
+
+            <div class="mt-8 flex items-center justify-between gap-3 border-t border-base-300 pt-4">
+              <button type="button" id="btn-back" class="btn btn-sm btn-ghost"><i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>Back</button>
+              <span id="step-count" class="text-sm tabular-nums text-base-content/70">Step 1 of 5</span>
+              <button type="button" id="btn-next" class="btn btn-sm btn-primary"><span id="btn-next-label">Next</span><i data-lucide="chevron-right" class="size-4" aria-hidden="true"></i></button>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/70">
+              <span class="hidden items-center gap-1 sm:inline-flex"><kbd class="kbd kbd-xs">&larr;</kbd><kbd class="kbd kbd-xs">&rarr;</kbd> move between steps</span>
+              <button type="button" id="btn-reset" class="btn btn-xs btn-ghost gap-1.5"><i data-lucide="rotate-ccw" class="size-3.5" aria-hidden="true"></i>Reset position</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">A clubroom for Hnefatafl and its regional variants. Played in the browser, nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="lounge.html" class="link link-hover">Lounge</a>
+    <a href="index.html#catalogue" class="link link-hover">Boards</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="settings.html" class="link link-hover">Settings</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<!-- ============ Lesson complete ============ -->
+<dialog id="lessonDoneModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="lesson-done-title">
+  <div class="modal-box">
+    <div class="flex items-start gap-4">
+      <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true" id="lesson-done-tag">f7</span>
+      <div>
+        <h3 id="lesson-done-title" class="font-display text-3xl font-semibold">Lesson complete</h3>
+        <p class="mt-2 leading-relaxed text-base-content/80">You&rsquo;ve completed &ldquo;<span id="lesson-done-name">Trap and Capture</span>&rdquo;.</p>
+        <p class="mt-1 text-sm text-base-content/70"><span id="lesson-done-count" class="tabular-nums">4</span> of 10 lessons complete.</p>
+      </div>
+    </div>
+    <div class="modal-action">
+      <a href="#/learn" class="btn btn-sm btn-ghost" data-close-dialog>All lessons</a>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-next-lesson">Next lesson<i data-lucide="arrow-right" class="size-4" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Tutorial complete ============ -->
+<dialog id="tutorialDoneModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="tutorial-done-title">
+  <div class="modal-box">
+    <div class="flex items-start gap-4">
+      <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">e1</span>
+      <div>
+        <h3 id="tutorial-done-title" class="font-display text-3xl font-semibold">Tutorial complete</h3>
+        <p class="mt-1 font-display text-2xl italic text-base-content/80">Time to play.</p>
+        <p class="mt-3 leading-relaxed text-base-content/80">All ten lessons are in the register. A board is set whenever you want it: the engine, a friend by invite code, or someone in the lounge.</p>
+      </div>
+    </div>
+    <div class="modal-action">
+      <a href="#/learn" class="btn btn-sm btn-ghost" data-close-dialog>All lessons</a>
+      <a href="new-game.html" class="btn btn-sm btn-primary">Play now<i data-lucide="arrow-right" class="size-4" aria-hidden="true"></i></a>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- Toasts -->
+<div class="toast toast-end toast-bottom z-20" id="toast-host" aria-live="polite"></div>
+
+<script src="assets/board.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Syllabus data (real lessons) ---------- */
+  var TERMS = [
+    { num: 'I', name: 'Beginner', lessons: [1, 2, 3, 4, 5] },
+    { num: 'II', name: 'Intermediate', lessons: [6, 7, 8, 9] },
+    { num: 'III', name: 'Advanced', lessons: [10] }
+  ];
+  var LESSONS = [
+    null,
+    { n: 1, rn: 'I', title: 'The Board & Pieces', desc: 'Nine by nine: the throne at e5, the attackers, the defenders and their king.' },
+    { n: 2, rn: 'II', title: 'How Pieces Move', desc: 'Every piece runs like a rook. Only the king may stop on the throne.' },
+    { n: 3, rn: 'III', title: 'Escape with the King', desc: 'Bring the king to any of the four corners and the defenders win.' },
+    { n: 4, rn: 'IV', title: 'Trap and Capture', desc: 'Custodial capture: take a piece by closing it between two of yours.' },
+    { n: 5, rn: 'V', title: 'Throne & Corner Captures', desc: 'The empty throne and the corner squares can stand in for a capturing piece.' },
+    { n: 6, rn: 'VI', title: 'Shield Wall Capture', desc: 'Take a whole row pinned against the edge in a single move.' },
+    { n: 7, rn: 'VII', title: 'Protecting the King', desc: 'Keep his sides covered and keep open the lanes he will need.' },
+    { n: 8, rn: 'VIII', title: 'Plan Your Escape', desc: 'Open two routes at once, so that one block cannot stop him.' },
+    { n: 9, rn: 'IX', title: 'Surround the King', desc: 'For the attackers: close in on all four sides until he is taken.' },
+    { n: 10, rn: 'X', title: 'Build an Exit Fort', desc: 'An unbreakable fort on the edge, king inside, wins for the defenders.' }
+  ];
+
+  var completed = 3; // sample progress
+
+  /* ---------- Lesson scripts ---------- */
+  var BLANK = ['.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........'];
+  function place(pieces) {
+    var rows = BLANK.map(function (s) { return s.split(''); });
+    pieces.forEach(function (p) { rows[p[1]][p[2]] = p[0]; });
+    return rows.map(function (a) { return a.join(''); });
+  }
+
+  var SCRIPTS = {
+    4: {
+      tag: 'f7', term: 'Term I · Beginner',
+      steps: [
+        { type: 'info', title: 'The sandwich',
+          text: 'A piece is captured when an enemy closes it in on two opposite sides: left and right, or above and below.',
+          detail: 'Here the attacker runs up to g7. The defender on f7 is now between two attackers and is lifted.',
+          layout: place([['a', 2, 4], ['d', 2, 5], ['a', 5, 6], ['k', 4, 4]]),
+          arrows: [{ from: [5, 6], to: [2, 6] }], marks: [{ at: [2, 5], kind: 'capture' }],
+          caption: 'Custodial capture: e7 and g7 close on f7.' },
+        { type: 'task', side: 'd', title: 'Take the attacker on e7',
+          text: 'You have the bone defenders. Move one so that the attacker on e7 is closed in on both sides.',
+          detail: 'Select a defender, then a square. Pieces move any distance in a straight line.',
+          layout: place([['d', 2, 3], ['a', 2, 4], ['d', 5, 5], ['k', 4, 4]]),
+          threat: [2, 4], from: [5, 5], to: [2, 5], captured: [2, 4],
+          hint: 'The defender on f4 can run straight up the f-file. Where would it stand beside e7?',
+          success: 'Captured. Your defender on f7 and the one on d7 close on e7, and the attacker is lifted.',
+          caption: 'Your move. The defender on d7 already guards one side.' },
+        { type: 'info', title: 'Walking in is safe',
+          text: 'Only the side that moves can capture. A piece may step between two enemies of its own accord and stand there unharmed.',
+          detail: 'The defender walks from e1 to e3, between the attackers on d3 and f3. Nothing happens.',
+          layout: place([['a', 6, 3], ['a', 6, 5], ['d', 8, 4], ['k', 4, 4]]),
+          arrows: [{ from: [8, 4], to: [6, 4] }], marks: [{ at: [6, 4], kind: 'hint' }],
+          caption: 'e3 sits between d3 and f3, and is still safe.' },
+        { type: 'task', side: 'a', title: 'Now for the attackers',
+          text: 'Change sides. With the ebony attackers, capture the defender on c3 from above.',
+          detail: 'The attacker on c2 already stands below it.',
+          layout: place([['d', 6, 2], ['a', 7, 2], ['a', 5, 7], ['k', 4, 4]]),
+          threat: [6, 2], from: [5, 7], to: [5, 2], captured: [6, 2],
+          hint: 'Look along the fourth rank. The attacker on h4 has a clear run to the west.',
+          success: 'Captured. c4 and c2 close on c3 from above and below, and the defender is lifted.',
+          caption: 'Your move, as the attackers.' },
+        { type: 'info', title: 'What to remember',
+          text: 'Two pieces, opposite sides, and the capturing piece must be the one that just moved.',
+          detail: 'The king is the exception: in Tablut he is taken only when closed in on all four sides. That comes in Lesson IX.',
+          layout: place([['a', 5, 2], ['a', 7, 2], ['k', 4, 4]]),
+          lastMove: [[5, 7], [5, 2]], marks: [{ at: [6, 2], kind: 'capture' }],
+          caption: 'The position after your capture on c3.' }
+      ]
+    },
+    10: {
+      tag: 'e1', term: 'Term III · Advanced',
+      steps: [
+        { type: 'info', title: 'What a fort is', text: 'An exit fort is a ring of defenders on the edge, with the king inside and room to move.', detail: 'If the attackers can never break it, the defenders win.',
+          layout: place([['k', 6, 4], ['d', 7, 3], ['d', 7, 5], ['a', 5, 2], ['a', 5, 6]]), caption: 'The king comes down towards the first rank.' },
+        { type: 'info', title: 'Room to move', text: 'The king needs a free square inside the fort, or the position is a stalemate rather than a win.', detail: 'Leave one square open beside him.',
+          layout: place([['k', 8, 4], ['d', 8, 3], ['d', 7, 3], ['d', 7, 5], ['a', 5, 2], ['a', 5, 6]]), caption: 'The king on e1, one wall built.' },
+        { type: 'info', title: 'Unbreakable walls', text: 'Each defender in the wall must be impossible to capture: backed by the edge, the king or another defender.', detail: 'A single loose stone and the fort falls.',
+          layout: place([['k', 8, 4], ['d', 8, 3], ['d', 8, 5], ['d', 7, 3], ['d', 7, 5], ['a', 6, 2], ['a', 6, 6]]), caption: 'Both walls in place.' },
+        { type: 'info', title: 'Closing the roof', text: 'With e2 open and both walls protected, the attackers have no way in.', detail: 'The house rules check this for you and declare the result.',
+          layout: place([['k', 8, 4], ['d', 8, 3], ['d', 8, 5], ['d', 7, 3], ['d', 7, 5], ['d', 6, 4], ['a', 6, 2], ['a', 6, 6], ['a', 5, 4]]), caption: 'The roof on e3.' },
+        { type: 'info', title: 'Fort complete', text: 'The fort on e1 stands. The defenders win.', detail: 'That is the whole course. Every lesson stays open in the register.',
+          layout: place([['k', 7, 4], ['d', 8, 3], ['d', 8, 5], ['d', 7, 3], ['d', 7, 5], ['d', 6, 4], ['a', 6, 2], ['a', 6, 6], ['a', 5, 4], ['a', 5, 3]]),
+          marks: [{ at: [8, 4], kind: 'hint' }], caption: 'A finished exit fort on the first rank.' }
+      ]
+    }
+  };
+
+  /* ---------- Toast ---------- */
+  function toast(msg) {
+    var host = $('toast-host');
+    var el = document.createElement('div');
+    el.className = 'alert max-w-sm border border-base-300 bg-base-100 text-sm shadow-md';
+    el.setAttribute('role', 'status');
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, 4200);
+  }
+  function notBuilt(n) {
+    var L = LESSONS[n];
+    toast('In this mockup only Lesson IV, Trap and Capture, is set up. Lesson ' + L.rn + ', ' + L.title + ', opens the same way in the app.');
+  }
+
+  /* ---------- Build syllabus markup once ---------- */
+  function statusSet(n) {
+    // three pre-rendered variants; JS toggles which one shows
+    return '' +
+      '<span data-st="done" class="badge badge-sm badge-soft badge-success hidden gap-1"><i data-lucide="check" class="size-3" aria-hidden="true"></i>Complete</span>' +
+      '<span data-st="current" class="badge badge-sm badge-outline hidden gap-1 border-accent"><i data-lucide="circle-dot" class="size-3" aria-hidden="true"></i>Up next</span>' +
+      '<span data-st="todo" class="badge badge-sm badge-ghost hidden gap-1"><i data-lucide="lock" class="size-3" aria-hidden="true"></i>Not started</span>';
+  }
+  function buildSyllabus() {
+    var marks = '';
+    for (var i = 1; i <= 10; i++) {
+      var L = LESSONS[i];
+      marks += '<li class="flex min-w-0 flex-col items-center gap-1.5" data-mark="' + i + '">' +
+        '<span data-st="done" class="hidden aspect-square w-full place-items-center bg-secondary text-secondary-content"><i data-lucide="check" class="size-4 sm:size-5" aria-hidden="true"></i></span>' +
+        '<span data-st="current" class="hidden aspect-square w-full place-items-center border-2 border-accent bg-accent/20 text-base-content"><i data-lucide="circle-dot" class="size-4 sm:size-5" aria-hidden="true"></i></span>' +
+        '<span data-st="todo" class="hidden aspect-square w-full border border-dashed border-base-content/40"></span>' +
+        '<span class="font-display text-xs leading-none text-base-content/70 sm:text-sm" aria-hidden="true">' + L.rn + '</span>' +
+        '<span class="sr-only" data-sr></span>' +
+        '</li>';
+    }
+    $('progress-marks').innerHTML = marks;
+
+    var html = '';
+    TERMS.forEach(function (t) {
+      html += '<div>' +
+        '<h3 class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="font-display text-2xl font-semibold sm:text-3xl">Term ' + t.num + ' &middot; ' + t.name + '</span>' +
+        '<span class="text-sm text-base-content/70" data-term-meta="' + t.num + '"></span></h3>' +
+        '<ol class="mt-4 border-t border-base-content/20">';
+      t.lessons.forEach(function (n) {
+        var L = LESSONS[n];
+        html += '<li class="grid grid-cols-[2.75rem_1fr] gap-x-3 gap-y-2 border-b border-base-300 py-4 sm:grid-cols-[3.5rem_1fr_auto] sm:items-center" data-row="' + n + '">' +
+          '<span class="row-span-2 font-display text-2xl leading-none text-base-content/70 sm:row-span-1 sm:text-3xl">' + L.rn + '</span>' +
+          '<div class="min-w-0"><p class="font-display text-xl font-semibold leading-snug sm:text-2xl">' + L.title + '</p>' +
+          '<p class="text-sm text-base-content/75">' + L.desc + '</p></div>' +
+          '<div class="flex items-center gap-3 sm:justify-end">' + statusSet(n) +
+          '<a href="#/learn/' + n + '" data-act="done" class="link hidden text-sm" aria-label="Revisit lesson ' + L.rn + ', ' + L.title + '">Revisit</a>' +
+          '<a href="#/learn/' + n + '" data-act="current" class="link hidden text-sm font-medium" aria-label="Continue with lesson ' + L.rn + ', ' + L.title + '">Continue</a>' +
+          '</div></li>';
+      });
+      html += '</ol></div>';
+    });
+    $('register').innerHTML = html;
+  }
+
+  function stateOf(n) { return n <= completed ? 'done' : n === completed + 1 ? 'current' : 'todo'; }
+  function showOnly(container, attr, val) {
+    container.querySelectorAll('[' + attr + ']').forEach(function (el) {
+      var on = el.getAttribute(attr) === val;
+      el.classList.toggle('hidden', !on);
+      if (el.tagName === 'SPAN' && el.closest('[data-mark]')) { el.classList.toggle('grid', on && val !== 'todo'); el.classList.toggle('block', on && val === 'todo'); }
+      if (el.tagName === 'SPAN' && el.classList.contains('badge')) el.classList.toggle('inline-flex', on);
+    });
+  }
+  var SR = { done: 'complete', current: 'up next', todo: 'not started' };
+
+  function renderSyllabus() {
+    for (var n = 1; n <= 10; n++) {
+      var st = stateOf(n);
+      var mark = document.querySelector('[data-mark="' + n + '"]');
+      showOnly(mark, 'data-st', st);
+      mark.querySelector('[data-sr]').textContent = 'Lesson ' + LESSONS[n].rn + ', ' + LESSONS[n].title + ': ' + SR[st];
+      if (st === 'current') mark.setAttribute('aria-current', 'step'); else mark.removeAttribute('aria-current');
+      var row = document.querySelector('[data-row="' + n + '"]');
+      showOnly(row, 'data-st', st);
+      row.querySelectorAll('[data-act]').forEach(function (a) { a.classList.toggle('hidden', a.getAttribute('data-act') !== st); });
+    }
+    TERMS.forEach(function (t) {
+      var done = t.lessons.filter(function (n) { return n <= completed; }).length;
+      document.querySelector('[data-term-meta="' + t.num + '"]').textContent = t.lessons.length + (t.lessons.length === 1 ? ' lesson' : ' lessons') + ' · ' + done + ' complete';
+    });
+    $('progress-count').textContent = completed;
+    $('progress-label').textContent = 'of 10 lessons complete';
+
+    var all = completed >= 10;
+    $('continue-block').classList.toggle('hidden', all);
+    $('allcomplete-block').classList.toggle('hidden', !all);
+    if (!all) {
+      var next = LESSONS[completed + 1];
+      $('continue-link').href = '#/learn/' + next.n;
+      $('continue-title').textContent = next.rn + ' · ' + next.title;
+      $('continue-link').setAttribute('aria-label', 'Continue: ' + next.rn + ', ' + next.title);
+      $('continue-desc').textContent = next.desc;
+    }
+
+    var sel = $('jump-select');
+    sel.innerHTML = '';
+    if (completed === 0) {
+      sel.innerHTML = '<option>No completed lessons yet</option>';
+      sel.disabled = true; $('jump-go').disabled = true;
+    } else {
+      sel.disabled = false; $('jump-go').disabled = false;
+      for (var k = 1; k <= completed; k++) {
+        var o = document.createElement('option');
+        o.value = k; o.textContent = LESSONS[k].rn + ' · ' + LESSONS[k].title;
+        sel.appendChild(o);
+      }
+    }
+  }
+
+  /* ---------- Lesson engine ---------- */
+  var L = { n: 4, i: 0, layout: null, sel: null, targets: [], solved: false, wrong: 0, busy: false, last: null, capMark: null };
+  var AP = { t: null, v: 0, paused: false, ms: 8000 };
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function script() { return SCRIPTS[L.n]; }
+  function step() { return script().steps[L.i]; }
+  function alg(p) { return Tafl.algebraic(p[0], p[1], 9); }
+  function same(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+
+  function feedback(kind, text) {
+    ['ok', 'no', 'note'].forEach(function (k) {
+      var el = $('fb-' + k);
+      el.classList.toggle('hidden', k !== kind); el.classList.toggle('flex', k === kind);
+    });
+    if (kind) $('fb-' + kind + '-text').textContent = text;
+  }
+  function showHint(on) {
+    var s = step();
+    $('hint').classList.toggle('hidden', !on); $('hint').classList.toggle('flex', on);
+    if (on) $('hint-text').textContent = s.hint;
+  }
+
+  function drawBoard() {
+    var s = step();
+    var marks = (s.marks || []).slice();
+    var opts = { layout: L.layout, title: 'Tablut, 9 by 9: ' + s.title, desc: s.caption };
+    if (s.type === 'task') {
+      if (!L.solved && s.threat) marks.push({ at: s.threat, kind: 'threat' });
+      if (!L.solved && L.wrong >= 2) marks.push({ at: s.to, kind: 'hint' });
+      if (L.capMark) marks.push({ at: L.capMark, kind: 'capture' });
+      opts.selected = L.sel; opts.targets = L.targets; opts.lastMove = L.last;
+      if (!L.solved) opts.onSquare = onSquare;
+    } else {
+      opts.arrows = s.arrows; opts.lastMove = s.lastMove;
+    }
+    opts.marks = marks;
+    Tafl.render($('lesson-board'), opts);
+    if (L.focus) {
+      var want = alg(L.focus) + ',';
+      var hit = Array.prototype.find.call($('lesson-board').querySelectorAll('[role="button"]'), function (el) { return (el.getAttribute('aria-label') + ',').indexOf(want) === 0; });
+      if (hit) hit.focus({ preventScroll: true });
+      L.focus = null;
+    }
+  }
+
+  function renderStep() {
+    var sc = script(), s = step(), total = sc.steps.length, Ld = LESSONS[L.n];
+    $('lesson-tag').textContent = sc.tag;
+    $('lesson-numeral').textContent = Ld.rn;
+    $('lesson-name').textContent = Ld.title;
+    $('lesson-meta').textContent = sc.term + ' · Tablut 9×9 · ' + total + ' steps';
+    $('step-title').textContent = s.title;
+    $('step-text').textContent = s.text;
+    $('step-detail').textContent = s.detail;
+    $('fig-num').textContent = 'Fig. ' + (L.i + 2);
+    $('fig-text').textContent = s.caption;
+    $('step-count').textContent = 'Step ' + (L.i + 1) + ' of ' + total;
+    $('btn-back').disabled = L.i === 0;
+    var last = L.i === total - 1;
+    $('btn-next-label').textContent = last ? 'Finish lesson' : 'Next';
+    $('btn-next').disabled = s.type === 'task' && !L.solved;
+    $('btn-reset').classList.toggle('invisible', s.type !== 'task');
+    showHint(s.type === 'task' && !L.solved && L.wrong >= 2);
+    if (s.type === 'task' && !L.solved) feedback('note', s.side === 'd' ? 'You move the bone defenders in this exercise.' : 'You move the ebony attackers in this exercise.');
+    else if (s.type === 'task' && L.solved) feedback('ok', s.success);
+    else feedback(null);
+    drawBoard();
+    // auto-advance only on info steps that are not the last
+    var auto = s.type === 'info' && !last;
+    $('autoplay').classList.toggle('hidden', !auto); $('autoplay').classList.toggle('flex', auto);
+    stopAuto();
+    if (auto) startAuto();
+    document.title = Ld.rn + ' ' + Ld.title + ' — Learn — Taflhouse';
+  }
+
+  function goStep(i) {
+    var s = script().steps[i];
+    L.i = i; L.sel = null; L.targets = []; L.wrong = 0; L.busy = false; L.last = null; L.capMark = null;
+    L.solved = false; L.layout = s.layout.slice();
+    renderStep();
+  }
+  function solveCurrent() {
+    var s = step();
+    if (s.type !== 'task') return;
+    var lay = Tafl.move(s.layout, s.from, s.to);
+    var row = lay[s.captured[0]].split(''); row[s.captured[1]] = '.'; lay[s.captured[0]] = row.join('');
+    L.layout = lay; L.solved = true; L.sel = null; L.targets = []; L.last = [s.from, s.to]; L.capMark = s.captured;
+  }
+
+  function onSquare(r, c, p) {
+    var s = step();
+    if (L.solved || L.busy) return;
+    var own = s.side === 'd' ? (p === 'd' || p === 'k') : p === 'a';
+    var here = [r, c];
+    L.focus = here;
+    if (own) {
+      L.sel = here; L.targets = Tafl.legalTargets(L.layout, r, c);
+      feedback('note', 'Selected the ' + (p === 'k' ? 'king' : p === 'a' ? 'attacker' : 'defender') + ' on ' + alg(here) + '. ' + L.targets.length + ' squares within reach.');
+      drawBoard(); return;
+    }
+    if (L.sel && L.targets.some(function (t) { return same(t, here); })) {
+      var from = L.sel;
+      if (same(from, s.from) && same(here, s.to)) {
+        solveCurrent(); renderStep();
+        $('btn-next').focus();
+        return;
+      }
+      // wrong move: show it, then put the piece back
+      L.wrong++; L.busy = true;
+      L.layout = Tafl.move(L.layout, from, here); L.last = [from, here]; L.sel = null; L.targets = [];
+      feedback('no', alg(from) + ' to ' + alg(here) + ' captures nothing. The ' + (s.side === 'd' ? 'attacker on ' : 'defender on ') + alg(s.threat) + ' still has an open side. The piece goes back.');
+      drawBoard();
+      var atStep = L.i, atLesson = L.n;
+      setTimeout(function () {
+        if (L.i !== atStep || L.n !== atLesson || !L.busy) return;
+        L.layout = s.layout.slice(); L.last = null; L.busy = false;
+        showHint(L.wrong >= 2);
+        drawBoard();
+      }, 1300);
+      return;
+    }
+    if (p !== '.') {
+      feedback('note', s.side === 'd' ? 'That piece belongs to the attackers. In this exercise you move the bone defenders.' : 'That piece belongs to the defenders. In this exercise you move the ebony attackers.');
+    }
+    L.sel = null; L.targets = []; drawBoard();
+  }
+
+  /* auto-advance */
+  function setPaused(p) {
+    AP.paused = p;
+    var b = $('autoplay-toggle');
+    b.setAttribute('aria-pressed', p ? 'true' : 'false');
+    b.setAttribute('aria-label', p ? 'Resume automatic advance' : 'Pause automatic advance');
+    $('ap-pause').classList.toggle('hidden', p); $('ap-pause').classList.toggle('inline-flex', !p);
+    $('ap-play').classList.toggle('hidden', !p); $('ap-play').classList.toggle('inline-flex', p);
+  }
+  function startAuto() {
+    AP.v = 0; $('autoplay-bar').value = 0;
+    AP.t = setInterval(function () {
+      if (AP.paused) return;
+      AP.v += 100 / (AP.ms / 100);
+      $('autoplay-bar').value = Math.min(100, AP.v);
+      if (AP.v >= 100) { stopAuto(); next(); }
+    }, 100);
+  }
+  function stopAuto() { if (AP.t) { clearInterval(AP.t); AP.t = null; } }
+
+  function next() {
+    var total = script().steps.length;
+    if ($('btn-next').disabled) return;
+    if (L.i < total - 1) goStep(L.i + 1); else finishLesson();
+  }
+  function back() { if (L.i > 0) goStep(L.i - 1); }
+
+  function finishLesson() {
+    stopAuto();
+    completed = Math.max(completed, L.n);
+    if (L.n >= 10) { $('tutorialDoneModal').showModal(); return; }
+    $('lesson-done-name').textContent = LESSONS[L.n].title;
+    $('lesson-done-tag').textContent = script().tag;
+    $('lesson-done-count').textContent = completed;
+    $('lessonDoneModal').showModal();
+  }
+
+  /* ---------- Routing ---------- */
+  function closeDialogs() { ['lessonDoneModal', 'tutorialDoneModal'].forEach(function (id) { if ($(id).open) $(id).close(); }); }
+  function showView(which) {
+    $('view-syllabus').hidden = which !== 'syllabus';
+    $('view-lesson').hidden = which !== 'lesson';
+  }
+  function openLesson(n, startStep) {
+    L.n = n; showView('lesson'); goStep(startStep || 0);
+  }
+  function route() {
+    var m = location.hash.match(/^#\/learn\/(\d+)/);
+    if (m) {
+      var n = parseInt(m[1], 10);
+      if (SCRIPTS[n] && n <= completed + 1) {
+        if ($('view-lesson').hidden || L.n !== n) openLesson(n, 0);
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (LESSONS[n] && n <= completed + 1) notBuilt(n);
+      else if (LESSONS[n]) toast('Lesson ' + LESSONS[n].rn + ' opens once you finish the lessons before it.');
+      history.replaceState(null, '', '#/learn');
+    }
+    stopAuto(); closeDialogs();
+    renderSyllabus(); showView('syllabus');
+    document.title = 'Learn — Taflhouse';
+  }
+
+  function applyPreview(v) {
+    closeDialogs(); stopAuto();
+    if (v === 'syllabus' || v === 'syllabus-all') {
+      completed = v === 'syllabus' ? 3 : 10;
+      history.replaceState(null, '', '#/learn'); route(); return;
+    }
+    if (v === 'lesson') {
+      completed = 3; history.replaceState(null, '', '#/learn/4');
+      openLesson(4, 1); return;
+    }
+    if (v === 'lesson-complete') {
+      completed = 3; history.replaceState(null, '', '#/learn/4');
+      L.n = 4; showView('lesson'); goStep(4); finishLesson(); return;
+    }
+    if (v === 'tutorial-complete') {
+      completed = 9; history.replaceState(null, '', '#/learn/10');
+      L.n = 10; showView('lesson'); goStep(4); finishLesson();
+    }
+  }
+
+  /* ---------- Wire up ---------- */
+  buildSyllabus();
+  Tafl.render($('syllabus-board'), { layout: Tafl.layouts.tablut, title: 'Tablut, 9 by 9, opening position', desc: 'Sixteen ebony attackers in T-shaped groups on each edge. Eight bone defenders in a cross around the king on the central throne, e5.' });
+  Tafl.initTheme();
+  setPaused(reduceMotion);
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-back').addEventListener('click', back);
+  $('btn-reset').addEventListener('click', function () { goStep(L.i); });
+  $('autoplay-toggle').addEventListener('click', function () { setPaused(!AP.paused); });
+  $('btn-next-lesson').addEventListener('click', function () {
+    var nx = L.n + 1;
+    $('lessonDoneModal').close();
+    location.hash = '#/learn';
+    if (LESSONS[nx]) setTimeout(function () { notBuilt(nx); }, 50);
+  });
+  document.querySelectorAll('[data-close-dialog]').forEach(function (a) {
+    a.addEventListener('click', function () { var d = a.closest('dialog'); if (d) d.close(); });
+  });
+  $('jump-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt($('jump-select').value, 10);
+    if (!n) return;
+    if (SCRIPTS[n]) location.hash = '#/learn/' + n; else notBuilt(n);
+  });
+  $('preview-state').addEventListener('change', function (e) { applyPreview(e.target.value); });
+  document.addEventListener('keydown', function (e) {
+    if ($('view-lesson').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ($('lessonDoneModal').open || $('tutorialDoneModal').open) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'select' || tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+  });
+  window.addEventListener('hashchange', route);
+
+  route();
+  lucide.createIcons();
+})();
+</script>
+</body>
+</html>

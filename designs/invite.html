@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation · Taflhouse</title>
+<meta name="description" content="Send or accept an invitation to a table at Taflhouse: invite codes, links, matchmaking and joining a friend's game.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+
+      <!-- Signed in: account dropdown -->
+      <div id="account-signed-in" class="flex items-center">
+        <button class="btn btn-sm btn-ghost gap-2 px-1.5" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Account menu for Signe Holmqvist">
+          <span class="avatar avatar-placeholder">
+            <span class="w-7 rounded-full bg-base-300 text-base-content"><span class="text-xs font-semibold">SH</span></span>
+          </span>
+          <i data-lucide="chevron-down" class="size-4 text-base-content/70" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown dropdown-end z-10 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+          <div class="border-b border-base-300 px-3 pb-3 pt-1">
+            <p class="font-display text-xl font-semibold leading-tight">Signe Holmqvist</p>
+            <p class="text-xs text-base-content/70">Copenhagen rating <span class="tabular-nums">2,148</span></p>
+          </div>
+          <ul class="menu w-full p-0 pt-2 text-sm">
+            <li><a href="lounge.html#your-games"><i data-lucide="history" class="size-4" aria-hidden="true"></i>Your games</a></li>
+            <li><a href="settings.html#profile"><i data-lucide="user" class="size-4" aria-hidden="true"></i>Profile</a></li>
+            <li><a href="settings.html"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+            <li><button type="button" id="sign-out"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</button></li>
+          </ul>
+        </div>
+      </div>
+      <!-- Signed out -->
+      <button id="account-signed-out" class="btn btn-sm btn-ghost" hidden onclick="signInModal.showModal()">Sign in</button>
+
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu">
+        <i data-lucide="menu" class="size-4" aria-hidden="true"></i>Menu
+      </button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ Mockup state switcher ============ -->
+<div class="border-b border-base-300 bg-base-200">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
+    <span class="badge badge-sm badge-outline">Mockup</span>
+    <label for="state-select" class="text-sm font-medium">Preview state</label>
+    <select id="state-select" class="select select-sm w-full sm:w-80">
+      <optgroup label="Host, after creating a game">
+        <option value="host-waiting">1 · Private invite, waiting</option>
+        <option value="host-searching">2 · Matchmaking, searching</option>
+        <option value="host-interested">3 · Someone is interested</option>
+        <option value="host-none">4 · No one found</option>
+      </optgroup>
+      <optgroup label="Guest, /join and /join/&lt;code&gt;">
+        <option value="guest-code">5 · Join by code</option>
+        <option value="guest-link">6 · Arrived via link</option>
+        <option value="guest-rated">7 · Rated game, signed out</option>
+        <option value="guest-finding">8a · Finding the table</option>
+        <option value="guest-seating">8b · Taking your seat</option>
+        <option value="guest-notfound">9a · Error: no game with that code</option>
+        <option value="guest-expired">9b · Error: invite expired</option>
+      </optgroup>
+      <optgroup label="Notices">
+        <option value="notice-match">10 · Incoming match notice</option>
+      </optgroup>
+    </select>
+    <label class="flex cursor-pointer items-center gap-2 text-sm" data-only="guest-code">
+      <input type="checkbox" id="preview-signed-in" class="toggle toggle-sm">
+      Signed in
+    </label>
+    <p class="text-xs text-base-content/70" data-only="guest-code">Try <span class="font-mono">3f9a1c7e</span>, <span class="font-mono">00000000</span> or <span class="font-mono">deadbeef</span>.</p>
+  </div>
+</div>
+
+<main id="main">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
+
+    <!-- ===================== Stage (left) ===================== -->
+    <div class="min-w-0 lg:col-span-7">
+
+      <!-- ---------- 1. Host: private invite, waiting ---------- -->
+      <section data-panel="host-waiting" aria-labelledby="t-waiting">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+          <div class="min-w-0">
+            <h1 id="t-waiting" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Waiting for your opponent</h1>
+            <p class="mt-2 flex items-center gap-2 text-sm text-base-content/80">
+              <span class="inline-grid *:[grid-area:1/1]" aria-hidden="true"><span class="status status-success animate-ping"></span><span class="status status-success"></span></span>
+              Table open &middot; private invite
+            </p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">Send the code or the link to the person you want to play. The board is set and the game starts the moment they take their seat.</p>
+
+        <div class="mt-10">
+          <p id="code-label" class="text-sm font-medium">Invite code</p>
+          <div class="mt-2 max-w-md" role="group" aria-labelledby="code-label">
+            <p class="sr-only">3F9A1C7E</p>
+            <div class="grid grid-cols-8 border-y-2 border-accent" aria-hidden="true" id="code-cells"></div>
+            <div class="grid grid-cols-8 pt-1 text-center font-mono text-xs text-base-content/60" aria-hidden="true">
+              <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+            </div>
+          </div>
+          <p class="mt-2 text-xs text-base-content/70">Eight characters, 0&ndash;9 and A&ndash;F. Not case-sensitive.</p>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-[1fr_auto] sm:items-start">
+          <div class="min-w-0">
+            <label for="invite-link" class="text-sm font-medium">Invite link</label>
+            <input id="invite-link" type="text" readonly class="input input-sm mt-1 w-full font-mono text-sm" value="https://taflhouse.com/join/3f9a1c7e">
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-primary" data-copy-link><i data-lucide="copy" class="size-4" aria-hidden="true"></i>Copy link</button>
+              <button type="button" class="btn btn-sm btn-outline" id="share-btn"><i data-lucide="share-2" class="size-4" aria-hidden="true"></i>Share&hellip;</button>
+            </div>
+            <p id="share-note" class="mt-2 text-xs text-base-content/70" hidden>This browser can&rsquo;t open a share sheet, so Share copies the link instead.</p>
+          </div>
+          <figure class="w-36 shrink-0">
+            <div class="rounded-box border border-base-300 bg-[#cea873] p-2">
+              <div id="qr" aria-hidden="true"></div>
+            </div>
+            <p class="sr-only">QR code that opens https://taflhouse.com/join/3f9a1c7e on a phone.</p>
+            <figcaption class="mt-2 text-xs italic text-base-content/70">Fig. 2 &mdash; Scan to open the table on a phone. Pattern shown is a placeholder.</figcaption>
+          </figure>
+        </div>
+
+        <div class="mt-10 border-t border-base-300 pt-6">
+          <button type="button" class="btn btn-sm btn-ghost" data-cancel-table><i data-lucide="x" class="size-4" aria-hidden="true"></i>Cancel table</button>
+          <span class="ml-2 text-xs text-base-content/70">The code stops working at once.</span>
+        </div>
+      </section>
+
+      <!-- ---------- 2. Host: matchmaking, searching ---------- -->
+      <section data-panel="host-searching" aria-labelledby="t-searching" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+          <div class="min-w-0">
+            <h1 id="t-searching" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Looking for an opponent</h1>
+            <p class="mt-2 flex items-center gap-2 text-sm text-base-content/80" role="status">
+              <span class="loading loading-dots loading-sm" aria-hidden="true"></span>
+              Searching the lounge &middot; <span class="tabular-nums" id="elapsed">0:00</span> elapsed
+            </p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">Your table is offered to members looking for a rated Copenhagen blitz game near your rating. Most tables fill within two minutes in the evening (UTC).</p>
+        <div class="mt-6">
+          <button type="button" class="btn btn-sm btn-outline" data-cancel-table><i data-lucide="x" class="size-4" aria-hidden="true"></i>Cancel</button>
+        </div>
+
+        <div class="divider my-10 text-xs uppercase tracking-[0.2em] text-base-content/60">or share this code with a friend</div>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <p class="font-mono text-3xl tracking-[0.3em] sm:text-4xl" aria-label="Invite code 3F9A1C7E">3F9A1C7E</p>
+          <button type="button" class="btn btn-sm btn-primary" data-copy-link><i data-lucide="copy" class="size-4" aria-hidden="true"></i>Copy link</button>
+        </div>
+        <p class="mt-2 text-xs text-base-content/70">A friend who uses the code takes the seat before matchmaking does.</p>
+      </section>
+
+      <!-- ---------- 3. Host: someone is interested ---------- -->
+      <section data-panel="host-interested" aria-labelledby="t-interested" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+          <div class="min-w-0">
+            <h1 id="t-interested" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Someone is interested</h1>
+            <p class="mt-2 flex items-center gap-2 text-sm text-base-content/80" role="status">
+              <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+              Waiting for them to accept
+            </p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">A member has opened your table&rsquo;s details. If they accept, you&rsquo;ll go straight to the board. If they decline, the search carries on by itself.</p>
+        <ul class="mt-8 max-w-md border-t border-base-content/20 text-sm">
+          <li class="flex items-center justify-between gap-4 border-b border-base-300 py-3"><span class="text-base-content/70">Their rating</span><span class="tabular-nums">2,036</span></li>
+          <li class="flex items-center justify-between gap-4 border-b border-base-300 py-3"><span class="text-base-content/70">Offer open for</span><span class="tabular-nums">0:30</span></li>
+        </ul>
+        <div class="mt-8">
+          <button type="button" class="btn btn-sm btn-outline" data-cancel-table><i data-lucide="x" class="size-4" aria-hidden="true"></i>Cancel</button>
+        </div>
+      </section>
+
+      <!-- ---------- 4. Host: no one found ---------- -->
+      <section data-panel="host-none" aria-labelledby="t-none" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+          <div class="min-w-0">
+            <h1 id="t-none" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">No opponents found just now</h1>
+            <p class="mt-2 flex items-center gap-2 text-sm text-base-content/80"><i data-lucide="hourglass" class="size-4" aria-hidden="true"></i>Searched for 5 min</p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">No one in the lounge is looking for a rated Copenhagen blitz game in your rating range at the moment. The room is quieter in the small hours; evenings (UTC) are busiest. You can keep the table open, or practise against the engine while you wait.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <a href="play.html" class="btn btn-sm btn-primary"><i data-lucide="bot" class="size-4" aria-hidden="true"></i>Play the engine instead</a>
+          <button type="button" class="btn btn-sm btn-outline" id="keep-searching"><i data-lucide="refresh-cw" class="size-4" aria-hidden="true"></i>Keep searching</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-cancel-table>Cancel</button>
+        </div>
+      </section>
+
+      <!-- ---------- 5. Guest: join by code ---------- -->
+      <section data-panel="guest-code" aria-labelledby="t-code" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div class="min-w-0">
+            <h1 id="t-code" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Join a table</h1>
+            <p class="mt-2 text-base-content/80">Enter the invite code you were sent.</p>
+          </div>
+        </div>
+
+        <form id="join-form" class="mt-10 max-w-md border-y border-base-300 py-6" novalidate>
+          <fieldset class="fieldset gap-1 p-0">
+            <legend class="sr-only">Join details</legend>
+            <div id="name-field" class="mb-4 flex flex-col gap-1">
+              <label for="guest-name" class="label text-sm font-medium text-base-content">Your name</label>
+              <input id="guest-name" name="name" type="text" class="input validator w-full" autocomplete="nickname" required minlength="2" maxlength="24" placeholder="As your opponent will see it" aria-describedby="name-hint">
+              <p id="name-hint" class="validator-hint mt-0 text-xs">Asked only because you&rsquo;re not signed in. Two to 24 characters.</p>
+            </div>
+            <label for="invite-code" class="label text-sm font-medium text-base-content">Invite code</label>
+            <input id="invite-code" name="code" type="text" autocomplete="off" spellcheck="false"
+              class="input validator w-full font-mono uppercase tracking-[0.3em]"
+              placeholder="3f9a1c7e" required pattern="[0-9A-Fa-f]{8}" minlength="8" maxlength="8"
+              title="Eight characters, 0–9 and a–f" aria-describedby="invite-hint">
+            <p id="invite-hint" class="validator-hint mt-0 text-xs">Eight characters (0&ndash;9, a&ndash;f), as sent by your opponent.</p>
+          </fieldset>
+          <button type="submit" id="join-btn" class="btn btn-primary mt-4 w-full sm:w-auto sm:px-10" disabled>Join</button>
+        </form>
+        <p class="mt-4 max-w-md text-sm text-base-content/70">Got a link instead? Open it and the code fills itself in.</p>
+      </section>
+
+      <!-- ---------- 8a. Guest: finding the table ---------- -->
+      <section data-panel="guest-finding" aria-labelledby="t-finding" aria-busy="true" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div class="min-w-0">
+            <h1 id="t-finding" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Finding the table&hellip;</h1>
+            <p class="mt-2 flex items-center gap-2 text-sm text-base-content/80" role="status">
+              <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+              Looking up code <span class="font-mono tracking-[0.2em]" id="finding-code">3F9A1C7E</span>
+            </p>
+          </div>
+        </div>
+        <div class="mt-10 max-w-lg border-t border-base-content/20" aria-hidden="true">
+          <div class="flex items-center gap-4 border-b border-base-300 py-5">
+            <div class="skeleton size-12 shrink-0 rounded-full"></div>
+            <div class="flex flex-1 flex-col gap-2"><div class="skeleton h-5 w-44"></div><div class="skeleton h-3 w-24"></div></div>
+          </div>
+          <div class="flex justify-between border-b border-base-300 py-4"><div class="skeleton h-4 w-20"></div><div class="skeleton h-4 w-32"></div></div>
+          <div class="flex justify-between border-b border-base-300 py-4"><div class="skeleton h-4 w-24"></div><div class="skeleton h-4 w-28"></div></div>
+          <div class="flex justify-between border-b border-base-300 py-4"><div class="skeleton h-4 w-16"></div><div class="skeleton h-4 w-20"></div></div>
+        </div>
+      </section>
+
+      <!-- ---------- 6 / 7 / 8b. Guest: the host's table ---------- -->
+      <section data-panel="guest-table" aria-labelledby="t-table" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div class="min-w-0">
+            <h1 id="t-table" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">A seat is waiting for you</h1>
+            <p class="mt-2 text-sm text-base-content/80">Table <span class="font-mono tracking-[0.2em]">3F9A1C7E</span> &middot; invited 4 min ago</p>
+          </div>
+        </div>
+
+        <form id="seat-form" action="play.html" class="mt-10 max-w-lg">
+          <input type="hidden" name="code" value="3f9a1c7e">
+          <div class="flex items-center gap-4 border-y border-base-content/20 py-5">
+            <span class="avatar avatar-placeholder">
+              <span class="w-12 rounded-full bg-base-300 text-base-content"><span class="text-sm font-semibold">CM</span></span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-display text-2xl font-semibold leading-tight">Ciar&aacute;n Mac Giolla</p>
+              <p class="text-sm text-base-content/70">Host &middot; rated <span class="tabular-nums">2,091</span></p>
+            </div>
+          </div>
+          <dl class="text-sm">
+            <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Board</dt><dd class="text-right">Copenhagen 11&times;11</dd></div>
+            <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">You play</dt><dd class="text-right">Attackers (ebony) &middot; you move first</dd></div>
+            <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Game</dt><dd class="text-right"><span class="badge badge-sm badge-outline">Rated</span></dd></div>
+            <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Time control</dt><dd class="text-right tabular-nums">Rapid &middot; 15 min + 10 s</dd></div>
+            <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Invite expires</dt><dd class="text-right">in <span class="tabular-nums">54</span> min</dd></div>
+          </dl>
+
+          <!-- 6. Take your seat -->
+          <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" data-only="guest-link">
+            <button type="submit" class="btn btn-primary sm:px-10"><i data-lucide="armchair" class="size-4" aria-hidden="true"></i>Take your seat</button>
+            <a href="lounge.html" class="link link-hover text-sm">Not now, back to the lounge</a>
+          </div>
+
+          <!-- 7. Rated, signed out -->
+          <div class="mt-8" data-only="guest-rated">
+            <div role="alert" class="alert alert-vertical items-start border-base-300 bg-base-200 text-left sm:alert-horizontal">
+              <i data-lucide="scale" class="size-5 text-accent" aria-hidden="true"></i>
+              <div>
+                <h2 class="font-semibold">This is a rated game.</h2>
+                <p class="text-sm text-base-content/80">Sign in to have it count toward your rating. As a guest you can still play; the result won&rsquo;t be recorded on the ladder.</p>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-primary" onclick="signInModal.showModal()"><i data-lucide="log-in" class="size-4" aria-hidden="true"></i>Sign in</button>
+              <button type="button" class="btn btn-sm btn-outline" id="continue-guest">Continue as guest</button>
+            </div>
+          </div>
+
+          <!-- 8b. Taking your seat -->
+          <div class="mt-8" data-only="guest-seating">
+            <button type="button" class="btn btn-primary sm:px-10" disabled aria-disabled="true">
+              <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>Taking your seat&hellip;
+            </button>
+            <p class="mt-3 text-sm text-base-content/70" role="status">Telling Ciar&aacute;n you&rsquo;ve arrived. The board opens in a moment.</p>
+          </div>
+        </form>
+      </section>
+
+      <!-- ---------- 9a. Error: not found ---------- -->
+      <section data-panel="guest-notfound" aria-labelledby="t-notfound" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div class="min-w-0">
+            <h1 id="t-notfound" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">No waiting game found with that code.</h1>
+          </div>
+        </div>
+        <div role="alert" class="alert alert-soft alert-error mt-8 max-w-lg">
+          <i data-lucide="circle-alert" class="size-5" aria-hidden="true"></i>
+          <span>Code <span class="font-mono tracking-[0.2em]" id="notfound-code">00000000</span> doesn&rsquo;t match an open table.</span>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">It may have been mistyped, cancelled by the host, or already taken by someone else. Ask your host for a fresh code, or check the one you have: eight characters, 0&ndash;9 and a&ndash;f.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button type="button" class="btn btn-sm btn-primary" data-goto="guest-code"><i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i>Try another code</button>
+          <a href="lounge.html" class="link link-hover text-sm">Back to the lounge</a>
+        </div>
+      </section>
+
+      <!-- ---------- 9b. Error: expired ---------- -->
+      <section data-panel="guest-expired" aria-labelledby="t-expired" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div class="min-w-0">
+            <h1 id="t-expired" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">This invite has expired</h1>
+          </div>
+        </div>
+        <div role="alert" class="alert alert-soft alert-warning mt-8 max-w-lg">
+          <i data-lucide="calendar-x-2" class="size-5" aria-hidden="true"></i>
+          <span>Ingrid Sol&aacute;s&rsquo;s table <span class="font-mono tracking-[0.2em]">DEADBEEF</span> closed at 20:12 UTC.</span>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">Invites stay open for an hour. Ask Ingrid to set a new table and send you the fresh code, or find a game in the lounge in the meantime.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a href="lounge.html" class="btn btn-sm btn-primary">Back to the lounge</a>
+          <button type="button" class="btn btn-sm btn-ghost" data-goto="guest-code">Enter a different code</button>
+        </div>
+      </section>
+
+      <!-- ---------- 10. Notice: incoming match ---------- -->
+      <section data-panel="notice-match" aria-labelledby="t-notice" hidden>
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+          <div class="min-w-0">
+            <h1 id="t-notice" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">A match notice</h1>
+            <p class="mt-2 text-sm text-base-content/80">Shown anywhere in the house while you&rsquo;re open to matches</p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-lg leading-relaxed text-base-content/80">When a member opens a table that suits your settings, a notice appears in the corner of the screen. It names the board and terms; the details show who set it and which side is free. Nothing starts until you accept.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline" id="show-notice"><i data-lucide="bell" class="size-4" aria-hidden="true"></i>Show the notice again</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="matchModal.showModal()">Open match details</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== Aside (right) ===================== -->
+    <div class="min-w-0 lg:col-span-5 lg:border-l lg:border-(--color-base-300) lg:pl-10">
+
+      <!-- Host terms -->
+      <aside data-aside="host" aria-labelledby="terms-title">
+        <h2 id="terms-title" class="font-display text-2xl font-semibold">Terms of the table</h2>
+        <p class="text-xs text-base-content/70">Set when you created the game</p>
+        <figure class="mt-6">
+          <div class="mx-auto w-full max-w-[18rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]" id="board-host"></div>
+          <figcaption class="mx-auto mt-3 max-w-[18rem] text-xs italic text-base-content/70">Fig. 1 &mdash; Copenhagen, opening position. You hold the bone pieces and the king on the throne, f6.</figcaption>
+        </figure>
+        <dl class="mt-8 border-t border-base-content/20 text-sm">
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Board</dt><dd class="text-right">Copenhagen 11&times;11</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Your side</dt><dd class="text-right">Defenders (bone) and king</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Game</dt><dd class="text-right"><span class="badge badge-sm badge-outline">Rated</span></dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Time control</dt><dd class="text-right tabular-nums">Blitz &middot; 5 min + 3 s</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3" data-only="host-waiting">
+            <dt class="text-base-content/70">Invite expires</dt>
+            <dd class="text-right">in <span class="countdown tabular-nums"><span id="expiry-min" style="--value:58;" aria-live="polite" aria-label="58">58</span></span> min <span class="text-base-content/60">(21:42 UTC)</span></dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3" data-only="host-searching host-interested host-none">
+            <dt class="text-base-content/70">Rating range</dt><dd class="text-right tabular-nums">1,950&ndash;2,350</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <!-- Guest board -->
+      <aside data-aside="guest-board" aria-label="The board you'll play on" hidden>
+        <figure>
+          <div class="mx-auto w-full max-w-[24rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]" id="board-guest"></div>
+          <figcaption class="mx-auto mt-3 max-w-[24rem] text-xs italic text-base-content/70">Fig. 3 &mdash; Copenhagen, opening position. You command the ebony attackers on the edges; Ciar&aacute;n keeps the king.</figcaption>
+        </figure>
+      </aside>
+
+      <!-- Help -->
+      <aside data-aside="help" aria-labelledby="help-title" hidden>
+        <h2 id="help-title" class="font-display text-2xl font-semibold">How invitations work</h2>
+        <ul class="mt-6 border-t border-base-content/20 text-sm leading-relaxed">
+          <li class="flex gap-3 border-b border-base-300 py-4"><i data-lucide="ticket" class="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true"></i><span>Your host creates a table and sends a code or a link. The link carries the code, so there&rsquo;s nothing to type.</span></li>
+          <li class="flex gap-3 border-b border-base-300 py-4"><i data-lucide="clock" class="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true"></i><span>A code is good for one hour and one guest. Once someone sits down, it stops working.</span></li>
+          <li class="flex gap-3 border-b border-base-300 py-4"><i data-lucide="user-round" class="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true"></i><span>No account needed. Guests play under a name of their choosing.</span></li>
+          <li class="flex gap-3 border-b border-base-300 py-4"><i data-lucide="trophy" class="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true"></i><span>Rated games count toward your rating only when you&rsquo;re signed in.</span></li>
+        </ul>
+      </aside>
+
+      <!-- Notice explainer -->
+      <aside data-aside="notice" aria-labelledby="notice-aside-title" hidden>
+        <h2 id="notice-aside-title" class="font-display text-2xl font-semibold">What the notice tells you</h2>
+        <dl class="mt-6 border-t border-base-content/20 text-sm">
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Heading</dt><dd class="text-right">The board</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Line beneath</dt><dd class="text-right">Speed, time, rated or casual</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">In the details</dt><dd class="text-right">Creator&rsquo;s rating, free side</dd></div>
+        </dl>
+        <p class="mt-4 text-sm text-base-content/70">Turn notices off in <a href="settings.html" class="link">Settings</a>.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">A clubroom for Hnefatafl and its regional variants. Played in the browser, nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="invite.html#guest-code" class="link link-hover" data-goto="guest-code">Join by code</a>
+    <a href="index.html#catalogue" class="link link-hover">Boards</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="index.html#membership" class="link link-hover">Membership</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<!-- ============ Toasts ============ -->
+<div id="toaster" class="toast toast-end toast-bottom z-40 max-w-[calc(100%-2rem)]">
+  <!-- Incoming match notice (state 10) -->
+  <div id="match-toast" role="status" class="alert alert-vertical w-full max-w-sm items-start border-base-300 bg-base-100 text-left shadow-md sm:alert-horizontal" hidden>
+    <i data-lucide="bell" class="size-5 text-accent" aria-hidden="true"></i>
+    <div class="min-w-0">
+      <h2 class="font-semibold">Copenhagen match available</h2>
+      <p class="text-xs text-base-content/70">Blitz 5 min &middot; Rated</p>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-sm btn-ghost" id="dismiss-match">Dismiss</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="matchModal.showModal()">View details</button>
+    </div>
+  </div>
+</div>
+<div id="tpl-copied" hidden>
+  <div role="status" class="alert alert-success"><i data-lucide="check" class="size-4" aria-hidden="true"></i><span data-msg>Link copied</span></div>
+</div>
+
+<!-- ============ Match details dialog ============ -->
+<dialog id="matchModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="match-title">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close"><i data-lucide="x" class="size-4" aria-hidden="true"></i></button>
+    </form>
+    <h3 id="match-title" class="font-display text-3xl font-semibold">Match details</h3>
+    <dl class="mt-4 border-t border-base-content/20 text-sm">
+      <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Variant</dt><dd class="text-right">Copenhagen 11&times;11</dd></div>
+      <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Type</dt><dd class="text-right">Blitz 5 min &middot; Rated</dd></div>
+      <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Creator rating</dt><dd class="text-right tabular-nums">2,036</dd></div>
+      <div class="flex items-baseline justify-between gap-4 border-b border-base-300 py-3"><dt class="text-base-content/70">Side available</dt><dd class="text-right">Attackers (ebony), moves first</dd></div>
+    </dl>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm btn-ghost" id="decline-match">Decline</button></form>
+      <a href="play.html" class="btn btn-sm btn-primary">Accept</a>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Sign in dialog ============ -->
+<dialog id="signInModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="signin-title">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close"><i data-lucide="x" class="size-4" aria-hidden="true"></i></button>
+    </form>
+    <h3 id="signin-title" class="font-display text-3xl font-semibold">Sign in</h3>
+    <form id="signin-form" class="mt-4 flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <legend class="sr-only">Account details</legend>
+        <label class="label" for="si-email">Email</label>
+        <input id="si-email" name="email" type="email" class="input validator w-full" autocomplete="email" required placeholder="you@example.com">
+        <p class="validator-hint hidden">Enter the email you registered with.</p>
+        <label class="label mt-2" for="si-password">Password</label>
+        <input id="si-password" name="password" type="password" class="input validator w-full" autocomplete="current-password" required minlength="8">
+        <p class="validator-hint hidden">At least eight characters.</p>
+      </fieldset>
+      <p class="text-sm text-base-content/70" role="status" aria-live="polite">You&rsquo;ll come straight back to this table. New here? The same form creates your account.</p>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="signInModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Continue</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script src="assets/board.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(function () {
+  var CODE = '3F9A1C7E';
+  var LINK = 'https://taflhouse.com/join/3f9a1c7e';
+
+  /* Which panel / aside each preview state shows, and whether the viewer is signed in. */
+  var STATES = {
+    'host-waiting':    { panel: 'host-waiting',   aside: 'host',        signedIn: true },
+    'host-searching':  { panel: 'host-searching', aside: 'host',        signedIn: true },
+    'host-interested': { panel: 'host-interested',aside: 'host',        signedIn: true },
+    'host-none':       { panel: 'host-none',      aside: 'host',        signedIn: true },
+    'guest-code':      { panel: 'guest-code',     aside: 'help',        signedIn: false },
+    'guest-finding':   { panel: 'guest-finding',  aside: 'help',        signedIn: false },
+    'guest-link':      { panel: 'guest-table',    aside: 'guest-board', signedIn: true },
+    'guest-rated':     { panel: 'guest-table',    aside: 'guest-board', signedIn: false },
+    'guest-seating':   { panel: 'guest-table',    aside: 'guest-board', signedIn: true },
+    'guest-notfound':  { panel: 'guest-notfound', aside: 'help',        signedIn: false },
+    'guest-expired':   { panel: 'guest-expired',  aside: 'help',        signedIn: false },
+    'notice-match':    { panel: 'notice-match',   aside: 'notice',      signedIn: true }
+  };
+
+  var select = document.getElementById('state-select');
+  var signedInToggle = document.getElementById('preview-signed-in');
+  var current = 'host-waiting';
+  var elapsedTimer = null, elapsed = 0, seatTimer = null;
+
+  function setSignedIn(on) {
+    document.getElementById('account-signed-in').hidden = !on;
+    document.getElementById('account-signed-out').hidden = on;
+  }
+
+  function show(state, opts) {
+    if (!STATES[state]) state = 'host-waiting';
+    current = state;
+    var s = STATES[state];
+    select.value = state;
+    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== s.panel; });
+    document.querySelectorAll('[data-aside]').forEach(function (a) { a.hidden = a.getAttribute('data-aside') !== s.aside; });
+    document.querySelectorAll('[data-only]').forEach(function (n) { n.hidden = n.getAttribute('data-only').split(' ').indexOf(state) === -1; });
+
+    var signedIn = state === 'guest-code' ? signedInToggle.checked : s.signedIn;
+    setSignedIn(signedIn);
+    document.getElementById('name-field').hidden = signedIn;
+    updateJoin();
+
+    document.getElementById('match-toast').hidden = state !== 'notice-match';
+
+    clearInterval(elapsedTimer);
+    if (state === 'host-searching') {
+      if (!(opts && opts.keep)) elapsed = 0;
+      renderElapsed();
+      elapsedTimer = setInterval(function () { elapsed++; renderElapsed(); }, 1000);
+    }
+    clearTimeout(seatTimer);
+    if (state === 'guest-seating') {
+      seatTimer = setTimeout(function () { toast('Seat taken. In the live app the board opens now.'); }, 2200);
+    }
+    try { history.replaceState(null, '', '#' + state); } catch (e) {}
+  }
+
+  function renderElapsed() {
+    var m = Math.floor(elapsed / 60), sec = elapsed % 60;
+    document.getElementById('elapsed').textContent = m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  select.addEventListener('change', function () { show(select.value); });
+  signedInToggle.addEventListener('change', function () { show('guest-code'); });
+  document.querySelectorAll('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); show(b.getAttribute('data-goto')); window.scrollTo({ top: 0 }); });
+  });
+
+  /* Toasts */
+  var toaster = document.getElementById('toaster');
+  function toast(msg) {
+    var n = document.getElementById('tpl-copied').firstElementChild.cloneNode(true);
+    n.querySelector('[data-msg]').textContent = msg;
+    toaster.appendChild(n);
+    setTimeout(function () { n.remove(); }, 2600);
+  }
+
+  /* Copy / share */
+  function copyLink() {
+    function done() { toast('Link copied'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(LINK).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var f = document.getElementById('invite-link');
+      try { f.select(); document.execCommand('copy'); done(); } catch (e) { toast('Select the link and copy it by hand'); }
+    }
+  }
+  document.querySelectorAll('[data-copy-link]').forEach(function (b) { b.addEventListener('click', copyLink); });
+  var shareBtn = document.getElementById('share-btn');
+  if (!navigator.share) document.getElementById('share-note').hidden = false;
+  shareBtn.addEventListener('click', function () {
+    if (navigator.share) {
+      navigator.share({ title: 'A table at Taflhouse', text: 'Join my Copenhagen game. Code ' + CODE, url: LINK }).catch(function () {});
+    } else { copyLink(); }
+  });
+
+  document.querySelectorAll('[data-cancel-table]').forEach(function (b) {
+    b.addEventListener('click', function () { toast('Table cancelled. The code no longer works.'); });
+  });
+  document.getElementById('keep-searching').addEventListener('click', function () { show('host-searching'); });
+
+  /* Join form: enable when filled; route sample codes */
+  var form = document.getElementById('join-form');
+  var nameIn = document.getElementById('guest-name');
+  var codeIn = document.getElementById('invite-code');
+  var joinBtn = document.getElementById('join-btn');
+  function updateJoin() {
+    var nameOk = document.getElementById('name-field').hidden || nameIn.value.trim().length >= 2;
+    joinBtn.disabled = !(nameOk && /^[0-9A-Fa-f]{8}$/.test(codeIn.value));
+  }
+  nameIn.addEventListener('input', updateJoin);
+  codeIn.addEventListener('input', updateJoin);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (joinBtn.disabled) return;
+    var code = codeIn.value.toLowerCase();
+    document.getElementById('finding-code').textContent = code.toUpperCase();
+    document.getElementById('notfound-code').textContent = code.toUpperCase();
+    show('guest-finding');
+    setTimeout(function () {
+      if (current !== 'guest-finding') return;
+      if (code === '00000000') show('guest-notfound');
+      else if (code === 'deadbeef') show('guest-expired');
+      else show(document.getElementById('name-field').hidden ? 'guest-link' : 'guest-rated');
+    }, 1600);
+  });
+
+  document.getElementById('seat-form').addEventListener('submit', function (e) { e.preventDefault(); show('guest-seating'); });
+  document.getElementById('continue-guest').addEventListener('click', function () { show('guest-seating'); });
+  document.getElementById('signin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!this.checkValidity()) { this.reportValidity(); return; }
+    signInModal.close();
+    if (current === 'guest-rated') show('guest-link');
+    toast('Signed in as Signe Holmqvist');
+  });
+  document.getElementById('sign-out').addEventListener('click', function () { setSignedIn(false); document.getElementById('account-menu').hidePopover(); });
+
+  /* Match notice */
+  document.getElementById('dismiss-match').addEventListener('click', function () { document.getElementById('match-toast').hidden = true; });
+  document.getElementById('show-notice').addEventListener('click', function () { document.getElementById('match-toast').hidden = false; });
+  document.getElementById('decline-match').addEventListener('click', function () { document.getElementById('match-toast').hidden = true; });
+
+  /* Invite code cells */
+  var cells = document.getElementById('code-cells');
+  CODE.split('').forEach(function (ch, i) {
+    var s = document.createElement('span');
+    s.className = 'py-2 text-center font-mono text-3xl font-medium sm:text-5xl' + (i < 7 ? ' border-r border-base-300' : '');
+    s.textContent = ch;
+    cells.appendChild(s);
+  });
+
+  /* Decorative QR-like grid (seeded from the code; not a scannable QR) */
+  (function () {
+    var N = 25, seed = parseInt(CODE, 16) || 1;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + N + ' ' + N);
+    svg.setAttribute('class', 'block h-auto w-full fill-[#1c140d]'); // fixed: QR codes must stay dark-on-light to scan
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('focusable', 'false');
+    function inFinder(r, c) {
+      return [[0, 0], [0, N - 7], [N - 7, 0]].some(function (o) { return r >= o[0] - 1 && r <= o[0] + 7 && c >= o[1] - 1 && c <= o[1] + 7; });
+    }
+    function rect(x, y, w, h) {
+      var n = document.createElementNS(NS, 'rect');
+      n.setAttribute('x', x); n.setAttribute('y', y); n.setAttribute('width', w); n.setAttribute('height', h);
+      svg.appendChild(n);
+    }
+    [[0, 0], [0, N - 7], [N - 7, 0]].forEach(function (o) {
+      var y = o[0], x = o[1];
+      rect(x, y, 7, 1); rect(x, y + 6, 7, 1); rect(x, y, 1, 7); rect(x + 6, y, 1, 7); rect(x + 2, y + 2, 3, 3);
+    });
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      if (inFinder(r, c)) continue;
+      var on = (r === 6 || c === 6) ? ((r + c) % 2 === 0) : rnd() > 0.52;
+      if (on) rect(c, r, 1, 1);
+    }
+    document.getElementById('qr').appendChild(svg);
+  })();
+
+  /* Boards */
+  Tafl.render(document.getElementById('board-host'), {
+    layout: Tafl.layouts.copenhagen, coords: false,
+    title: 'Copenhagen Hnefatafl, 11 by 11, opening position',
+    desc: 'Twenty-four ebony attackers on the edges; twelve bone defenders around the king on the central throne, f6. You play the defenders.'
+  });
+  Tafl.render(document.getElementById('board-guest'), {
+    layout: Tafl.layouts.copenhagen, coords: true,
+    title: 'Copenhagen Hnefatafl, 11 by 11, opening position',
+    desc: 'You play the twenty-four ebony attackers in T-shaped groups on each edge. Your host plays the twelve bone defenders and the king on f6.'
+  });
+
+  /* Expiry countdown: minutes tick down */
+  var mins = 58, expiry = document.getElementById('expiry-min');
+  setInterval(function () {
+    if (mins <= 1) return;
+    mins--;
+    expiry.style.setProperty('--value', mins);
+    expiry.setAttribute('aria-label', String(mins));
+    expiry.textContent = mins;
+  }, 60000);
+
+  Tafl.initTheme();
+  lucide.createIcons();
+
+  var initial = (location.hash || '').replace('#', '');
+  // Arriving from the lounge or landing join form (invite.html?code=…) lands on the guest's view.
+  var linked = new URLSearchParams(location.search).get('code');
+  if (!STATES[initial] && linked) {
+    initial = /^0{8}$/.test(linked) ? 'guest-notfound' : /^deadbeef$/i.test(linked) ? 'guest-expired' : 'guest-link';
+  }
+  show(STATES[initial] ? initial : 'host-waiting');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+  :where(:root),
+  [data-theme="taflclub-light"] {
+    color-scheme: light;
+    --color-base-100: oklch(97.6% 0.012 85);
+    --color-base-200: oklch(94.6% 0.018 82);
+    --color-base-300: oklch(89% 0.026 78);
+    --color-base-content: oklch(25% 0.022 55);
+    --color-primary: oklch(37% 0.06 162);
+    --color-primary-content: oklch(97% 0.012 85);
+    --color-secondary: oklch(38% 0.05 52);
+    --color-secondary-content: oklch(96% 0.014 85);
+    --color-accent: oklch(70% 0.11 80);
+    --color-accent-content: oklch(24% 0.04 70);
+    --color-neutral: oklch(27% 0.036 162);
+    --color-neutral-content: oklch(94% 0.02 85);
+    --color-info: oklch(48% 0.07 235);
+    --color-info-content: oklch(97% 0.01 235);
+    --color-success: oklch(46% 0.08 150);
+    --color-success-content: oklch(97% 0.01 150);
+    --color-warning: oklch(74% 0.12 75);
+    --color-warning-content: oklch(24% 0.04 70);
+    --color-error: oklch(50% 0.14 28);
+    --color-error-content: oklch(97% 0.01 28);
+    --radius-selector: 0.25rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }
+  :root:has(input.theme-controller[value="taflclub-dark"]:checked),
+  [data-theme="taflclub-dark"] {
+    color-scheme: dark;
+    --color-base-100: oklch(19.5% 0.013 58);
+    --color-base-200: oklch(16.5% 0.012 58);
+    --color-base-300: oklch(28% 0.017 60);
+    --color-base-content: oklch(90% 0.022 85);
+    --color-primary: oklch(70% 0.065 162);
+    --color-primary-content: oklch(18% 0.025 162);
+    --color-secondary: oklch(31% 0.04 48);
+    --color-secondary-content: oklch(92% 0.02 85);
+    --color-accent: oklch(77% 0.095 80);
+    --color-accent-content: oklch(22% 0.04 70);
+    --color-neutral: oklch(13.5% 0.018 165);
+    --color-neutral-content: oklch(90% 0.022 85);
+    --color-info: oklch(72% 0.07 235);
+    --color-info-content: oklch(20% 0.03 235);
+    --color-success: oklch(72% 0.09 150);
+    --color-success-content: oklch(20% 0.03 150);
+    --color-warning: oklch(80% 0.11 80);
+    --color-warning-content: oklch(22% 0.04 70);
+    --color-error: oklch(68% 0.13 28);
+    --color-error-content: oklch(20% 0.04 28);
+    --radius-selector: 0.25rem;
+    --radius-field: 0.25rem;
+    --radius-box: 0.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }

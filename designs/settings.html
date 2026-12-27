@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Taflhouse</title>
+<meta name="description" content="Your seat at Taflhouse: profile, the look of the room and the board, how you like to play, notifications and account.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/board.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+
+      <!-- Member: account dropdown -->
+      <div data-member>
+        <button class="btn btn-sm btn-ghost gap-2 px-1.5" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Account menu for Signe Holmqvist">
+          <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-content" data-initials>SH</span>
+          <span class="hidden text-sm tabular-nums text-base-content/80 sm:inline">2,148</span>
+        </button>
+        <ul class="dropdown dropdown-end menu z-10 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+          <li class="menu-title">
+            <span class="block font-display text-xl font-semibold normal-case text-base-content" data-display-name>Signe Holmqvist</span>
+            <span class="block text-xs font-normal text-base-content/70">Rating <span class="tabular-nums">2,148</span> &middot; provisional</span>
+          </li>
+          <li><a href="lounge.html#your-games"><i data-lucide="swords" class="size-4" aria-hidden="true"></i>Your games</a></li>
+          <li><a href="#profile"><i data-lucide="user-round" class="size-4" aria-hidden="true"></i>Profile</a></li>
+          <li><a href="settings.html" class="menu-active" aria-current="page"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+          <li><button type="button" data-action="sign-out"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</button></li>
+        </ul>
+      </div>
+      <!-- Guest: sign in -->
+      <button class="btn btn-sm btn-ghost hidden" data-guest onclick="signInModal.showModal()">Sign in</button>
+
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu">Menu</button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+        <li><a href="settings.html" class="menu-active" aria-current="page">Settings</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============ Page head ============ -->
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-10 pb-6 sm:px-6 sm:pt-14 lg:grid-cols-12 lg:items-end lg:px-8">
+    <div class="lg:col-span-8">
+      <h1 class="font-display text-5xl font-semibold leading-none tracking-tight sm:text-6xl">Settings</h1>
+      <p class="mt-3 max-w-xl text-base-content/80" data-member>Your seat at the club: how you appear on the ladder, how the room and the board look, and how you like to play.</p>
+      <p class="mt-3 max-w-xl text-base-content/80 hidden" data-guest>You&rsquo;re a guest tonight. The look of the board and your play defaults are kept on this device.</p>
+    </div>
+    <div class="lg:col-span-4 lg:justify-self-end">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border border-dashed border-base-300 px-3 py-2 text-xs">
+        <span id="preview-label" class="font-medium uppercase tracking-[0.14em] text-base-content/70">Preview state</span>
+        <div class="join" role="group" aria-labelledby="preview-label">
+          <input class="join-item btn btn-xs" type="radio" name="preview-who" value="member" aria-label="Member" checked>
+          <input class="join-item btn btn-xs" type="radio" name="preview-who" value="guest" aria-label="Guest">
+        </div>
+        <label class="sr-only" for="preview-push">Move notifications state</label>
+        <select id="preview-push" class="select select-xs w-auto">
+          <option value="default">Push: not enabled</option>
+          <option value="granted">Push: enabled</option>
+          <option value="denied">Push: blocked</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Mobile section index ============ -->
+  <nav class="sticky top-0 z-10 border-y border-base-300 bg-base-100 lg:hidden" aria-label="Settings sections">
+    <ul class="menu menu-horizontal menu-sm w-full flex-nowrap [--menu-active-bg:var(--color-base-200)]! [--menu-active-fg:var(--color-base-content)]! gap-1 overflow-x-auto px-2" data-index>
+      <li><a href="#profile" data-target="profile"><span class="font-mono text-xs opacity-70">f6</span>Profile</a></li>
+      <li><a href="#appearance" data-target="appearance"><span class="font-mono text-xs opacity-70">f11</span>Appearance</a></li>
+      <li><a href="#play" data-target="play"><span class="font-mono text-xs opacity-70">a6</span>Play</a></li>
+      <li><a href="#notifications" data-target="notifications"><span class="font-mono text-xs opacity-70">k6</span>Notifications</a></li>
+      <li><a href="#account" data-target="account"><span class="font-mono text-xs opacity-70">k1</span>Account</a></li>
+    </ul>
+  </nav>
+
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 pb-20 sm:px-6 lg:grid-cols-12 lg:px-8">
+
+    <!-- ============ Desktop section index ============ -->
+    <aside class="hidden lg:col-span-3 lg:block">
+      <div class="sticky top-6 border-t border-base-content/20 pt-4">
+        <nav aria-label="Settings sections">
+          <ul class="menu w-full p-0 [--menu-active-bg:var(--color-base-200)]! [--menu-active-fg:var(--color-base-content)]!" data-index>
+            <li><a href="#profile" data-target="profile"><span class="inline-flex h-6 min-w-9 items-center justify-center border border-accent px-1 font-mono text-xs">f6</span>Profile</a></li>
+            <li><a href="#appearance" data-target="appearance"><span class="inline-flex h-6 min-w-9 items-center justify-center border border-accent px-1 font-mono text-xs">f11</span>Appearance</a></li>
+            <li><a href="#play" data-target="play"><span class="inline-flex h-6 min-w-9 items-center justify-center border border-accent px-1 font-mono text-xs">a6</span>Play</a></li>
+            <li><a href="#notifications" data-target="notifications"><span class="inline-flex h-6 min-w-9 items-center justify-center border border-accent px-1 font-mono text-xs">k6</span>Notifications</a></li>
+            <li><a href="#account" data-target="account"><span class="inline-flex h-6 min-w-9 items-center justify-center border border-accent px-1 font-mono text-xs">k1</span>Account</a></li>
+          </ul>
+        </nav>
+        <figure class="mt-8">
+          <div class="mx-auto w-full max-w-[13rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_18px_36px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+            <div id="wayfinder" aria-hidden="true"></div>
+          </div>
+          <figcaption class="mt-3 text-xs italic leading-relaxed text-base-content/70">
+            <span class="not-italic font-medium">Fig. 1</span> The settings set out on the board: you on the throne, preferences on three edges, the way out at a corner.
+          </figcaption>
+        </figure>
+      </div>
+    </aside>
+
+    <div class="min-w-0 lg:col-span-9">
+
+      <!-- ===================================================== -->
+      <!-- f6 / Profile -->
+      <!-- ===================================================== -->
+      <section id="profile" aria-labelledby="profile-title" class="scroll-mt-16 border-t border-base-content/20 pt-8 lg:scroll-mt-6">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+          <div>
+            <h2 id="profile-title" class="font-display text-4xl font-semibold leading-tight">Profile</h2>
+            <p class="mt-1 text-sm text-base-content/70" data-member>How other members see you. Saved to your account when you press Save.</p>
+            <p class="mt-1 hidden text-sm text-base-content/70" data-guest>A name and a record need a membership.</p>
+          </div>
+        </div>
+
+        <!-- Member profile -->
+        <div data-member class="mt-8 grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
+          <form id="profile-form" class="min-w-0" novalidate>
+            <div class="flex items-center gap-4 border-b border-base-300 pb-6">
+              <div class="avatar avatar-placeholder">
+                <div class="w-16 rounded-full bg-secondary text-secondary-content"><span class="font-display text-2xl font-semibold" data-initials>SH</span></div>
+              </div>
+              <div class="min-w-0">
+                <p class="truncate font-display text-2xl font-semibold" data-display-name>Signe Holmqvist</p>
+                <a href="#profile" class="link inline-flex items-center gap-1 text-sm" data-action="public-page">View your public page <i data-lucide="external-link" class="size-3.5" aria-hidden="true"></i></a>
+              </div>
+            </div>
+
+            <fieldset class="fieldset gap-1 border-b border-base-300 py-5">
+              <label class="label text-sm font-medium text-base-content" for="pf-username">Username</label>
+              <label class="input w-full max-w-sm" id="pf-username-wrap">
+                <span class="text-base-content/60" aria-hidden="true">@</span>
+                <input id="pf-username" name="username" type="text" class="grow" value="signe" autocomplete="username" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]{3,20}" aria-describedby="pf-username-help pf-username-error">
+              </label>
+              <p id="pf-username-error" class="hidden items-center gap-1.5 text-sm text-error" role="alert"><i data-lucide="circle-slash" class="size-4" aria-hidden="true"></i><span>That username is taken. Try another.</span></p>
+              <p id="pf-username-help" class="text-xs leading-relaxed text-base-content/70">Unique across the club. 3&ndash;20 letters, numbers, hyphens or underscores. Your public page lives at <span class="font-mono" data-public-url>taflhouse.com/u/signe</span>.</p>
+            </fieldset>
+
+            <fieldset class="fieldset gap-1 border-b border-base-300 py-5">
+              <label class="label text-sm font-medium text-base-content" for="pf-display">Display name</label>
+              <input id="pf-display" name="display" type="text" class="input w-full max-w-sm" value="Signe Holmqvist" autocomplete="name" maxlength="40" aria-describedby="pf-display-help">
+              <p id="pf-display-help" class="text-xs leading-relaxed text-base-content/70">Shown on the board, in the lounge and on fixture lists. Leave blank to use your username.</p>
+            </fieldset>
+
+            <div class="flex flex-wrap items-center gap-3 pt-5">
+              <button type="submit" id="pf-save" class="btn btn-sm btn-primary min-w-28" disabled>Save profile</button>
+              <button type="button" id="pf-cancel" class="btn btn-sm btn-ghost" disabled>Cancel</button>
+              <p id="pf-status" class="text-sm text-base-content/70" role="status" aria-live="polite">No changes.</p>
+            </div>
+          </form>
+
+          <!-- Read-only record -->
+          <aside aria-labelledby="record-title" class="xl:border-l xl:border-base-300 xl:pl-8">
+            <h3 id="record-title" class="font-display text-2xl font-semibold">Your record</h3>
+            <p class="text-xs text-base-content/70">Kept by the club. Not editable. Sample figures.</p>
+            <dl class="mt-4 border-t border-base-content/20">
+              <div class="border-b border-base-300 py-4">
+                <dt class="flex items-center gap-2 text-sm text-base-content/70">
+                  Rating
+                  <span class="tooltip tooltip-left sm:tooltip-top" data-tip="Play more rated games to settle your rating">
+                    <button type="button" class="badge badge-sm badge-outline gap-1" aria-describedby="prov-note">Provisional <i data-lucide="circle-help" class="size-3" aria-hidden="true"></i></button>
+                  </span>
+                </dt>
+                <dd class="font-display text-4xl font-semibold tabular-nums">2,148</dd>
+                <p id="prov-note" class="sr-only">Play more rated games to settle your rating.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-3 border-b border-base-300 py-4 xl:grid-cols-1">
+                <div>
+                  <dt class="text-xs text-base-content/70">Rated games</dt>
+                  <dd class="font-display text-3xl font-semibold tabular-nums">14</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-base-content/70">Games played</dt>
+                  <dd class="font-display text-3xl font-semibold tabular-nums">63</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-base-content/70">Win rate</dt>
+                  <dd class="font-display text-3xl font-semibold tabular-nums">57%</dd>
+                </div>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <!-- Guest prompt (replaces profile) -->
+        <div data-guest class="mt-8 hidden border-y border-base-300 bg-base-200 px-5 py-8 sm:px-8">
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <div class="avatar avatar-placeholder">
+              <div class="w-14 rounded-full bg-base-300 text-base-content"><i data-lucide="user-round" class="size-6" aria-hidden="true"></i></div>
+            </div>
+            <div class="max-w-xl">
+              <h3 class="font-display text-3xl font-semibold">You&rsquo;re playing as a guest</h3>
+              <p class="mt-2 leading-relaxed text-base-content/80">Every board is open to you, and the room and play settings below are kept on this device. A membership adds a name on the ladder, a rating, and a record of every game you play.</p>
+              <div class="mt-5 flex flex-wrap gap-3">
+                <button type="button" class="btn btn-sm btn-primary" onclick="openSignIn('create')"><i data-lucide="user-plus" class="size-4" aria-hidden="true"></i>Create account</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="openSignIn('signin')"><i data-lucide="log-in" class="size-4" aria-hidden="true"></i>Sign in</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- f11 / Appearance -->
+      <!-- ===================================================== -->
+      <section id="appearance" aria-labelledby="appearance-title" class="mt-16 scroll-mt-16 border-t border-base-content/20 pt-8 lg:scroll-mt-6">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f11</span>
+          <div>
+            <h2 id="appearance-title" class="font-display text-4xl font-semibold leading-tight">Appearance</h2>
+            <p class="mt-1 text-sm text-base-content/70">Changes apply at once and are kept on this device.</p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
+          <div class="min-w-0">
+            <!-- Room -->
+            <div class="flex flex-col gap-3 border-b border-base-300 pb-5 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p id="room-label" class="font-medium">Room</p>
+                <p id="room-help" class="text-sm text-base-content/70">The paper and lamplight of the whole site.</p>
+              </div>
+              <div class="join shrink-0" role="radiogroup" aria-labelledby="room-label" aria-describedby="room-help room-note">
+                <input class="join-item btn btn-sm" type="radio" name="room" value="light" aria-label="Light">
+                <input class="join-item btn btn-sm" type="radio" name="room" value="dark" aria-label="Dark">
+                <input class="join-item btn btn-sm" type="radio" name="room" value="system" aria-label="Match system">
+              </div>
+            </div>
+            <p id="room-note" class="border-b border-base-300 py-3 text-xs text-base-content/70" role="status" aria-live="polite"></p>
+
+            <!-- Board toggles -->
+            <ul class="border-b border-base-300">
+              <li class="flex items-start justify-between gap-6 border-b border-base-300 py-4 last:border-b-0">
+                <div>
+                  <label for="ap-coords" class="font-medium">Board coordinates</label>
+                  <p class="text-sm text-base-content/70">Letters a&ndash;k along the foot, numbers up the side.</p>
+                </div>
+                <input id="ap-coords" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" data-pref="coords" checked>
+              </li>
+              <li class="flex items-start justify-between gap-6 border-b border-base-300 py-4 last:border-b-0">
+                <div>
+                  <label for="ap-last" class="font-medium">Highlight last move</label>
+                  <p class="text-sm text-base-content/70">Shades the square a piece left and the square it reached.</p>
+                </div>
+                <input id="ap-last" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" data-pref="lastMove" checked>
+              </li>
+              <li class="flex items-start justify-between gap-6 border-b border-base-300 py-4 last:border-b-0">
+                <div>
+                  <label for="ap-legal" class="font-medium">Show legal moves</label>
+                  <p class="text-sm text-base-content/70">Dots mark where a picked-up piece may go.</p>
+                </div>
+                <input id="ap-legal" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" data-pref="legal" checked>
+              </li>
+              <li class="flex items-start justify-between gap-6 py-4">
+                <div>
+                  <label for="ap-anim" class="font-medium">Piece animation</label>
+                  <p class="text-sm text-base-content/70">Pieces slide to their square instead of jumping. Off when your system asks for reduced motion.</p>
+                </div>
+                <input id="ap-anim" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" data-pref="anim" checked>
+              </li>
+            </ul>
+            <p class="mt-3 flex items-center gap-2 text-xs text-base-content/70" data-saved="appearance" role="status" aria-live="polite"><i data-lucide="check" class="size-3.5" aria-hidden="true"></i><span>Kept on this device.</span></p>
+          </div>
+
+          <figure class="md:sticky md:top-6 md:self-start">
+            <div class="mx-auto w-full max-w-[19rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+              <div id="ap-preview"></div>
+            </div>
+            <figcaption class="mx-auto mt-3 flex max-w-[19rem] items-start justify-between gap-3 text-xs italic leading-relaxed text-base-content/70">
+              <span><span class="not-italic font-medium">Fig. 2</span> Brandubh after the attacker&rsquo;s b7. A defender on d5 is picked up.</span>
+              <button type="button" id="ap-replay" class="btn btn-xs btn-ghost not-italic shrink-0"><i data-lucide="rotate-ccw" class="size-3.5" aria-hidden="true"></i>Replay</button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- a6 / Play -->
+      <!-- ===================================================== -->
+      <section id="play" aria-labelledby="play-title" class="mt-16 scroll-mt-16 border-t border-base-content/20 pt-8 lg:scroll-mt-6">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a6</span>
+          <div>
+            <h2 id="play-title" class="font-display text-4xl font-semibold leading-tight">Play</h2>
+            <p class="mt-1 text-sm text-base-content/70" data-member>Defaults for new games. Saved to your account as you change them.</p>
+            <p class="mt-1 hidden text-sm text-base-content/70" data-guest>Defaults for new games. Kept on this device.</p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_12rem]">
+          <ul class="min-w-0 border-b border-base-300">
+            <li class="grid grid-cols-1 gap-3 border-b border-base-300 pb-5 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div>
+                <label for="pl-board" class="font-medium">Default board</label>
+                <p class="text-sm text-base-content/70" id="pl-board-note">Copenhagen, the tournament board.</p>
+              </div>
+              <select id="pl-board" class="select select-sm w-full sm:w-60" aria-describedby="pl-board-note"></select>
+            </li>
+            <li class="grid grid-cols-1 gap-3 border-b border-base-300 py-5 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div>
+                <p id="pl-side-label" class="font-medium">Default side</p>
+                <p class="text-sm text-base-content/70">Attackers move first. Either lets the house toss for it.</p>
+              </div>
+              <div class="join" role="radiogroup" aria-labelledby="pl-side-label">
+                <input class="join-item btn btn-sm" type="radio" name="pl-side" value="attackers" aria-label="Attackers">
+                <input class="join-item btn btn-sm" type="radio" name="pl-side" value="defenders" aria-label="Defenders" checked>
+                <input class="join-item btn btn-sm" type="radio" name="pl-side" value="either" aria-label="Either">
+              </div>
+            </li>
+            <li class="flex items-start justify-between gap-6 border-b border-base-300 py-5">
+              <div>
+                <label for="pl-resign" class="font-medium">Confirm before resigning</label>
+                <p class="text-sm text-base-content/70">Asks &ldquo;Resign this game?&rdquo; first, so a stray tap can&rsquo;t end a long siege.</p>
+              </div>
+              <input id="pl-resign" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" checked>
+            </li>
+            <li class="flex items-start justify-between gap-6 py-5">
+              <div>
+                <label for="pl-zen" class="font-medium">Zen mode by default</label>
+                <p class="text-sm text-base-content/70">Games open with the board alone: no masthead, no side panels. Press <kbd class="kbd kbd-xs">Esc</kbd> or the corner button to bring them back.</p>
+              </div>
+              <input id="pl-zen" type="checkbox" class="toggle toggle-sm mt-1 shrink-0">
+            </li>
+          </ul>
+
+          <figure class="md:self-start">
+            <div class="mx-auto w-full max-w-[12rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_18px_36px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+              <div id="pl-preview"></div>
+            </div>
+            <figcaption class="mx-auto mt-3 max-w-[12rem] text-xs italic leading-relaxed text-base-content/70">
+              <span class="not-italic font-medium">Fig. 3</span> <span id="pl-caption">Copenhagen, 11&times;11, opening position.</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="mt-3 flex items-center gap-2 text-xs text-base-content/70" data-saved="play" role="status" aria-live="polite"><i data-lucide="check" class="size-3.5" aria-hidden="true"></i><span>Saved to your account.</span></p>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- k6 / Notifications -->
+      <!-- ===================================================== -->
+      <section id="notifications" aria-labelledby="notifications-title" class="mt-16 scroll-mt-16 border-t border-base-content/20 pt-8 lg:scroll-mt-6">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k6</span>
+          <div>
+            <h2 id="notifications-title" class="font-display text-4xl font-semibold leading-tight">Notifications</h2>
+            <p class="mt-1 text-sm text-base-content/70">When the club should tap you on the shoulder.</p>
+          </div>
+        </div>
+
+        <!-- Guest -->
+        <div data-guest class="mt-8 hidden flex-col gap-3 border-y border-base-300 bg-base-200 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="max-w-lg text-sm leading-relaxed text-base-content/80"><i data-lucide="lock" class="mr-1 inline size-4 align-[-2px]" aria-hidden="true"></i>Being matched with other members and told when they move needs an account, so the club knows where to find you.</p>
+          <button type="button" class="btn btn-sm btn-outline shrink-0" onclick="openSignIn('signin')">Sign in</button>
+        </div>
+
+        <div data-member class="mt-8">
+          <!-- Look for games -->
+          <div class="border-b border-base-300 pb-6">
+            <div class="flex items-start justify-between gap-6">
+              <div>
+                <label for="nt-lfg" class="font-medium">Look for games</label>
+                <p class="mt-0.5 flex items-center gap-2 text-sm" id="nt-lfg-state"><span class="status status-sm status-neutral" aria-hidden="true"></span><span>Not looking</span></p>
+              </div>
+              <input id="nt-lfg" type="checkbox" class="toggle toggle-sm mt-1 shrink-0" aria-describedby="nt-lfg-help nt-lfg-state">
+            </div>
+            <p id="nt-lfg-help" class="mt-2 max-w-xl text-sm leading-relaxed text-base-content/70">Get notified of matches. When on, you&rsquo;ll be told whenever someone creates a game matching your selected board (<span data-board-name>Copenhagen</span>, from Play). You can then view the details and accept or decline.</p>
+
+            <fieldset id="nt-prefs" class="mt-5 border-t border-base-300 pt-4" disabled>
+              <legend class="sr-only">Match preferences</legend>
+              <p class="text-sm font-medium" aria-hidden="true">Match preferences</p>
+              <label class="label mt-3 cursor-pointer gap-2 text-sm text-base-content">
+                <input id="nt-any" type="checkbox" class="checkbox checkbox-sm">
+                Accept any match
+              </label>
+              <div id="nt-filters" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <p id="f-type" class="mb-1.5 text-xs uppercase tracking-[0.14em] text-base-content/70">Type</p>
+                  <div class="join w-full" role="radiogroup" aria-labelledby="f-type">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-type" aria-label="Rated">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-type" aria-label="Casual">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-type" aria-label="Either" checked>
+                  </div>
+                </div>
+                <div>
+                  <p id="f-time" class="mb-1.5 text-xs uppercase tracking-[0.14em] text-base-content/70">Time</p>
+                  <div class="join w-full" role="radiogroup" aria-labelledby="f-time">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-time" aria-label="Timed">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-time" aria-label="Untimed">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-time" aria-label="Either" checked>
+                  </div>
+                </div>
+                <div>
+                  <p id="f-side" class="mb-1.5 text-xs uppercase tracking-[0.14em] text-base-content/70">Side</p>
+                  <div class="join w-full" role="radiogroup" aria-labelledby="f-side">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-side" aria-label="Attacker">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-side" aria-label="Defender">
+                    <input class="join-item btn btn-xs flex-1" type="radio" name="f-side" aria-label="Either" checked>
+                  </div>
+                </div>
+              </div>
+              <p id="nt-prefs-note" class="mt-3 text-xs text-base-content/70">Turn on &ldquo;Look for games&rdquo; to set what counts as a match.</p>
+            </fieldset>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button type="button" id="nt-toast-demo" class="btn btn-sm btn-outline"><i data-lucide="bell-ring" class="size-4" aria-hidden="true"></i>Preview a match toast</button>
+              <span class="text-xs text-base-content/70">Shows what arrives when a match turns up.</span>
+            </div>
+          </div>
+
+          <!-- Move notifications -->
+          <div class="py-6">
+            <div class="flex flex-col gap-1">
+              <p class="font-medium">Move notifications</p>
+              <p class="max-w-xl text-sm leading-relaxed text-base-content/70">Get notified when your opponent moves in a multiplayer game. Works in the background and when the tab is closed. Set by your browser, for this device only.</p>
+            </div>
+
+            <!-- Not enabled -->
+            <div data-push="default" class="mt-4 flex flex-col gap-3 border-y border-base-300 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="flex items-center gap-2 text-sm"><span class="status status-sm status-neutral" aria-hidden="true"></span><span><span class="font-medium">Not enabled.</span> Your browser hasn&rsquo;t been asked yet.</span></p>
+              <button type="button" id="push-enable" class="btn btn-sm shrink-0"><i data-lucide="bell" class="size-4" aria-hidden="true"></i>Enable</button>
+            </div>
+            <p data-push="default" class="mt-2 text-xs text-base-content/70">If no prompt appears on a Mac, check that notifications are allowed for your browser in System Settings &rarr; Notifications.</p>
+
+            <!-- Enabled -->
+            <div data-push="granted" class="mt-4 hidden flex-col gap-3 border-y border-base-300 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="flex items-center gap-2 text-sm"><span class="status status-sm status-success" aria-hidden="true"></span><span><span class="font-medium">Enabled.</span> You&rsquo;ll hear about your opponent&rsquo;s moves on this device.</span></p>
+              <button type="button" id="push-test" class="btn btn-sm btn-ghost shrink-0"><i data-lucide="send" class="size-4" aria-hidden="true"></i>Send a test</button>
+            </div>
+            <p data-push="granted" class="mt-2 hidden text-xs text-base-content/70">To turn them off, use the site settings behind the lock icon in your address bar.</p>
+
+            <!-- Blocked -->
+            <div data-push="denied" class="mt-4 hidden">
+              <div role="alert" class="alert alert-soft alert-warning items-start">
+                <i data-lucide="bell-off" class="size-5" aria-hidden="true"></i>
+                <div>
+                  <h3 class="font-semibold">Blocked by browser</h3>
+                  <p class="text-sm">Your browser has refused notifications for Taflhouse, so we can&rsquo;t ask again from here.</p>
+                </div>
+              </div>
+              <details class="collapse collapse-arrow mt-3 rounded-none border-y border-base-300">
+                <summary class="collapse-title px-0 text-sm font-medium">How to unblock</summary>
+                <div class="collapse-content px-0 text-sm leading-relaxed text-base-content/80">
+                  <ol class="space-y-1.5">
+                    <li class="flex gap-3"><span class="font-mono text-xs leading-5 text-base-content/60" aria-hidden="true">1</span><span>Click the lock icon (or &ldquo;site information&rdquo;) at the left of the address bar.</span></li>
+                    <li class="flex gap-3"><span class="font-mono text-xs leading-5 text-base-content/60" aria-hidden="true">2</span><span>Set <span class="font-medium">Notifications</span> to <span class="font-medium">Allow</span>.</span></li>
+                    <li class="flex gap-3"><span class="font-mono text-xs leading-5 text-base-content/60" aria-hidden="true">3</span><span>Reload this page, then come back here and press Enable.</span></li>
+                  </ol>
+                  <p class="mt-3 text-xs text-base-content/70">Brave blocks push notifications by default: paste <span class="font-mono">brave://settings/content/notifications</span> into the address bar to allow them. On a Mac, also check System Settings &rarr; Notifications for your browser.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+          <p class="flex items-center gap-2 text-xs text-base-content/70" data-saved="notifications" role="status" aria-live="polite"><i data-lucide="check" class="size-3.5" aria-hidden="true"></i><span>Saved to your account.</span></p>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- k1 / Account -->
+      <!-- ===================================================== -->
+      <section id="account" aria-labelledby="account-title" class="mt-16 scroll-mt-16 border-t border-base-content/20 pt-8 lg:scroll-mt-6">
+        <div class="flex items-start gap-4">
+          <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+          <div>
+            <h2 id="account-title" class="font-display text-4xl font-semibold leading-tight">Account</h2>
+            <p class="mt-1 text-sm text-base-content/70">Sign-in details. Each change is confirmed on its own.</p>
+          </div>
+        </div>
+
+        <div data-guest class="mt-8 hidden flex-col gap-3 border-y border-base-300 bg-base-200 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="max-w-lg text-sm leading-relaxed text-base-content/80">Guests have no account to manage. Clearing this browser&rsquo;s site data resets the preferences above.</p>
+          <button type="button" class="btn btn-sm btn-outline shrink-0" onclick="openSignIn('create')">Create account</button>
+        </div>
+
+        <div data-member>
+          <ul class="mt-8 border-t border-base-content/20">
+            <li class="grid grid-cols-1 gap-3 border-b border-base-300 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div class="min-w-0">
+                <p class="flex items-center gap-2 font-medium"><i data-lucide="mail" class="size-4 text-base-content/70" aria-hidden="true"></i>Email</p>
+                <p class="mt-0.5 flex flex-wrap items-center gap-2 text-sm"><span id="acct-email" class="break-all">signe.holmqvist@example.com</span><span class="badge badge-sm badge-ghost">Confirmed</span></p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline justify-self-start" onclick="emailModal.showModal()">Change email</button>
+            </li>
+            <li class="grid grid-cols-1 gap-3 border-b border-base-300 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div>
+                <p class="flex items-center gap-2 font-medium"><i data-lucide="key-round" class="size-4 text-base-content/70" aria-hidden="true"></i>Password</p>
+                <p class="mt-0.5 text-sm text-base-content/70" id="pw-age">Last changed in July (sample).</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline justify-self-start" onclick="passwordModal.showModal()">Change password</button>
+            </li>
+            <li class="grid grid-cols-1 gap-3 border-b border-base-300 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div>
+                <p class="flex items-center gap-2 font-medium"><i data-lucide="monitor-smartphone" class="size-4 text-base-content/70" aria-hidden="true"></i>Signed-in devices</p>
+                <p class="mt-0.5 text-sm text-base-content/70" id="devices-note">This browser and 2 others (sample).</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline justify-self-start" onclick="signOutAllModal.showModal()">Sign out of all devices</button>
+            </li>
+          </ul>
+
+          <!-- Danger zone -->
+          <div class="mt-12 border border-error/40 px-5 py-6 sm:px-6" aria-labelledby="danger-title" role="group">
+            <h3 id="danger-title" class="flex items-center gap-2 font-display text-2xl font-semibold text-error"><i data-lucide="shield-alert" class="size-5" aria-hidden="true"></i>Danger zone</h3>
+            <div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="max-w-lg">
+                <p class="font-medium">Delete account</p>
+                <p class="text-sm leading-relaxed text-base-content/70">Removes your profile, rating and record. Finished games stay in your opponents&rsquo; histories under &ldquo;Former member&rdquo;. This can&rsquo;t be undone.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline btn-error shrink-0" onclick="openDelete()"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i>Delete account</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">A clubroom for Hnefatafl and its regional variants. Played in the browser, nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="lounge.html" class="link link-hover">Lounge</a>
+    <a href="index.html#catalogue" class="link link-hover">Boards</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="settings.html" class="link link-hover" aria-current="page">Settings</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<!-- ============ Toasts ============ -->
+<div id="toaster" class="toast toast-center toast-bottom z-50 w-[min(24rem,calc(100%-2rem))] px-0" aria-live="polite"></div>
+
+<!-- ============ Match details dialog ============ -->
+<dialog id="matchModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="match-title">
+  <div class="modal-box">
+    <h3 id="match-title" class="font-display text-3xl font-semibold">Match details</h3>
+    <dl class="mt-4 border-t border-base-content/20 text-sm">
+      <div class="flex justify-between border-b border-base-300 py-2.5"><dt class="text-base-content/70">Board</dt><dd class="font-medium" data-board-name>Copenhagen</dd></div>
+      <div class="flex justify-between border-b border-base-300 py-2.5"><dt class="text-base-content/70">Type</dt><dd class="font-medium">Rated</dd></div>
+      <div class="flex justify-between border-b border-base-300 py-2.5"><dt class="text-base-content/70">Time</dt><dd class="font-medium">10 min</dd></div>
+      <div class="flex justify-between border-b border-base-300 py-2.5"><dt class="text-base-content/70">Host</dt><dd class="font-medium">Ingrid Sol&aacute;s &middot; <span class="tabular-nums">1,987</span></dd></div>
+      <div class="flex justify-between border-b border-base-300 py-2.5"><dt class="text-base-content/70">Side available</dt><dd class="font-medium">Defenders (bone)</dd></div>
+    </dl>
+    <p class="mt-3 text-xs text-base-content/70">Sample match.</p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm btn-ghost">Decline</button></form>
+      <button type="button" class="btn btn-sm btn-outline" onclick="matchModal.close(); toast('In the live app you would now be seated opposite Ingrid.')">Accept</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Change email dialog ============ -->
+<dialog id="emailModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="email-title">
+  <div class="modal-box">
+    <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close">&times;</button></form>
+    <h3 id="email-title" class="font-display text-3xl font-semibold">Change email</h3>
+    <form id="email-form" class="mt-4 flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <label class="label" for="em-new">New email</label>
+        <input id="em-new" type="email" class="input validator w-full" autocomplete="email" required placeholder="you@example.com">
+        <p class="validator-hint hidden">Enter a full email address.</p>
+      </fieldset>
+      <p class="text-sm text-base-content/70">We&rsquo;ll send a confirmation link to the new address. Your current one keeps working until you click it.</p>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="emailModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-outline">Send link</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Change password dialog ============ -->
+<dialog id="passwordModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="pw-title">
+  <div class="modal-box">
+    <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close">&times;</button></form>
+    <h3 id="pw-title" class="font-display text-3xl font-semibold">Change password</h3>
+    <form id="pw-form" class="mt-4 flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <label class="label" for="pw-current">Current password</label>
+        <input id="pw-current" type="password" class="input validator w-full" autocomplete="current-password" required>
+        <p class="validator-hint hidden">Enter your current password.</p>
+        <label class="label mt-2" for="pw-new">New password</label>
+        <input id="pw-new" type="password" class="input validator w-full" autocomplete="new-password" required minlength="8">
+        <p class="validator-hint hidden">At least eight characters.</p>
+        <label class="label mt-2" for="pw-confirm">New password, again</label>
+        <input id="pw-confirm" type="password" class="input validator w-full" autocomplete="new-password" required minlength="8">
+        <p id="pw-mismatch" class="hidden text-xs text-error">The two new passwords don&rsquo;t match.</p>
+      </fieldset>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="passwordModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-outline">Change password</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Sign out of all devices dialog ============ -->
+<dialog id="signOutAllModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="soa-title">
+  <div class="modal-box">
+    <h3 id="soa-title" class="font-display text-3xl font-semibold">Sign out everywhere?</h3>
+    <p class="py-4 text-sm leading-relaxed text-base-content/80">Every browser signed in as <span class="font-medium" data-username-text>@signe</span> will need to sign in again, this one included. Games in progress are kept; your clock keeps running.</p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm btn-ghost">Cancel</button></form>
+      <button type="button" class="btn btn-sm btn-outline" onclick="signOutAllModal.close(); document.getElementById('devices-note').textContent='Only this browser, just now.'; toast('Signed out of 2 other devices.')">Sign out of all devices</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Delete account dialog ============ -->
+<dialog id="deleteModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="del-title" aria-describedby="del-desc">
+  <div class="modal-box">
+    <h3 id="del-title" class="font-display text-3xl font-semibold text-error">Delete your account</h3>
+    <p id="del-desc" class="py-3 text-sm leading-relaxed text-base-content/80">Your profile, rating of <span class="tabular-nums">2,148</span> and record of 63 games will be removed. This can&rsquo;t be undone.</p>
+    <form id="del-form" class="flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <label class="label whitespace-normal" for="del-confirm">Type your username, <span class="font-mono font-semibold text-base-content" data-username-plain>signe</span>, to confirm</label>
+        <input id="del-confirm" type="text" class="input w-full font-mono" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </fieldset>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="deleteModal.close()">Keep my account</button>
+        <button type="submit" id="del-submit" class="btn btn-sm btn-error" disabled>Delete account</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- ============ Sign in dialog ============ -->
+<dialog id="signInModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="signin-title">
+  <div class="modal-box">
+    <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close">&times;</button></form>
+    <h3 id="signin-title" class="font-display text-3xl font-semibold">Sign in</h3>
+    <form id="signin-form" class="mt-4 flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <label class="label" for="si-email">Email</label>
+        <input id="si-email" name="email" type="email" class="input validator w-full" autocomplete="email" required placeholder="you@example.com">
+        <p class="validator-hint hidden">Enter the email you registered with.</p>
+        <label class="label mt-2" for="si-password">Password</label>
+        <input id="si-password" name="password" type="password" class="input validator w-full" autocomplete="current-password" required minlength="8">
+        <p class="validator-hint hidden">At least eight characters.</p>
+      </fieldset>
+      <p id="signin-status" class="text-sm text-base-content/70" role="status" aria-live="polite">New here? The same form creates your account. Your board settings come with you.</p>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="signInModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Continue</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* ---------- Toasts ---------- */
+  window.toast = function (msg, opts) {
+    var host = $('#toaster');
+    var el = document.createElement('div');
+    el.className = 'alert border border-base-300 bg-base-100 text-sm text-base-content shadow-md';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span></span>';
+    el.firstChild.textContent = msg;
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, (opts && opts.ms) || 3200);
+  };
+
+  /* ---------- Theme: header toggle + Room control share one key ---------- */
+  var KEY = 'taflclub-theme';
+  var root = document.documentElement;
+  var toggle = $('#theme-toggle');
+  var mq = null;
+  try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
+  function systemTheme() { return mq && mq.matches ? 'taflclub-dark' : 'taflclub-light'; }
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function applyTheme(name) { root.setAttribute('data-theme', name); toggle.checked = name === 'taflclub-dark'; }
+  function syncRoom() {
+    var s = stored();
+    var mode = s === 'taflclub-dark' ? 'dark' : s === 'taflclub-light' ? 'light' : 'system';
+    $$('input[name="room"]').forEach(function (r) { r.checked = r.value === mode; });
+    $('#room-note').textContent = mode === 'system'
+      ? 'Following your system, which is ' + (systemTheme() === 'taflclub-dark' ? 'dark' : 'light') + ' right now. Nothing is stored.'
+      : 'The ' + mode + ' room, chosen by you. The sun-and-moon switch in the masthead changes the same setting.';
+  }
+  applyTheme(root.getAttribute('data-theme') === 'taflclub-dark' ? 'taflclub-dark' : 'taflclub-light');
+  toggle.addEventListener('change', function () {
+    var name = toggle.checked ? 'taflclub-dark' : 'taflclub-light';
+    applyTheme(name);
+    try { localStorage.setItem(KEY, name); } catch (e) {}
+    syncRoom();
+  });
+  $$('input[name="room"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      if (r.value === 'system') {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        applyTheme(systemTheme());
+      } else {
+        var name = r.value === 'dark' ? 'taflclub-dark' : 'taflclub-light';
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+        applyTheme(name);
+      }
+      syncRoom();
+      flashSaved('appearance');
+    });
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!stored()) applyTheme(systemTheme()); syncRoom(); });
+  syncRoom();
+
+  /* ---------- Saved indicators (auto-save sections) ---------- */
+  var guest = false;
+  function savedText(section) {
+    if (section === 'appearance' || guest) return guest ? 'Kept on this device. Sign in to keep them on every device.' : 'Kept on this device.';
+    return 'Saved to your account.';
+  }
+  function flashSaved(section) {
+    $$('[data-saved="' + section + '"]').forEach(function (el) {
+      el.lastElementChild.textContent = 'Saved just now. ' + savedText(section);
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.lastElementChild.textContent = savedText(section); }, 2600);
+    });
+  }
+
+  /* ---------- Wayfinding board (Fig. 1) ---------- */
+  var sections = [
+    { id: 'profile', at: [5, 5] },
+    { id: 'appearance', at: [0, 5] },
+    { id: 'play', at: [5, 0] },
+    { id: 'notifications', at: [5, 10] },
+    { id: 'account', at: [10, 10] }
+  ];
+  var empty11 = []; for (var i = 0; i < 11; i++) empty11.push('...........');
+  function drawWayfinder(current) {
+    var cur = sections.filter(function (s) { return s.id === current; })[0] || sections[0];
+    Tafl.render($('#wayfinder'), {
+      layout: empty11, coords: true,
+      title: 'Settings map', selected: cur.at,
+      marks: sections.filter(function (s) { return s !== cur; }).map(function (s) { return { at: s.at, kind: 'hint' }; })
+    });
+  }
+  drawWayfinder('profile');
+
+  /* ---------- Scroll spy for both indexes ---------- */
+  function setCurrent(id) {
+    $$('[data-index] a').forEach(function (a) {
+      var on = a.getAttribute('data-target') === id;
+      a.classList.toggle('menu-active', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+    drawWayfinder(id);
+    var mobileLink = $('nav.sticky [data-target="' + id + '"]');
+    if (mobileLink && mobileLink.parentElement && mobileLink.parentElement.parentElement) {
+      var ul = mobileLink.closest('ul');
+      ul.scrollTo({ left: mobileLink.offsetLeft - 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }
+  var lastId = null;
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && e.target.id !== lastId) { lastId = e.target.id; setCurrent(lastId); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(function (s) { io.observe(document.getElementById(s.id)); });
+  }
+  setCurrent('profile');
+
+  /* ---------- Appearance preview (Fig. 2) ---------- */
+  var prefs = { coords: true, lastMove: true, legal: true, anim: !reduceMotion };
+  try { var sp = JSON.parse(localStorage.getItem('taflclub-board-prefs') || 'null'); if (sp) for (var k in sp) prefs[k] = sp[k]; } catch (e) {}
+  $$('[data-pref]').forEach(function (inp) {
+    inp.checked = !!prefs[inp.getAttribute('data-pref')];
+    inp.addEventListener('change', function () {
+      prefs[inp.getAttribute('data-pref')] = inp.checked;
+      try { localStorage.setItem('taflclub-board-prefs', JSON.stringify(prefs)); } catch (e) {}
+      drawPreview(inp.getAttribute('data-pref') === 'anim' && inp.checked);
+      flashSaved('appearance');
+    });
+  });
+  var L0 = Tafl.layouts.brandubh;
+  var FROM = [0, 3], TO = [0, 1], SEL = [2, 3];
+  var L1 = Tafl.move(L0, FROM, TO);
+  function drawPreview(animate) {
+    var parts = ['Brandubh, 7 by 7. The attacker from d7 has just moved to b7.'];
+    if (prefs.lastMove) parts.push('Both squares of that move are shaded.');
+    parts.push('The defender on d5 is picked up' + (prefs.legal ? ', with dots on the six squares along its rank where it may move.' : '.'));
+    var h = Tafl.render($('#ap-preview'), {
+      layout: L1, coords: prefs.coords,
+      title: 'Board preview with your display settings',
+      desc: parts.join(' '),
+      lastMove: prefs.lastMove ? [FROM, TO] : null,
+      selected: SEL,
+      targets: prefs.legal ? Tafl.legalTargets(L1, SEL[0], SEL[1]) : []
+    });
+    if (animate && prefs.anim && !reduceMotion) {
+      var idx = 0, found = -1;
+      for (var r = 0; r < L1.length && found < 0; r++) for (var c = 0; c < L1.length; c++) {
+        if (L1[r].charAt(c) === '.') continue;
+        if (r === TO[0] && c === TO[1]) { found = idx; break; }
+        idx++;
+      }
+      var g = h.svg.querySelectorAll(':scope > g')[found];
+      if (g && g.animate) g.animate([{ transform: 'translate(' + (FROM[1] - TO[1]) * 40 + 'px,' + (FROM[0] - TO[0]) * 40 + 'px)' }, { transform: 'translate(0px,0px)' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+  }
+  drawPreview(false);
+  $('#ap-replay').addEventListener('click', function () {
+    drawPreview(true);
+    if (!prefs.anim || reduceMotion) toast(reduceMotion ? 'Your system asks for reduced motion, so pieces jump.' : 'Piece animation is off, so the piece jumps.');
+  });
+
+  /* ---------- Play ---------- */
+  var sel = $('#pl-board');
+  Tafl.variants.forEach(function (v) {
+    var o = document.createElement('option');
+    o.value = v.id; o.textContent = v.name + ', ' + v.size + '×' + v.size;
+    if (v.id === 'copenhagen') o.selected = true;
+    sel.appendChild(o);
+  });
+  function drawPlay() {
+    var v = Tafl.variants.filter(function (x) { return x.id === sel.value; })[0];
+    $('#pl-board-note').textContent = v.origin + '. ' + v.note;
+    $('#pl-caption').textContent = v.name + ', ' + v.size + '×' + v.size + ', opening position.';
+    $$('[data-board-name]').forEach(function (el) { el.textContent = v.name; });
+    Tafl.render($('#pl-preview'), { layout: Tafl.layouts[v.id], coords: false, title: v.name + ' opening position', desc: v.name + ', ' + v.size + ' by ' + v.size + ', ' + v.origin + '.' });
+  }
+  drawPlay();
+  sel.addEventListener('change', function () { drawPlay(); flashSaved('play'); });
+  $$('input[name="pl-side"], #pl-resign, #pl-zen').forEach(function (el) { el.addEventListener('change', function () { flashSaved('play'); }); });
+
+  /* ---------- Notifications ---------- */
+  var lfg = $('#nt-lfg'), prefsSet = $('#nt-prefs'), any = $('#nt-any');
+  function syncLfg() {
+    var on = lfg.checked;
+    var st = $('#nt-lfg-state');
+    st.innerHTML = on
+      ? '<span class="status status-sm status-success" aria-hidden="true"></span><span>Looking for games</span>'
+      : '<span class="status status-sm status-neutral" aria-hidden="true"></span><span>Not looking</span>';
+    prefsSet.disabled = !on;
+    prefsSet.classList.toggle('opacity-50', !on);
+    var filters = $('#nt-filters');
+    var dim = !on || any.checked;
+    $$('input', filters).forEach(function (i) { i.disabled = dim; });
+    filters.classList.toggle('opacity-50', on && any.checked);
+    $('#nt-prefs-note').textContent = !on ? 'Turn on “Look for games” to set what counts as a match.'
+      : any.checked ? 'Any game on your board counts as a match.' : 'Only games that fit all three will reach you.';
+  }
+  lfg.addEventListener('change', function () { syncLfg(); flashSaved('notifications'); });
+  any.addEventListener('change', function () { syncLfg(); flashSaved('notifications'); });
+  $$('#nt-filters input').forEach(function (i) { i.addEventListener('change', function () { flashSaved('notifications'); }); });
+  syncLfg();
+
+  $('#nt-toast-demo').addEventListener('click', function () {
+    var host = $('#toaster');
+    var board = $('#pl-board').selectedOptions[0].textContent.split(',')[0];
+    var el = document.createElement('div');
+    el.className = 'alert alert-vertical items-start border border-base-300 bg-base-100 text-left text-base-content shadow-md';
+    el.setAttribute('role', 'alert');
+    el.innerHTML =
+      '<div><p class="font-display text-xl font-semibold"></p><p class="text-xs text-base-content/70">10 min &middot; Rated &middot; Ingrid Solás, 1,987 &middot; Sample</p></div>' +
+      '<div class="flex gap-2"><button type="button" class="btn btn-sm btn-outline">View details</button><button type="button" class="btn btn-sm btn-ghost">Dismiss</button></div>';
+    el.querySelector('p').textContent = board + ' match available';
+    var btns = el.querySelectorAll('button');
+    btns[0].addEventListener('click', function () { el.remove(); matchModal.showModal(); });
+    btns[1].addEventListener('click', function () { el.remove(); });
+    host.appendChild(el);
+    btns[0].focus();
+  });
+
+  var pushState = 'default';
+  function setPush(s) {
+    pushState = s;
+    $('#preview-push').value = s;
+    $$('[data-push]').forEach(function (el) {
+      var on = el.getAttribute('data-push') === s;
+      el.classList.toggle('hidden', !on);
+      if (el.classList.contains('sm:flex-row')) el.classList.toggle('flex', on);
+    });
+  }
+  $('#preview-push').addEventListener('change', function (e) { setPush(e.target.value); });
+  $('#push-enable').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.innerHTML = '<span class="loading loading-spinner loading-xs"></span>Asking your browser…';
+    setTimeout(function () { b.disabled = false; b.innerHTML = '<i data-lucide="bell" class="size-4" aria-hidden="true"></i>Enable'; lucide.createIcons(); setPush('granted'); toast('Move notifications are on for this browser.'); }, 1100);
+  });
+  $('#push-test').addEventListener('click', function () { toast('Ciarán Mac Giolla played e3–e6. Your move. (test)'); });
+  setPush('default');
+
+  /* ---------- Profile (explicit save) ---------- */
+  var TAKEN = ['ciaran', 'aleksander', 'berg', 'ingrid', 'tomas', 'admin', 'king', 'hnefi'];
+  var saved = { username: 'signe', display: 'Signe Holmqvist' };
+  var form = $('#profile-form'), uIn = $('#pf-username'), dIn = $('#pf-display');
+  var saveBtn = $('#pf-save'), cancelBtn = $('#pf-cancel'), status = $('#pf-status'), err = $('#pf-username-error');
+  function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || name.slice(0, 2).toUpperCase(); }
+  function clearErr() { err.classList.add('hidden'); err.classList.remove('flex'); $('#pf-username-wrap').classList.remove('input-error'); uIn.removeAttribute('aria-invalid'); }
+  function dirty() { return uIn.value.trim() !== saved.username || dIn.value.trim() !== saved.display; }
+  function syncDirty() {
+    var d = dirty();
+    saveBtn.disabled = !d; cancelBtn.disabled = !d;
+    status.textContent = d ? 'Unsaved changes.' : 'No changes.';
+  }
+  [uIn, dIn].forEach(function (el) { el.addEventListener('input', function () { if (el === uIn) clearErr(); syncDirty(); }); });
+  cancelBtn.addEventListener('click', function () { uIn.value = saved.username; dIn.value = saved.display; clearErr(); syncDirty(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!uIn.checkValidity()) { uIn.reportValidity(); return; }
+    var name = uIn.value.trim();
+    saveBtn.disabled = true; cancelBtn.disabled = true; uIn.readOnly = true; dIn.readOnly = true;
+    saveBtn.innerHTML = '<span class="loading loading-spinner loading-xs"></span>Saving…';
+    status.textContent = 'Saving…';
+    setTimeout(function () {
+      uIn.readOnly = false; dIn.readOnly = false; saveBtn.textContent = 'Save profile';
+      if (name.toLowerCase() !== saved.username && TAKEN.indexOf(name.toLowerCase()) >= 0) {
+        err.classList.remove('hidden'); err.classList.add('flex');
+        $('#pf-username-wrap').classList.add('input-error'); uIn.setAttribute('aria-invalid', 'true');
+        status.textContent = 'Not saved. Your display name is unchanged too.';
+        saveBtn.disabled = false; cancelBtn.disabled = false;
+        uIn.focus(); uIn.select();
+        return;
+      }
+      saved.username = name; saved.display = dIn.value.trim() || name;
+      dIn.value = saved.display;
+      $$('[data-display-name]').forEach(function (el) { el.textContent = saved.display; });
+      $$('[data-initials]').forEach(function (el) { el.textContent = initials(saved.display); });
+      $$('[data-public-url]').forEach(function (el) { el.textContent = 'taflhouse.com/u/' + saved.username; });
+      $$('[data-username-text]').forEach(function (el) { el.textContent = '@' + saved.username; });
+      $$('[data-username-plain]').forEach(function (el) { el.textContent = saved.username; });
+      syncDirty();
+      status.textContent = 'Saved.';
+      toast('Profile saved.');
+    }, 900);
+  });
+  $('[data-action="public-page"]').addEventListener('click', function (e) { e.preventDefault(); toast('Your public page is at taflhouse.com/u/' + saved.username + ' (not part of this mockup).'); });
+  $('[data-action="sign-out"]').addEventListener('click', function () { $('#account-menu').hidePopover(); setWho('guest'); toast('Signed out. You are now a guest.'); });
+
+  /* ---------- Account dialogs ---------- */
+  $('#email-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var i = $('#em-new');
+    if (!i.checkValidity()) { i.reportValidity(); return; }
+    emailModal.close(); toast('Confirmation link sent to ' + i.value + '.'); i.value = '';
+  });
+  $('#pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = true;
+    ['#pw-current', '#pw-new', '#pw-confirm'].forEach(function (s) { if (ok && !$(s).checkValidity()) { $(s).reportValidity(); ok = false; } });
+    if (!ok) return;
+    var mm = $('#pw-new').value !== $('#pw-confirm').value;
+    $('#pw-mismatch').classList.toggle('hidden', !mm);
+    if (mm) { $('#pw-confirm').focus(); return; }
+    passwordModal.close(); this.reset(); $('#pw-age').textContent = 'Changed just now.'; toast('Password changed. Other devices stay signed in.');
+  });
+  window.openDelete = function () { $('#del-confirm').value = ''; $('#del-submit').disabled = true; deleteModal.showModal(); };
+  $('#del-confirm').addEventListener('input', function () { $('#del-submit').disabled = this.value.trim() !== saved.username; });
+  $('#del-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('#del-confirm').value.trim() !== saved.username) return;
+    var b = $('#del-submit'); b.disabled = true; b.innerHTML = '<span class="loading loading-spinner loading-xs"></span>Deleting…';
+    setTimeout(function () { b.textContent = 'Delete account'; deleteModal.close(); setWho('guest'); toast('Account deleted (mockup). In the live app you would be returned to the front door.', { ms: 4500 }); }, 1000);
+  });
+
+  window.openSignIn = function (mode) {
+    $('#signin-title').textContent = mode === 'create' ? 'Create account' : 'Sign in';
+    signInModal.showModal();
+  };
+  $('#signin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = true;
+    ['#si-email', '#si-password'].forEach(function (s) { if (ok && !$(s).checkValidity()) { $(s).reportValidity(); ok = false; } });
+    if (!ok) return;
+    signInModal.close(); setWho('member'); toast('Welcome back, ' + saved.display.split(' ')[0] + '. Your board settings came with you.');
+  });
+
+  /* ---------- Preview state: member / guest ---------- */
+  function setWho(who) {
+    guest = who === 'guest';
+    $$('input[name="preview-who"]').forEach(function (r) { r.checked = r.value === who; });
+    $$('[data-member]').forEach(function (el) { el.classList.toggle('hidden', guest); });
+    $$('[data-guest]').forEach(function (el) {
+      el.classList.toggle('hidden', !guest);
+      if (el.className.indexOf('sm:flex-row') >= 0) el.classList.toggle('flex', guest);
+    });
+    ['appearance', 'play'].forEach(function (s) { $$('[data-saved="' + s + '"]').forEach(function (el) { el.lastElementChild.textContent = savedText(s); }); });
+  }
+  $$('input[name="preview-who"]').forEach(function (r) { r.addEventListener('change', function () { setWho(r.value); }); });
+  setWho('member');
+
+  lucide.createIcons();
+})();
+</script>
+</body>
+</html>

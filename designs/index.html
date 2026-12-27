@@ -698,7 +698,7 @@
       </div>
       <p class="mt-6 max-w-sm leading-relaxed text-base-content/80">Interactive lessons, taken in order. Each one sets a position on the board and asks you to find the move before it explains it.</p>
       <p class="mt-4 text-sm text-base-content/70">Free to follow without an account. Sign in and your place is kept. Syllabus shown is a sample.</p>
-      <a href="#curriculum" class="btn btn-sm btn-outline mt-6">Begin the first lesson</a>
+      <a href="learn.html" class="btn btn-sm btn-outline mt-6">Begin the first lesson</a>
     </div>
 
     <div class="min-w-0 lg:col-span-8">
@@ -820,14 +820,15 @@
   </aside>
   <nav aria-label="Play">
     <h3 class="footer-title">Play</h3>
-    <a href="#main" class="link link-hover">New game</a>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="lounge.html" class="link link-hover">Lounge</a>
     <a href="#join-form" class="link link-hover">Join by code</a>
     <a href="#catalogue" class="link link-hover">Boards</a>
   </nav>
   <nav aria-label="Club">
     <h3 class="footer-title">Club</h3>
     <a href="#fixtures" class="link link-hover">Tournaments</a>
-    <a href="#curriculum" class="link link-hover">Lessons</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
     <a href="#position" class="link link-hover">Position of the day</a>
   </nav>
   <nav aria-label="House">
@@ -870,22 +871,11 @@
       </fieldset>
       <p id="new-game-status" class="text-sm text-base-content/70" role="status" aria-live="polite">You play the defenders. The engine thinks for about two seconds a move.</p>
       <div class="modal-action mt-0">
+        <a href="new-game.html" class="link link-hover mr-auto self-center text-sm">More options</a>
         <button type="button" class="btn btn-sm btn-ghost" onclick="newGameModal.close()">Cancel</button>
         <button type="submit" class="btn btn-sm btn-primary">Sit down</button>
       </div>
     </form>
-  </div>
-  <form method="dialog" class="modal-backdrop"><button>close</button></form>
-</dialog>
-
-<!-- ============ Join confirmation dialog ============ -->
-<dialog id="joinModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="join-title">
-  <div class="modal-box">
-    <h3 id="join-title" class="font-display text-3xl font-semibold">Table <span id="join-code" class="font-mono text-2xl tracking-[0.2em]"></span></h3>
-    <p class="py-4 text-sm leading-relaxed text-base-content/80">Looking for the table&hellip; In the live app this seats you opposite your host and the game begins on the attackers&rsquo; first move. If the code has expired, ask your host to send a fresh one.</p>
-    <div class="modal-action">
-      <form method="dialog"><button class="btn btn-sm">Close</button></form>
-    </div>
   </div>
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
@@ -942,8 +932,7 @@
     joinForm.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!code.checkValidity()) { code.reportValidity(); code.focus(); return; }
-      document.getElementById('join-code').textContent = code.value.toUpperCase();
-      document.getElementById('joinModal').showModal();
+      window.location.href = 'invite.html?code=' + encodeURIComponent(code.value.toLowerCase());
     });
 
     var ngForm = document.getElementById('new-game-form');
@@ -958,7 +947,8 @@
     });
     ngForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      status.textContent = 'Setting the board for ' + ngForm.variant.value + '… (mockup: the live app opens the game here).';
+      status.textContent = 'Setting the board for ' + ngForm.variant.value + '…';
+      window.location.href = ngForm.opponent.value === 'live' ? 'invite.html#host-searching' : 'play.html';
     });
 
     var siForm = document.getElementById('signin-form');

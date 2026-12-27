@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New game · Taflhouse</title>
+<meta name="description" content="Set a board at Taflhouse: choose the engine, a live opponent or a shared screen, pick one of nine tafl boards and sit down.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html" class="menu-active" aria-current="page">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+
+      <!-- Member: account dropdown -->
+      <div id="account-member" class="flex items-center">
+        <button class="btn btn-sm btn-ghost gap-2 px-1.5" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Account menu, Signe Holmqvist">
+          <span class="avatar avatar-placeholder">
+            <span class="w-7 rounded-full bg-base-300 text-base-content"><span class="text-xs font-semibold">SH</span></span>
+          </span>
+          <span class="hidden text-sm font-normal tabular-nums text-base-content/70 sm:inline">2,148</span>
+        </button>
+        <ul class="dropdown dropdown-end menu z-10 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+          <li class="menu-title">
+            <span class="font-display text-lg font-semibold text-base-content">Signe Holmqvist</span>
+            <span class="text-xs font-normal tabular-nums">Rated 2,148 &middot; Copenhagen</span>
+          </li>
+          <li><a href="lounge.html"><i data-lucide="history" class="size-4" aria-hidden="true"></i>Your games</a></li>
+          <li><a href="lounge.html"><i data-lucide="user" class="size-4" aria-hidden="true"></i>Profile</a></li>
+          <li><a href="settings.html"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+          <li><a href="index.html"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</a></li>
+        </ul>
+      </div>
+      <!-- Guest: sign in -->
+      <a id="account-guest" href="index.html#membership" class="btn btn-sm btn-ghost" hidden>Sign in</a>
+
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu"><i data-lucide="menu" class="size-4" aria-hidden="true"></i>Menu</button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html" class="menu-active" aria-current="page">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ Page head ============ -->
+<section aria-labelledby="page-title" class="border-b border-base-300">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-10 lg:pb-12">
+    <div class="lg:col-span-8">
+      <a href="lounge.html" class="link link-hover inline-flex items-center gap-1.5 text-sm text-base-content/80"><i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i>Back to the lounge</a>
+      <h1 id="page-title" class="mt-4 font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">New game</h1>
+      <p class="mt-4 max-w-xl leading-relaxed text-base-content/80 sm:text-lg">Choose who sits opposite and which board to set. Everything else has a sensible default, so you can sit down straight away.</p>
+    </div>
+    <div class="flex flex-col gap-1.5 lg:col-span-4 lg:items-end lg:justify-end">
+      <span id="preview-label" class="text-xs uppercase tracking-[0.14em] text-base-content/60">Preview state</span>
+      <div class="join" role="radiogroup" aria-labelledby="preview-label">
+        <input class="join-item btn btn-xs" type="radio" name="preview" value="member" aria-label="Member" checked>
+        <input class="join-item btn btn-xs" type="radio" name="preview" value="guest" aria-label="Guest, no name yet">
+      </div>
+    </div>
+  </div>
+</section>
+
+<form id="setup" class="mx-auto grid max-w-7xl grid-cols-1 gap-x-12 px-4 pb-20 sm:px-6 lg:grid-cols-12 lg:px-8" novalidate>
+
+  <!-- ===== Left column, part one: opponent + board ===== -->
+  <div class="min-w-0 lg:col-span-7 lg:row-start-1">
+
+    <!-- a11 Opponent -->
+    <section aria-labelledby="opponent-title" class="pt-10">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+        <div>
+          <h2 id="opponent-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Opponent</h2>
+          <p class="mt-1 text-sm text-base-content/70">The same three seats as the quick dialog in the lounge.</p>
+        </div>
+      </div>
+      <fieldset class="fieldset mt-6">
+        <legend class="fieldset-legend sr-only">Opponent</legend>
+        <div class="join w-full">
+          <input class="join-item btn flex-1" type="radio" name="opponent" value="engine" aria-label="Engine" checked>
+          <input class="join-item btn flex-1" type="radio" name="opponent" value="live" aria-label="Live opponent">
+          <input class="join-item btn flex-1" type="radio" name="opponent" value="local" aria-label="Same screen">
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- k11 Board -->
+    <section aria-labelledby="board-title" class="mt-12 border-t border-base-content/20 pt-10">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k11</span>
+        <div>
+          <h2 id="board-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Board</h2>
+          <p class="mt-1 text-sm text-base-content/70">Nine boards from one family. The house plays Copenhagen unless you say otherwise.</p>
+        </div>
+      </div>
+
+      <fieldset class="mt-6">
+        <legend class="sr-only">Board</legend>
+        <ul class="border-t border-base-content/20">
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="brandubh" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">I</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Brandubh</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Ireland &middot;</span> Quick and sharp; a game over a cup of tea.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">7&times;7</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="tablut" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">II</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Tablut</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">S&aacute;pmi, recorded by Linnaeus, 1732 &middot;</span> The northern game, as Linnaeus wrote it down.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">9&times;9</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="copenhagen" class="radio radio-sm mt-1.5" checked>
+              <span class="font-display text-xl text-base-content/70">III</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Copenhagen</span>
+                <span class="badge badge-sm badge-outline ml-1 border-accent align-middle">House standard</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Modern tournament rules for Hnefatafl &middot;</span> Shield walls, edge forts and the full 11&times;11 board.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">11&times;11</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="line" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">IV</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Line</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Alternative opening array &middot;</span> Same board, a different way of setting out the pieces.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">11&times;11</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="tawlbwrdd" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">V</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Tawlbwrdd</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Wales &middot;</span> The Welsh &lsquo;throw board&rsquo;, with a crowded centre.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">11&times;11</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="lewis" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">VI</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Lewis</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Isle of Lewis, Outer Hebrides &middot;</span> An island variant with its own defensive shape.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">11&times;11</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="parlett" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">VII</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Parlett</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Modern design, David Parlett &middot;</span> More room to manoeuvre; long plans reward patience.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">13&times;13</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="walker" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">VIII</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Damian Walker</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Modern design &middot;</span> A broad field for those who find 11&times;11 too tight.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">15&times;15</span>
+            </label>
+          </li>
+          <li class="border-b border-base-300">
+            <label class="grid cursor-pointer grid-cols-[1.25rem_2.25rem_1fr] items-start gap-x-3 px-2 py-4 hover:bg-base-200/60 has-[:checked]:bg-base-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-primary sm:grid-cols-[1.25rem_2.5rem_1fr_auto]">
+              <input type="radio" name="variant" value="alea" class="radio radio-sm mt-1.5">
+              <span class="font-display text-xl text-base-content/70">IX</span>
+              <span class="min-w-0">
+                <span class="font-display text-2xl font-semibold">Alea Evangelii</span>
+                <span class="block text-sm text-base-content/80"><span class="text-base-content/60">Medieval manuscript, Corpus Christi College, Oxford &middot;</span> The great board, with widened corners for the king.</span>
+              </span>
+              <span class="col-start-3 font-display text-xl tabular-nums sm:col-start-auto sm:text-2xl">19&times;19</span>
+            </label>
+          </li>
+        </ul>
+      </fieldset>
+    </section>
+  </div>
+
+  <!-- ===== Right column: the board, the one rich object ===== -->
+  <aside class="mt-12 min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-10 lg:self-start lg:sticky lg:top-6" aria-labelledby="preview-title">
+    <h2 id="preview-title" class="sr-only">Starting position</h2>
+    <figure>
+      <div class="mx-auto w-full max-w-[36rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+        <div id="board-host" class="aspect-square w-full"></div>
+      </div>
+      <figcaption id="board-caption" class="mx-auto mt-4 max-w-[36rem] text-sm italic text-base-content/70">Fig. 1 &middot; Copenhagen, 11&times;11 &middot; Modern standard. Starting position; attackers move first.</figcaption>
+    </figure>
+
+    <dl class="mx-auto mt-6 grid max-w-[36rem] grid-cols-3 border-y border-base-content/20 text-sm">
+      <div class="py-4 pr-3">
+        <dt class="text-xs uppercase tracking-[0.14em] text-base-content/60">Attackers</dt>
+        <dd id="count-att" class="font-display text-4xl font-semibold leading-none tabular-nums">24</dd>
+        <dd class="mt-1 text-xs text-base-content/70">ebony</dd>
+      </div>
+      <div class="border-l border-base-300 px-3 py-4">
+        <dt class="text-xs uppercase tracking-[0.14em] text-base-content/60">Defenders</dt>
+        <dd id="count-def" class="font-display text-4xl font-semibold leading-none tabular-nums">12</dd>
+        <dd class="mt-1 text-xs text-base-content/70">bone, and the king</dd>
+      </div>
+      <div class="border-l border-base-300 py-4 pl-3">
+        <dt class="text-xs uppercase tracking-[0.14em] text-base-content/60">You play</dt>
+        <dd id="you-play" class="font-display text-2xl font-semibold leading-tight">Defenders</dd>
+        <dd id="you-play-note" class="mt-1 text-xs text-base-content/70">the engine opens</dd>
+      </div>
+    </dl>
+  </aside>
+
+  <!-- ===== Left column, part two: settings + sit down ===== -->
+  <div class="min-w-0 lg:col-span-7 lg:row-start-2">
+
+    <!-- f6 Engine settings -->
+    <section id="panel-engine" aria-labelledby="engine-title" class="mt-12 border-t border-base-content/20 pt-10">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+        <div>
+          <h2 id="engine-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Engine settings</h2>
+          <p class="mt-1 text-sm text-base-content/70">A patient opponent that plays any of the nine boards.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 divide-y divide-(--color-base-300) border-y border-base-300">
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Engine plays</legend>
+          <div class="join w-full sm:w-auto">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="engineSide" value="attackers" aria-label="Attackers" checked>
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="engineSide" value="defenders" aria-label="Defenders">
+          </div>
+          <p id="engine-side-help" class="mt-1 text-sm text-base-content/70">You play the defenders, in bone, and try to bring the king to a corner. Attackers move first.</p>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Strength</legend>
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span id="strength-name" class="font-display text-4xl font-semibold leading-none">Club</span>
+            <span class="text-sm tabular-nums text-base-content/70">Depth <span id="depth-out">4</span> of 8</span>
+          </div>
+          <label for="depth" class="label mt-3 text-sm text-base-content/80">Depth</label>
+          <input id="depth" name="depth" type="range" min="1" max="8" step="1" value="4" class="range range-sm w-full" aria-describedby="depth-help" aria-valuetext="Club, depth 4">
+          <div class="mt-1 flex justify-between px-1.5 text-xs tabular-nums text-base-content/60" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+          </div>
+          <div class="mt-1 flex justify-between text-xs text-base-content/60" aria-hidden="true">
+            <span>Novice</span><span>Master</span>
+          </div>
+          <p id="depth-help" class="mt-2 text-sm text-base-content/70">How many moves ahead the engine looks. Higher is stronger but slower.</p>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Node budget</legend>
+          <div class="join w-full" aria-describedby="budget-help">
+            <input class="join-item btn btn-sm flex-1 px-2 tabular-nums" type="radio" name="budget" value="1000" aria-label="1K">
+            <input class="join-item btn btn-sm flex-1 px-2 tabular-nums" type="radio" name="budget" value="5000" aria-label="5K">
+            <input class="join-item btn btn-sm flex-1 px-2 tabular-nums" type="radio" name="budget" value="10000" aria-label="10K" checked>
+            <input class="join-item btn btn-sm flex-1 px-2 tabular-nums" type="radio" name="budget" value="50000" aria-label="50K">
+            <input class="join-item btn btn-sm flex-1 px-2 tabular-nums" type="radio" name="budget" value="100000" aria-label="100K">
+            <input class="join-item btn btn-sm flex-1 px-2" type="radio" name="budget" value="0" aria-label="No limit">
+          </div>
+          <p id="budget-help" class="mt-1 text-sm text-base-content/70">The most positions the engine weighs per move. Caps thinking time.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- f6 Live table -->
+    <section id="panel-live" aria-labelledby="live-title" class="mt-12 border-t border-base-content/20 pt-10" hidden>
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+        <div>
+          <h2 id="live-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Live table</h2>
+          <p class="mt-1 text-sm text-base-content/70">Be seated with the next player looking for this board, or send a private invite.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 divide-y divide-(--color-base-300) border-y border-base-300">
+        <fieldset id="name-row" class="fieldset py-5" hidden>
+          <legend class="fieldset-legend text-sm">Your name</legend>
+          <label for="guest-name" class="label text-sm text-base-content/80">Name shown at the table</label>
+          <label class="input validator w-full sm:max-w-sm">
+            <i data-lucide="user-round" class="size-4 opacity-60" aria-hidden="true"></i>
+            <input id="guest-name" name="guestName" type="text" autocomplete="nickname" required minlength="2" maxlength="24" placeholder="e.g. Rúna" aria-describedby="name-hint">
+          </label>
+          <p id="name-hint" class="mt-1 text-sm text-base-content/70">Shown to your opponent. Two to twenty-four characters. Guests need a name before finding a match or creating an invite.</p>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Your side</legend>
+          <div class="join w-full sm:w-auto">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="liveSide" value="attackers" aria-label="Attackers">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="liveSide" value="defenders" aria-label="Defenders">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="liveSide" value="either" aria-label="Either" checked>
+          </div>
+          <p class="mt-1 text-sm text-base-content/70">&lsquo;Either&rsquo; seats you faster; the house decides when the game begins.</p>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Game type</legend>
+          <div class="join w-full sm:w-auto">
+            <input id="type-rated" class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="gameType" value="rated" aria-label="Rated" checked>
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="gameType" value="casual" aria-label="Casual">
+          </div>
+          <p id="rated-note" class="mt-1 inline-flex items-center gap-1.5 text-sm text-base-content/70" hidden><i data-lucide="lock" class="size-4" aria-hidden="true"></i>Sign in to play rated games. <a href="index.html#membership" class="link">Sign in</a></p>
+          <p id="rated-help" class="mt-1 text-sm text-base-content/70">Rated games move your number on the ladder. Casual games are kept in your record only.</p>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Time control</legend>
+          <div class="join w-full sm:w-auto">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="timeControl" value="none" aria-label="None" checked>
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="timeControl" value="blitz" aria-label="Blitz">
+            <input class="join-item btn btn-sm flex-1 sm:flex-none sm:px-6" type="radio" name="timeControl" value="daily" aria-label="Daily">
+          </div>
+          <p id="time-help" class="mt-1 text-sm text-base-content/70">No clock. Play at the pace of conversation.</p>
+
+          <div id="blitz-row" class="mt-4 border-l border-accent pl-4" hidden>
+            <span id="blitz-label" class="label mb-1.5 text-sm text-base-content/80"><i data-lucide="timer" class="size-4" aria-hidden="true"></i>Time per player</span>
+            <div class="join w-full sm:w-auto" role="radiogroup" aria-labelledby="blitz-label">
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="blitz" value="2" aria-label="2 min">
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="blitz" value="5" aria-label="5 min" checked>
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="blitz" value="10" aria-label="10 min">
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="blitz" value="20" aria-label="20 min">
+            </div>
+          </div>
+          <div id="daily-row" class="mt-4 border-l border-accent pl-4" hidden>
+            <span id="daily-label" class="label mb-1.5 text-sm text-base-content/80"><i data-lucide="calendar-days" class="size-4" aria-hidden="true"></i>Time per move</span>
+            <div class="join w-full sm:w-auto" role="radiogroup" aria-labelledby="daily-label">
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="daily" value="1" aria-label="1 day" checked>
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="daily" value="2" aria-label="2 days">
+              <input class="join-item btn btn-sm flex-1 tabular-nums sm:flex-none sm:px-5" type="radio" name="daily" value="3" aria-label="3 days">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset py-5">
+          <legend class="fieldset-legend text-sm">Invite expiry</legend>
+          <label for="expiry" class="label text-sm text-base-content/80">An unanswered invite closes after</label>
+          <select id="expiry" name="expiry" class="select select-sm w-full sm:max-w-xs">
+            <option value="10 minutes">10 min</option>
+            <option value="1 hour" selected>1 hour</option>
+            <option value="1 day">1 day</option>
+            <option value="1 week">1 week</option>
+          </select>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- f6 Same screen -->
+    <section id="panel-local" aria-labelledby="local-title" class="mt-12 border-t border-base-content/20 pt-10" hidden>
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+        <div>
+          <h2 id="local-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Same screen</h2>
+          <p class="mt-3 max-w-md text-lg leading-relaxed">Two players, one screen. Pass the device after each move.</p>
+          <p class="mt-2 max-w-md text-sm text-base-content/70">Nothing else to set. Good for teaching a friend, or practising both sides of a position yourself.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- a1 Sit down -->
+    <section aria-labelledby="go-title" class="mt-12 border-t border-base-content/20 pt-10">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a1</span>
+        <h2 id="go-title" class="font-display text-3xl font-semibold leading-tight sm:text-4xl">Take your seat</h2>
+      </div>
+
+      <p id="summary" role="status" aria-live="polite" class="mt-6 border-y border-base-300 bg-base-200 px-4 py-4 font-display text-xl leading-snug sm:text-2xl">You play the defenders on Copenhagen, 11&times;11. The engine plays at Club strength and thinks for about two seconds a move.</p>
+
+      <!-- Engine / same screen action -->
+      <div id="act-sit" class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a href="play.html" class="btn btn-primary w-full sm:w-auto sm:px-10"><i data-lucide="armchair" class="size-4" aria-hidden="true"></i>Sit down</a>
+        <a href="lounge.html" class="link link-hover inline-flex items-center gap-1.5 text-sm"><i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i>Back to the lounge</a>
+      </div>
+
+      <!-- Live actions -->
+      <div id="act-live" class="mt-6 max-w-md" hidden>
+        <button id="find-match" type="button" class="btn btn-primary w-full sm:w-auto sm:px-10"><i data-lucide="search" class="size-4" aria-hidden="true"></i><span id="find-label">Find a match</span></button>
+        <button id="stop-looking" type="button" class="btn btn-ghost btn-sm mt-3" hidden>Stop looking</button>
+        <div class="divider my-5 text-xs uppercase tracking-[0.2em] text-base-content/60">or create a private table</div>
+        <a id="create-invite" href="invite.html" class="btn btn-outline w-full sm:w-auto"><i data-lucide="link" class="size-4" aria-hidden="true"></i>Create invite</a>
+        <p id="need-name" class="mt-3 text-sm text-base-content/70" hidden>Add your name above to find a match or create an invite.</p>
+        <a href="lounge.html" class="link link-hover mt-6 flex w-fit items-center gap-1.5 text-sm"><i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i>Back to the lounge</a>
+      </div>
+    </section>
+  </div>
+</form>
+
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">A clubroom for Hnefatafl and its regional variants. Played in the browser, nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="lounge.html" class="link link-hover">Lounge</a>
+    <a href="index.html#catalogue" class="link link-hover">Boards</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Learn</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="settings.html" class="link link-hover">Settings</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<div id="toasts" class="toast toast-end toast-bottom z-20" aria-live="polite"></div>
+
+<script src="assets/board.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+  (function () {
+    Tafl.initTheme();
+
+    var form = document.getElementById('setup');
+    var $ = function (id) { return document.getElementById(id); };
+    var STRENGTH = ['Novice', 'Beginner', 'Improver', 'Club', 'Strong club', 'Expert', 'Master', 'Grandmaster'];
+    var THINK = { '1000': 'thinks for well under a second a move', '5000': 'thinks for about a second a move', '10000': 'thinks for about two seconds a move', '50000': 'thinks for about five seconds a move', '100000': 'thinks for about ten seconds a move', '0': 'thinks as long as the depth demands' };
+    var looking = null;
+
+    function val(name) { var el = form.querySelector('[name="' + name + '"]:checked'); return el ? el.value : null; }
+    function variant() { var id = val('variant'); return Tafl.variants.filter(function (v) { return v.id === id; })[0]; }
+    function boardName(v) { return v.name + ', ' + v.size + '×' + v.size; }
+    function who() { return val('preview'); }
+    function nameOk() { return who() === 'member' || $('guest-name').value.trim().length >= 2; }
+
+    function renderBoard() {
+      var v = variant(), layout = Tafl.layouts[v.id];
+      var att = 0, def = 0;
+      layout.forEach(function (row) { for (var i = 0; i < row.length; i++) { var ch = row.charAt(i); if (ch === 'a') att++; else if (ch === 'd') def++; } });
+      Tafl.render($('board-host'), {
+        layout: layout,
+        title: v.name + ', ' + v.size + ' by ' + v.size + ', starting position',
+        desc: att + ' ebony attackers surround ' + def + ' bone defenders and the king on the central throne. The four corner squares and the throne are brass-inlaid. ' + v.note
+      });
+      $('board-caption').textContent = 'Fig. 1 · ' + boardName(v) + ' · ' + v.origin + '. Starting position; attackers move first.';
+      $('count-att').textContent = att;
+      $('count-def').textContent = def;
+    }
+
+    function side(mode) {
+      if (mode === 'engine') return val('engineSide') === 'attackers' ? 'defenders' : 'attackers';
+      if (mode === 'live') return val('liveSide');
+      return 'both';
+    }
+
+    function update() {
+      var mode = val('opponent'), v = variant(), b = boardName(v);
+      $('panel-engine').hidden = mode !== 'engine';
+      $('panel-live').hidden = mode !== 'live';
+      $('panel-local').hidden = mode !== 'local';
+      $('act-sit').hidden = mode === 'live';
+      $('act-live').hidden = mode !== 'live';
+
+      // Engine
+      var depth = +$('depth').value, sName = STRENGTH[depth - 1];
+      $('strength-name').textContent = sName;
+      $('depth-out').textContent = depth;
+      $('depth').setAttribute('aria-valuetext', sName + ', depth ' + depth);
+      var mine = side('engine');
+      $('engine-side-help').textContent = mine === 'defenders'
+        ? 'You play the defenders, in bone, and try to bring the king to a corner. Attackers move first, so the engine opens.'
+        : 'You play the attackers, in ebony, and try to capture the king. Attackers move first, so you open.';
+
+      // Live
+      var guest = who() === 'guest';
+      $('name-row').hidden = !guest;
+      var rated = $('type-rated');
+      rated.disabled = guest;
+      if (guest && rated.checked) form.querySelector('[name="gameType"][value="casual"]').checked = true;
+      $('rated-note').hidden = !guest;
+      $('rated-help').hidden = guest;
+      var tc = val('timeControl');
+      $('blitz-row').hidden = tc !== 'blitz';
+      $('daily-row').hidden = tc !== 'daily';
+      $('time-help').textContent = tc === 'none' ? 'No clock. Play at the pace of conversation.'
+        : tc === 'blitz' ? 'A clock for each player. Run out and the game is lost on time.'
+        : 'A move a day or so; the house reminds you when it is your turn.';
+      var ok = nameOk();
+      $('find-match').disabled = !ok || !!looking;
+      var inv = $('create-invite');
+      inv.classList.toggle('btn-disabled', !ok);
+      if (ok) { inv.removeAttribute('aria-disabled'); inv.removeAttribute('tabindex'); }
+      else { inv.setAttribute('aria-disabled', 'true'); inv.setAttribute('tabindex', '-1'); }
+      $('need-name').hidden = ok;
+
+      // Figure: who you play
+      var you = $('you-play'), note = $('you-play-note');
+      if (mode === 'engine') { you.textContent = mine === 'defenders' ? 'Defenders' : 'Attackers'; note.textContent = mine === 'defenders' ? 'the engine opens' : 'you open'; }
+      else if (mode === 'live') { var ls = val('liveSide'); you.textContent = ls === 'either' ? 'Either' : ls.charAt(0).toUpperCase() + ls.slice(1); note.textContent = ls === 'either' ? 'set when you are seated' : 'if a match agrees'; }
+      else { you.textContent = 'Both'; note.textContent = 'pass after each move'; }
+
+      // Summary, read back in plain English
+      var s;
+      if (mode === 'engine') {
+        s = 'You play the ' + mine + ' on ' + b + '. The engine plays at ' + sName + ' strength (depth ' + depth + ') and ' + THINK[val('budget')] + '.';
+      } else if (mode === 'live') {
+        if (looking) return;
+        if (!ok) s = 'Add your name to find a match or create an invite.';
+        else {
+          var type = val('gameType') === 'rated' ? 'Rated' : 'Casual';
+          var clock = tc === 'none' ? 'no clock' : tc === 'blitz' ? 'blitz, ' + val('blitz') + ' minutes each' : 'daily, ' + val('daily') + (val('daily') === '1' ? ' day' : ' days') + ' a move';
+          var sideTxt = val('liveSide') === 'either' ? 'You will play either side' : 'You play the ' + val('liveSide');
+          s = type + ' ' + b + ', ' + clock + '. ' + sideTxt + '. An invite stays open for ' + $('expiry').value + '.';
+        }
+      } else {
+        s = 'Two players, one screen, on ' + b + '. Pass the device after each move.';
+      }
+      $('summary').textContent = s;
+    }
+
+    function toast(html, ms) {
+      var t = document.createElement('div');
+      t.className = 'alert alert-vertical sm:alert-horizontal max-w-sm border border-base-300 bg-base-100 text-base-content shadow-md';
+      t.setAttribute('role', 'status');
+      t.innerHTML = html;
+      var ic = lucide.createElement(lucide.icons.Check);
+      ic.setAttribute('class', 'size-5 shrink-0 text-success');
+      ic.setAttribute('aria-hidden', 'true');
+      t.insertBefore(ic, t.firstChild);
+      $('toasts').appendChild(t);
+      setTimeout(function () { t.remove(); }, ms || 6000);
+    }
+
+    function stopLooking(silent) {
+      if (looking) clearTimeout(looking);
+      looking = null;
+      $('find-label').textContent = 'Find a match';
+      $('stop-looking').hidden = true;
+      update();
+      if (!silent) $('find-match').focus();
+    }
+
+    form.addEventListener('input', function (e) {
+      if (e.target.name === 'variant') renderBoard();
+      if (looking && e.target.name !== 'guestName') stopLooking(true);
+      update();
+    });
+    form.addEventListener('change', function () { update(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+    document.querySelectorAll('[name="preview"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var guest = who() === 'guest';
+        $('account-member').hidden = guest;
+        $('account-guest').hidden = !guest;
+        if (!guest) { var rr = $('type-rated'); rr.disabled = false; rr.checked = true; }
+        if (guest) $('guest-name').value = '';
+        update();
+      });
+    });
+
+    $('create-invite').addEventListener('click', function (e) {
+      if (!nameOk()) { e.preventDefault(); $('guest-name').focus(); }
+    });
+
+    $('find-match').addEventListener('click', function () {
+      if (!nameOk()) return;
+      var b = boardName(variant());
+      $('find-label').textContent = 'Looking…';
+      $('find-match').disabled = true;
+      $('stop-looking').hidden = false;
+      $('summary').textContent = 'Looking for an opponent on ' + b + '. Most tables fill within a minute (sample estimate).';
+      looking = setTimeout(function () {
+        looking = null;
+        $('find-label').textContent = 'Find a match';
+        $('stop-looking').hidden = true;
+        update();
+        toast('<div><p class="font-medium">Seated opposite Ingrid Solás (1,987)</p><p class="text-xs text-base-content/70">Sample match on ' + b + '. In the live app the table opens now.</p></div><a href="play.html" class="btn btn-sm btn-primary">Go to the table</a>', 9000);
+      }, 2800);
+    });
+    $('stop-looking').addEventListener('click', function () { stopLooking(false); });
+
+    renderBoard();
+    update();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+  })();
+</script>
+</body>
+</html>
