@@ -1,5 +1,6 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-import qrcode from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
+// Third-party libraries are bundled into the site by vendor/build.mjs.
+import { createClient } from '/vendor/supabase.js';
+import qrcode from '/vendor/qrcode.js';
 
 const SUPABASE_KEY = '__SUPABASE_KEY__';
 const VAPID_PUBLIC_KEY = '__VAPID_PUBLIC_KEY__';
@@ -986,7 +987,7 @@ globalThis.isMacOS = function() {
 
 // -- WASI / WASM loading --
 
-import { WASI, OpenFile, File, ConsoleStdout } from "https://cdn.jsdelivr.net/npm/@bjorn3/browser_wasi_shim@0.3.0/dist/index.js";
+import { WASI, OpenFile, File, ConsoleStdout } from "/vendor/wasi-shim.js";
 import ghc_wasm_jsffi from "/ghc_wasm_jsffi.js";
 
 const args = [];

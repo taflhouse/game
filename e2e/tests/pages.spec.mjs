@@ -21,6 +21,18 @@ test('a tip plays its moves and goes back to the start', async ({ page }) => {
   await expect(page.locator('.club-piece-taken')).toHaveCount(3);
 });
 
+test('the site starts without reaching outside services', async ({ page }) => {
+  const outside = [];
+  await page.route((url) => !['127.0.0.1', 'localhost'].includes(url.hostname), (route) => {
+    if (route.request().resourceType() === 'script') outside.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/');
+  await expect(page.locator('.club-hero-title')).toBeVisible();
+  await expect(page.locator('.nav-account')).toContainText('Sign In');
+  expect(outside).toEqual([]);
+});
+
 test('the home page plays a game through to the king\'s escape', async ({ page }) => {
   await page.goto('/');
   const board = page.locator('.club-hero-figure');

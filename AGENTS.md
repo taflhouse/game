@@ -67,9 +67,9 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 
 **`static/index.js`** — JS interop layer. This is the source file; `public/index.js` is generated during build with env var substitution.
 
-- Initializes `@supabase/supabase-js` client (loaded from CDN)
+- Initializes `@supabase/supabase-js` client (bundled in `static/vendor/`, see `vendor/build.mjs`)
 - Exposes `globalThis` functions called from Haskell via FFI: `runSupabase`, `runSupabaseSelect`, `runSupabaseUpdate`, `subscribePostgresChanges`, `removeChannel`, `getSupabaseSession`, `generateUUID`, `playMoveSound`, etc.
-- Loads WASM via `@bjorn3/browser_wasi_shim` and calls `hs_start`
+- Loads WASM via `@bjorn3/browser_wasi_shim` (also in `static/vendor/`) and calls `hs_start`
 
 ### Supabase Integration
 

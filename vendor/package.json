@@ -1,0 +1,15 @@
+{
+  "name": "taflhouse-vendor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@bjorn3/browser_wasi_shim": "0.3.0",
+    "@supabase/supabase-js": "2.121.0",
+    "basecoat-css": "0.3.6",
+    "esbuild": "0.25.0",
+    "qrcode-generator": "1.4.4"
+  }
+}
