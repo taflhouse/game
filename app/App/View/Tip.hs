@@ -23,7 +23,7 @@ import Tafl.Tips
 
 import App.Action
 import App.Model (Model, TipDemo(..))
-import App.View.Club (variantGrid, variantNotes)
+import App.View.Club (playerButtons, variantGrid, variantNotes)
 import App.View.ClubBoard
 
 tipTitleMs :: Tip -> MisoString
@@ -59,15 +59,8 @@ viewTipStudy demo t =
         [ H.div_ [ HP.class_ "club-board-shell club-board-shell-sm" ] [ viewClubBoard board ]
         , H.div_
             [ HP.class_ "club-study-play" ]
-            [ H.button_
-                [ HP.class_ "club-btn club-btn-outline"
-                , HP.type_ "button"
-                , style_ [("touch-action", "manipulation")]
-                , SVG.onClick (if step == 0 then PlayTip tid total else ShowTipStep tid 0)
-                ]
-                [ text (if step > 0 then "Back to the start"
-                        else if total == 1 then "Watch the move" else "Watch the moves") ]
-            ]
+            [ playerButtons (if total == 1 then "the move" else "the moves") playing
+                (if playing then PauseTip else PlayTip tid total) (RestartTip tid total) ]
         ]
     , H.article_
         [ HP.class_ "club-study-text", HP.aria_ "labelledby" titleId ]
@@ -88,6 +81,7 @@ viewTipStudy demo t =
     tid = ms (tipId t)
     total = length moves
     step = if tdTip demo == tid then tdStep demo else 0
+    playing = tdTip demo == tid && tdPlaying demo
     squares (MoveAction a b) = (a, b)
 
     -- The side to move plays on even indices, its opponent on odd ones.
@@ -123,8 +117,7 @@ viewTipStudy demo t =
       , cbNow         = piecesAfter (tipState t) (take step moves)
       , cbLastMove    = if step == 0 then Nothing else Just (squares (moves !! (step - 1)))
       , cbHighlights  = []
-      , cbArrow       = case drop step moves of
-          next : _ -> Just (squares next)
-          []       -> Nothing
+      , cbArrows      = map squares (take 1 (drop step moves))
+      , cbConfetti    = Nothing
       }
     list = mconcat . intersperse ", " . map ms

@@ -20,6 +20,7 @@ module App.View.ClubBoard
   , pieceShapes
   , arrowShape
   , squareOutline
+  , confetti
     -- * Divider
   , viewPlaitDivider
   ) where
@@ -49,7 +50,8 @@ data ClubBoard = ClubBoard
     -- still on the board; 'stillBoard' for a plain diagram
   , cbLastMove   :: Maybe (Coords, Coords)
   , cbHighlights :: [Coords]          -- ^ dashed green squares (e.g. open corners)
-  , cbArrow      :: Maybe (Coords, Coords)
+  , cbArrows     :: [(Coords, Coords)]
+  , cbConfetti   :: Maybe Coords      -- ^ throws confetti from this square
   }
 
 -- | Every occupied square of an engine board, for 'cbPieces'.
@@ -105,9 +107,10 @@ viewClubBoard cb =
     ++ boardBase (cbId cb) n (cbCornerWidth cb)
     ++ map (squareOutline . centre) (cbHighlights cb)
     ++ [ SVG.g_ [] [ lastSquare sq | Just (a, b) <- [cbLastMove cb], sq <- [a, b] ]
-       , SVG.g_ [] [ arrowShape (cbId cb) False (centre a) (centre b) | Just (a, b) <- [cbArrow cb] ]
+       , SVG.g_ [] [ arrowShape (cbId cb) False (centre a) (centre b) | (a, b) <- cbArrows cb ]
        , SVG.g_ [] (map piece (attackers ++ others))
        ]
+    ++ [ confetti (w / 2, w / 2) (centre sq) | Just sq <- [cbConfetti cb] ]
     )
   where
     n = cbSize cb
@@ -127,6 +130,37 @@ viewClubBoard cb =
                 , style_ [("transform", "translate(" <> fmt x <> "px," <> fmt y <> "px)")]
                 ]
            (pieceShapes (cbId cb) (0, 0) p)
+
+-- | A burst of confetti from a point, which then falls. Given the middle of the
+-- board, it opens towards there from near an edge, and all round from close to
+-- the middle. The motion is in styles.css (.club-confetti).
+confetti :: (Double, Double) -> (Double, Double) -> View model action
+confetti (mx, my) (x, y) =
+  SVG.g_
+    [ HP.class_ "club-confetti"
+    , SP.transform_ ("translate(" <> fmt x <> " " <> fmt y <> ")")
+    ]
+    [ SVG.rect_
+        [ SP.x_ (fmt (-3 * size)), SP.y_ (fmt (-2 * size))
+        , HP.width_ (fmt (6 * size)), HP.height_ (fmt ((if even i then 4 else 7) * size)), SP.rx_ "0.8"
+        , SP.fill_ (colours !! (i `mod` length colours))
+        , style_ [ ("--dx", fmt dx <> "px"), ("--dy", fmt dy <> "px")
+                 , ("--turn", ms (180 + 97 * i `mod` 540) <> "deg")
+                 , ("animation-delay", ms (450 + 11 * (i `mod` 9)) <> "ms") ]
+        ]
+    | i <- [0 .. 47 :: Int]
+    , let t = fromIntegral i / 47 - 0.5 :: Double
+          angle = aim + spread * t
+          reach = size * (110 + 190 * fromIntegral ((i * 37) `mod` 48) / 47)
+          (dx, dy) = (reach * cos angle, reach * sin angle)
+    ]
+  where
+    size = max 0.8 (mx / 200)   -- bigger boards are drawn smaller
+    (toX, toY) = (mx - x, my - y)
+    central = sqrt (toX * toX + toY * toY) < 2.5 * cell
+    aim = if central then -pi / 2 else atan2 toY toX
+    spread = if central then 2 * pi else pi / 2
+    colours = ["#e9cf86", "#fffaf0", "#2f7a5c", "#b5482f", "#c49a3e"]
 
 -- | Gradients, grain, shadow and arrowhead. The prefix must match the one
 -- given to the other parts, and be unique on the page.

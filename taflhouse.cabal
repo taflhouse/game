@@ -16,6 +16,7 @@ library
                       , Tafl.Game
                       , Tafl.AI
                       , Tafl.Tips
+                      , Tafl.Showcase
                       , Tafl.PastGames
   build-depends:        base
                       , containers
@@ -28,7 +29,7 @@ test-suite tests
   type:               exitcode-stdio-1.0
   hs-source-dirs:     test
   main-is:            Main.hs
-  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector, text
+  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector, text, containers
   default-language:   GHC2021
 
 executable app

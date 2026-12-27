@@ -2,7 +2,8 @@
 module App.View.Lounge (viewLounge) where
 
 import Data.List (nub)
-import Miso
+import qualified Data.Map.Strict as Map
+import Miso hiding ((!!))
 import Miso.CSS (style_)
 import Miso.String (MisoString, ms, fromMisoString)
 import qualified Miso.Html as H
@@ -11,10 +12,11 @@ import qualified Miso.Svg as SVG
 
 import Supabase.Miso.Auth (Session(..), User(..))
 
-import Tafl.Board (Piece(..), Board, Coords(..), boardSize, pieceAt)
+import Tafl.Board (Piece(..), Board, Coords(..), MoveAction(..), boardSize, pieceAt)
 import Tafl.Game (initialState, act)
-import Tafl.Game.State (GameState(..))
+import Tafl.Game.State (GameState(..), GameResult(..))
 import Tafl.Rules (BoardVariant(..))
+import Tafl.Showcase (Frame(..), showcaseFrames, showcaseVariant)
 import Tafl.Tips (Tip, publishedTips)
 
 import App.JSON (GameRow(..))
@@ -69,10 +71,10 @@ viewHero m =
         [ HP.class_ "club-hero-copy" ]
         (  [ H.h1_
                [ HP.class_ "club-hero-title", HP.id_ "hero-title" ]
-               [ text "Play Tafl online" ]
+               [ text "Play tafl online" ]
            , H.p_
                [ HP.class_ "club-hero-lede" ]
-               [ text "Play Europe\x2019s oldest board game, Hnefatafl, and its regional variants. Take on live opponents or a game engine, and watch matches as they happen." ]
+               [ text "Play tafl, one of the oldest board games of northern Europe. Take on live opponents or a game engine, and watch matches as they happen." ]
            , H.div_
                [ HP.class_ "club-hero-actions" ]
                [ H.button_
@@ -93,7 +95,6 @@ viewHero m =
                            , HP.type_ "text"
                            , HP.placeholder_ "3f9a1c7e"
                            , HP.autocomplete_ False
-                           , HP.aria_ "describedby" "home-invite-hint"
                            , HP.value_ (mHomeCodeInput m)
                            , H.onInput SetHomeCodeInput
                            ]
@@ -104,42 +105,42 @@ viewHero m =
                            ]
                            [ text "Join" ]
                        ]
-                   , H.p_
-                       [ HP.class_ "club-hint", HP.id_ "home-invite-hint" ]
-                       [ text "Eight characters (0\x2013\&9, a\x2013\&f), as sent by your opponent." ]
                    ]
                ]
            ]
         ++ [ H.p_
                [ HP.class_ "club-hero-note" ]
-               [ text "No account needed to play. Sign in to keep a rating and a record of your games." ]
+               [ text "No account needed to play. Sign in for ratings and a game log." ]
            | mSession m == Nothing ]
         )
     , H.figure_
         [ HP.class_ "club-hero-figure" ]
         [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard heroBoard ]
-        , H.figcaption_
-            [ HP.class_ "club-figcaption" ]
-            [ H.span_ [] [ H.span_ [ HP.class_ "club-fig" ] [ text "Fig. 1" ], text " Tablut, 9\xD7\&9, as set for play." ]
-            , H.span_ []
-                [ text (count Attacker <> " attackers \xB7 " <> count Defender <> " defenders and the king") ]
+        , H.div_
+            [ HP.class_ "club-study-play" ]
+            [ playerButtons "the game" (hdPlaying demo) (PlayHero (not (hdPlaying demo))) RestartHero
             ]
         ]
     ]
   where
-    pieces = boardFromState (gsBoard (initialState Tablut))
-    count p = ms (show (length (filter ((== p) . snd) pieces)))
+    demo = mHeroDemo m
+    start = gsBoard (initialState showcaseVariant)
+    frame = showcaseFrames !! hdStep demo
+    ended = finished (gsResult (frState frame))
+    lastMove = fmap (\(MoveAction a b) -> (a, b)) (gsLastAction (frState frame))
+    pieces = boardFromState start
     heroBoard = ClubBoard
       { cbId         = "hb"
-      , cbSize       = boardSize (gsBoard (initialState Tablut))
+      , cbSize       = boardSize start
       , cbCornerWidth = 1
-      , cbTitle      = "Tablut, 9 by 9, opening position"
-      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The four corner squares are brass-inlaid escape squares."
+      , cbTitle      = "A short game of Tablut, 9 by 9"
+      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The four corner squares are brass-inlaid escape squares. The attackers take three pieces, and the king slips out to the corner i1."
       , cbPieces     = pieces
-      , cbNow = stillBoard
-      , cbLastMove = Nothing
+      , cbNow        = \sq -> Map.findWithDefault (sq, True) sq (frPieces frame)
+      , cbLastMove   = lastMove
       , cbHighlights = []
-      , cbArrow      = Nothing
+      , cbArrows     = frArrows frame
+      , cbConfetti   = if ended then snd <$> lastMove else Nothing
       }
 
 -- ---------------------------------------------------------------------------

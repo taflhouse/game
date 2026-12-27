@@ -21,6 +21,7 @@ module App.Model
   , authLoading
     -- * Tip playback
   , TipDemo(..)
+  , HeroDemo(..)
     -- * Model
   , Model(..)
   , initModel
@@ -136,6 +137,14 @@ data TipDemo = TipDemo
   { tdTip  :: !MisoString   -- ^ the tip shown part-way; every other tip is at its start
   , tdStep :: !Int          -- ^ moves played
   , tdRun  :: !Int          -- ^ goes up on every click, so a timer from an earlier one is ignored
+  , tdPlaying :: !Bool
+  } deriving Eq
+
+-- | The game playing itself on the home page.
+data HeroDemo = HeroDemo
+  { hdStep    :: !Int    -- ^ moves played
+  , hdPlaying :: !Bool
+  , hdRun     :: !Int    -- ^ goes up on every start and stop, so an older timer is ignored
   } deriving Eq
 
 data Model = Model
@@ -211,6 +220,7 @@ data Model = Model
   , mToday            :: !MisoString         -- ISO timestamp; "" until read. Decides which tips are out
   , mTipFilter        :: Maybe BoardVariant
   , mTipDemo          :: !TipDemo
+  , mHeroDemo         :: !HeroDemo
     -- Player detail
   , mPlayerDetail     :: Maybe Profile
   , mPlayerGames      :: [GameRow]
@@ -295,7 +305,7 @@ instance Eq Model where
     && mRankings a == mRankings b
     && mRankingsLoading a == mRankingsLoading b
     && mToday a == mToday b && mTipFilter a == mTipFilter b
-    && mTipDemo a == mTipDemo b
+    && mTipDemo a == mTipDemo b && mHeroDemo a == mHeroDemo b
     && mPlayerDetail a == mPlayerDetail b && mPlayerGames a == mPlayerGames b
     && mPlayerGamesLoading a == mPlayerGamesLoading b
     && mTutorialLessonId a == mTutorialLessonId b
@@ -397,7 +407,8 @@ initModel = Model
   , mRankingsLoading  = False
   , mToday            = ""
   , mTipFilter        = Nothing
-  , mTipDemo          = TipDemo "" 0 0
+  , mTipDemo          = TipDemo "" 0 0 False
+  , mHeroDemo         = HeroDemo 0 False 0
   , mPlayerDetail     = Nothing
   , mPlayerGames      = []
   , mPlayerGamesLoading = False

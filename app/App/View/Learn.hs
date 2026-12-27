@@ -237,5 +237,6 @@ viewBoard v m = learnPage m
       , cbNow = stillBoard
       , cbLastMove = Nothing
       , cbHighlights  = []
-      , cbArrow       = Nothing
+      , cbArrows      = []
+      , cbConfetti    = Nothing
       }

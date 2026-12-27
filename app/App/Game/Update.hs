@@ -8,7 +8,7 @@ import Data.IORef
 import Control.Concurrent (threadDelay)
 import Control.Monad (when)
 
-import Data.Maybe (fromMaybe, isJust, isNothing)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe)
 import Miso hiding ((!!))
 import Miso.String (MisoString, ms, fromMisoString)
 import Miso.JSON (Value, FromJSON(..), ToJSON(..), fromJSON, Result(..), object, (.=), (.:), parseMaybe, withObject)
@@ -41,6 +41,9 @@ updateGame GameRefs{..} = \case
 
   GPoofsDone ->
     modify $ \gm -> gm { gmCapturePoofs = [] }
+
+  GConfettiDone ->
+    modify $ \gm -> gm { gmConfetti = Nothing }
 
   GClearArrows ->
     modify $ \gm -> gm { gmArrowStart = Nothing, gmArrows = [] }
@@ -1668,7 +1671,8 @@ capturedByYou gm ps = case playerSide gm of
     pieceSide Attacker = AttackerSide
     pieceSide _        = DefenderSide
 
--- | Play the outcome sound once the game has ended, exactly once.
+-- | Play the outcome sound once the game has ended, exactly once, with confetti
+-- if you won.
 --
 -- The result becomes final along several paths - a local move, your own
 -- multiplayer move, a row arriving over realtime (opponent move, resign, draw
@@ -1687,6 +1691,19 @@ announceOutcome = do
       (Just w, Just me) | w == me   -> js_playWinSound
                         | otherwise -> js_playLoseSound
       _                             -> js_playDrawSound
+    when (isJust mySide && winner result == mySide) $ do
+      modify $ \x -> x { gmConfetti = kingSquare gm }
+      withSink $ \sink -> do
+        threadDelay 3500000
+        sink GConfettiDone
+
+-- | Where the king stands, or where he was last seen if he has been taken.
+kingSquare :: GameModel -> Maybe Coords
+kingSquare gm = listToMaybe
+  [ sq | gs <- gmGameState gm : reverse (gmHistory gm)
+       , let board = gsBoard gs; n = boardSize board
+       , r <- [0 .. n - 1], c <- [0 .. n - 1]
+       , let sq = Coords r c, pieceAt board sq == King ]
 
 -- | Fold a @games@ row into the model: opponent joins, opponent moves,
 -- draw/rematch offers, cancellation and game end.

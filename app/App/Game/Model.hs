@@ -100,6 +100,8 @@ data GameModel = GameModel
     -- Set once the outcome sound has played, so browsing back through the
     -- move list (or a redundant announce call) can't replay it.
   , gmOutcomeAnnounced :: !Bool
+    -- Where to throw confetti from, for a few seconds after you win.
+  , gmConfetti         :: Maybe Coords
     -- Matchmaking
   , gmIsMatchmaking        :: !Bool
   , gmMatchmakingTimerId   :: Maybe Int
@@ -180,6 +182,7 @@ initialGameModel = GameModel
   , gmResyncTimerId   = Nothing
   , gmRealtimeHealthy = True
   , gmOutcomeAnnounced = False
+  , gmConfetti         = Nothing
   , gmIsMatchmaking        = False
   , gmMatchmakingTimerId   = Nothing
   , gmMatchmakingTicks     = 0

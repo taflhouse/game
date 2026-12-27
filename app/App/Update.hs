@@ -32,6 +32,7 @@ import Supabase.Miso.Realtime (Channel, subscribeToTable, removeChannel)
 
 import Tafl.PastGames (Answered(..), answerLoad, beginLoad, cancelLoad, loadRun)
 import Tafl.Rules (BoardVariant(..), variantSlug)
+import Tafl.Showcase (Frame(..), showcaseFrames)
 
 import App.JSON (GameRow(..), Profile(..), GameRecord(..), TournamentRow(..), TournamentPlayerRow(..), TournamentPairingRow(..))
 import App.Model
@@ -104,19 +105,53 @@ updateModel loungeChannelRef = \case
 
   -- Tip playback ---------------------------------------------------------
 
+  -- Plays on from where the line stands, or from the start once it is over.
   PlayTip tid total -> do
-    modify $ \m -> m { mTipDemo = TipDemo tid 1 (tdRun (mTipDemo m) + 1) }
+    modify $ \m ->
+      let demo = mTipDemo m
+          step = if tdTip demo == tid && tdStep demo < total then tdStep demo + 1 else 1
+      in m { mTipDemo = TipDemo tid step (tdRun demo + 1) (step < total) }
+    scheduleTipMove total
+
+  PauseTip ->
+    modify $ \m -> m { mTipDemo = (mTipDemo m) { tdPlaying = False, tdRun = tdRun (mTipDemo m) + 1 } }
+
+  -- Back to the start; a line that is playing keeps playing.
+  RestartTip tid total -> do
+    modify $ \m ->
+      let demo = mTipDemo m
+      in m { mTipDemo = TipDemo tid 0 (tdRun demo + 1) (tdTip demo == tid && tdPlaying demo) }
     scheduleTipMove total
 
   ShowTipStep tid step ->
-    modify $ \m -> m { mTipDemo = TipDemo tid step (tdRun (mTipDemo m) + 1) }
+    modify $ \m -> m { mTipDemo = TipDemo tid step (tdRun (mTipDemo m) + 1) False }
 
   AdvanceTip run total -> do
     m <- get
     let demo = mTipDemo m
-    when (tdRun demo == run && tdStep demo < total) $ do
-      modify $ \x -> x { mTipDemo = demo { tdStep = tdStep demo + 1 } }
+        step = tdStep demo + 1
+    when (tdRun demo == run && tdPlaying demo) $ do
+      modify $ \x -> x { mTipDemo = demo { tdStep = step, tdPlaying = step < total } }
       scheduleTipMove total
+
+  -- The game on the home page ----------------------------------------------
+
+  PlayHero playing -> do
+    modify $ \m -> m { mHeroDemo = (mHeroDemo m) { hdPlaying = playing, hdRun = hdRun (mHeroDemo m) + 1 } }
+    when playing scheduleHeroMove
+
+  RestartHero -> do
+    modify $ \m -> m { mHeroDemo = (mHeroDemo m) { hdStep = 0, hdRun = hdRun (mHeroDemo m) + 1 } }
+    playing <- hdPlaying . mHeroDemo <$> get
+    when playing scheduleHeroMove
+
+  AdvanceHero run -> do
+    m <- get
+    let demo = mHeroDemo m
+    when (hdRun demo == run && hdPlaying demo && mScreen m == HomeScreen) $ do
+      let next = (hdStep demo + 1) `mod` length showcaseFrames
+      modify $ \x -> x { mHeroDemo = demo { hdStep = next } }
+      scheduleHeroMove
 
   ToggleConfigExpand ->
     modify $ \m -> m { mConfigExpanded = not (mConfigExpanded m), mConfigModeChosen = False }
@@ -150,7 +185,7 @@ updateModel loungeChannelRef = \case
     io_ $ pushURI homeURI
 
   HandleURI uri -> do
-    modify $ \x -> x { mToast = Nothing, mTipDemo = TipDemo "" 0 (tdRun (mTipDemo x) + 1) }
+    modify $ \x -> x { mToast = Nothing, mTipDemo = TipDemo "" 0 (tdRun (mTipDemo x) + 1) False }
     withSink $ \sink -> js_nowISO >>= sink . SetToday
     io_ js_scrollToTop
     m <- get
@@ -193,7 +228,11 @@ updateModel loungeChannelRef = \case
           , mLoungeFilter = Nothing
           , mLoungeOpen = []
           , mLoungeLive = []
+          , mHeroDemo = HeroDemo 0 False (hdRun (mHeroDemo x) + 1)
           }
+        withSink $ \sink -> do
+          still <- js_reducedMotion
+          when (not still) $ sink (PlayHero True)
         loadLoungeGames
         subscribeToTable "lounge" "games" ""
           LoungeRealtimeChange LoungeRealtimeSubscribed LoungeRealtimeError
@@ -1802,7 +1841,23 @@ reloadTournament tid = do
 scheduleTipMove :: Int -> Effect ROOT () Model Action
 scheduleTipMove total = do
   demo <- mTipDemo <$> get
-  when (tdStep demo < total) $
+  when (tdPlaying demo) $
     withSink $ \sink -> do
       threadDelay 2400000
       sink (AdvanceTip (tdRun demo) total)
+
+-- | Queue the next move of the home page game: longer when an arrow has just
+-- appeared, and longest on the final position.
+scheduleHeroMove :: Effect ROOT () Model Action
+scheduleHeroMove = do
+  demo <- mHeroDemo <$> get
+  let step = hdStep demo
+      arrows = concatMap frArrows (take 1 (drop step showcaseFrames))
+      pause
+        | step == 0                          = 1500000
+        | step == length showcaseFrames - 1  = 4000000
+        | not (null arrows)                  = 1400000
+        | otherwise                          = 950000
+  withSink $ \sink -> do
+    threadDelay pause
+    sink (AdvanceHero (hdRun demo))

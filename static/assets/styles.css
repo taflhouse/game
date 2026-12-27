@@ -7169,11 +7169,6 @@ code.hljs {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
-.club-hint {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--club-ink-70);
-}
 .club-hero-note {
   max-width: 28rem;
   margin-top: 1rem;
@@ -7208,8 +7203,37 @@ code.hljs {
    capturing piece arrives. */
 .club-piece { transition: transform 0.45s ease-in-out, opacity 0.3s ease 0.35s; }
 .club-piece-taken { opacity: 0; }
+/* Play or pause, and restart, under a board that plays its own moves. */
+.club-player { display: flex; gap: 0.5rem; }
+.club-player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.club-player-btn:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.club-player-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.club-player-btn svg { width: 1.125rem; height: 1.125rem; }
+/* Confetti when the king escapes on the home page. */
+.club-confetti { pointer-events: none; }
+.club-confetti rect {
+  opacity: 0;
+  animation: club-confetti 2.4s linear both;
+}
+@keyframes club-confetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  35% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--turn) / 2)); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  75% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 170px)) rotate(var(--turn)); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .club-piece { transition: none; }
+  .club-confetti { display: none; }
 }
 .club-frame-hi { stop-color: color-mix(in oklab, var(--club-walnut) 88%, white); }
 .club-frame-mid { stop-color: var(--club-walnut); }
@@ -7217,24 +7241,6 @@ code.hljs {
 .club-board-coord {
   fill: var(--club-brass);
   font-family: var(--font-sans);
-}
-.club-figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  max-width: 36rem;
-  margin: 1rem auto 0;
-  font-size: 0.875rem;
-  color: var(--club-ink-70);
-}
-.club-study-figure .club-figcaption { max-width: 24rem; }
-.club-fig {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-style: italic;
-  color: var(--foreground);
 }
 
 /* Plaited divider */
@@ -7446,6 +7452,9 @@ code.hljs {
   .club-footer { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
 }
 .club-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;

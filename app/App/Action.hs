@@ -32,8 +32,14 @@ data Action
   | SetToday MisoString
   -- Tip playback
   | PlayTip MisoString Int        -- tip, moves in its line
+  | PauseTip
+  | RestartTip MisoString Int     -- tip, moves in its line
   | ShowTipStep MisoString Int    -- tip, moves played
   | AdvanceTip Int Int            -- run, moves in the line
+  -- The game on the home page
+  | PlayHero Bool                 -- play or pause
+  | RestartHero
+  | AdvanceHero Int               -- run
   | ToggleConfigExpand
   | HandleURI URI
   -- Game config

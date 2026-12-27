@@ -18,7 +18,7 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 import App.JSON (Profile(..), ChatMessage(..))
 import App.Model (GameMode(..), TimeControl(..), ViewMode(..))
 import App.Board (normalBoardWidthCss, coordStr, viewPlayBoard, renderPiece, renderLastMove,
-                  renderSelected, renderMoveDot, renderClickSquare, renderCapturePoofs,
+                  renderSelected, renderMoveDot, renderClickSquare, renderCapturePoofs, renderConfetti,
                   renderSpectatorArrows, viewBoardContainer, viewEvalBar, viewClocks)
 import App.Game.Model
 import App.Game.Action
@@ -234,6 +234,7 @@ viewSVGBoard gm =
     , SVG.g_ [] [ renderBoardSlot (gmAnimateMove gm) board n r c | Coords r c <- squares ]
     , SVG.g_ [] (map renderMoveDot (gmValidMoves gm))
     , SVG.g_ [] (renderCapturePoofs (gmCapturePoofs gm))
+    , SVG.g_ [] [ renderConfetti n sq | Just sq <- [gmConfetti gm], isNothing (gmBrowseIndex gm) ]
     , SVG.g_ [] [ renderClickSquare cursor (GCellClicked sq) sq | sq <- squares ]
     ]
 

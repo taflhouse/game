@@ -26,7 +26,7 @@ import App.View.Home (viewYourGames, viewPlayerDetail)
 import App.View.Config (viewConfig, viewConfigure)
 import App.View.Profile (viewProfile, viewProfileEdit)
 import App.View.Join (viewJoin)
-import App.View.Club (viewFooter)
+import App.View.Club (brandLogo, viewFooter)
 import App.View.Ladder (viewLadder)
 import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard)
 import App.View.Lounge (viewLounge)
@@ -215,37 +215,6 @@ viewNavbar m =
             ]
         ]
     ]
-
--- | Logo mark: a bordered board, the cross of the original logo as one
--- solid shape, and the king at its centre. Coloured by the
--- .brand-mark rules. The favicons in static/ are the same drawing.
-brandLogo :: View Model Action
-brandLogo =
-  SVG.svg_
-    [ HP.class_ "brand-mark"
-    , SP.viewBox_ "0 0 32 32"
-    , HP.aria_ "hidden" "true"
-    ]
-    (  [ SVG.rect_
-           [ HP.class_ "brand-mark-board"
-           , SP.x_ "1.33", SP.y_ "1.33", HP.width_ "29.34", HP.height_ "29.34", SP.rx_ "2.67"
-           ]
-       ]
-    ++ [ SVG.rect_ [ HP.class_ "brand-mark-cross", SP.x_ x, SP.y_ y, HP.width_ w, HP.height_ h ]
-       | (x, y, w, h) <- cross
-       ]
-    ++ [ SVG.circle_ [ HP.class_ "brand-mark-king", SP.cx_ "16", SP.cy_ "16", SP.r_ "3.25" ] ]
-    )
-  where
-    cross :: [(MisoString, MisoString, MisoString, MisoString)]
-    cross =
-      [ ("14", "5", "4", "22")   -- upright
-      , ("5", "14", "22", "4")   -- crossbar
-      , ("11", "5", "10", "3")   -- the four ends
-      , ("11", "24", "10", "3")
-      , ("5", "11", "3", "10")
-      , ("24", "11", "3", "10")
-      ]
 
 -- | "Tournaments" link in the navbar. Hidden below 768px (see 'viewNavMenu'
 -- and the @.nav-wide-only@ rule in static/assets/styles.css).

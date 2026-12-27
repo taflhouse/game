@@ -17,6 +17,8 @@ module App.Board
   , renderClickSquare
     -- * Capture poofs
   , renderCapturePoofs
+    -- * Winning
+  , renderConfetti
     -- * Spectator arrows
   , renderSpectatorArrows
     -- * Composite views
@@ -40,7 +42,7 @@ import Tafl.Game.State
 
 import App.FFI (js_formatDeadline)
 import App.Model (TimeControl(..))
-import App.View.ClubBoard (cellSize, boardMargin, boardExtent, boardDefs, boardBase, pieceShapes, arrowShape, squareOutline)
+import App.View.ClubBoard (cellSize, boardMargin, boardExtent, boardDefs, boardBase, pieceShapes, arrowShape, squareOutline, confetti)
 
 -- ---------------------------------------------------------------------------
 -- Constants
@@ -256,6 +258,11 @@ poofTint Attacker = "color-mix(in oklch, var(--piece-attacker) 30%, white)"
 poofTint Defender = "color-mix(in oklch, var(--piece-defender) 30%, white)"
 poofTint King     = "color-mix(in oklch, var(--piece-king) 30%, white)"
 poofTint _        = "white"
+
+-- | Confetti from a square, on a board of n squares.
+renderConfetti :: Int -> Coords -> View model action
+renderConfetti n = confetti (middle, middle) . centreOf
+  where middle = fromIntegral (n * sqSize) / 2
 
 -- ---------------------------------------------------------------------------
 -- Spectator arrows

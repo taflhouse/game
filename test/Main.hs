@@ -8,6 +8,7 @@ import qualified Hedgehog.Gen as Gen
 import qualified Hedgehog.Range as Range
 import qualified Data.Vector as V
 import Data.List (nub, sort)
+import qualified Data.Map.Strict as Map
 import qualified Data.Text as T
 
 import Tafl.Board
@@ -17,6 +18,7 @@ import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Move (getPossibleActions, isActionPossible)
 import Tafl.Game.State (turnSide)
 import Tafl.PastGames
+import Tafl.Showcase
 import Tafl.Tips
 import Tafl.Game.Symmetry (canonicalBoardKey, rotate90, mirrorBoard, symmetryVariants)
 
@@ -411,6 +413,35 @@ main = hspec $ do
       gsCaptures gs `shouldBe` [squareAt 9 "b1"]
 
     mapM_ tipSpec allTips
+
+  -- -------------------------------------------------------------------------
+  -- The game on the home page
+  -- -------------------------------------------------------------------------
+  describe "Home page game" $ do
+    let states = map frState showcaseFrames
+        over = finished . gsResult
+        escapes gs = winner (gsResult gs) == Just DefenderSide
+
+    it "is legal, and ends with the king's escape" $ do
+      [ isActionPossible gs m | (gs, m) <- zip states showcaseMoves ] `shouldSatisfy` and
+      map over (init states) `shouldSatisfy` all not
+      desc (gsResult (last states)) `shouldBe` "King escaped!"
+
+    it "leaves the attackers no answer to the king's run" $ do
+      let run = states !! (length states - 3)
+          replies = map (act run) (getPossibleActions run)
+      replies `shouldSatisfy` all (\gs ->
+        not (over gs) && any (escapes . act gs) (getPossibleActions gs))
+
+    it "keeps every piece where the engine has it" $
+      mapM_ (\fr -> do
+        let start = gsBoard (frState (head showcaseFrames))
+            shown = sort [ (now, pieceAt start c) | (c, (now, True)) <- Map.toList (frPieces fr) ]
+            board = gsBoard (frState fr)
+            n = boardSize board
+        map (\(Coords r c, p) -> (r, c, show p)) shown `shouldBe`
+          [ (r, c, show p) | r <- [0 .. n - 1], c <- [0 .. n - 1], let p = pieceAt board (Coords r c), p /= Empty ])
+        showcaseFrames
 
   -- -------------------------------------------------------------------------
   -- Past games: whose win it was, and putting the list together

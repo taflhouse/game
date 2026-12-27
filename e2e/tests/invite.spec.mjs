@@ -1,6 +1,6 @@
 import { test, expect, currentUserId, clickSquare } from '../fixtures.mjs';
 
-test('two guests meet by invite code and a move reaches the other board', async ({ newVisitor, db }) => {
+test('two guests meet by invite code and a move reaches the other board, then one resigns', async ({ newVisitor, db }) => {
   const host = await newVisitor();
   const guest = await newVisitor();
 
@@ -35,4 +35,11 @@ test('two guests meet by invite code and a move reaches the other board', async 
   await clickSquare(guest, 'e7');
   await clickSquare(guest, 'g7');
   await expect(host.getByText('2. D e7-g7')).toBeVisible();
+
+  // The winner gets confetti, for a few seconds.
+  await host.getByRole('button', { name: 'Resign', exact: true }).click();
+  await expect(guest.locator('.club-confetti')).toHaveCount(1);
+  await expect(host.getByText('Defenders Win!')).toBeVisible();
+  await expect(host.locator('.club-confetti')).toHaveCount(0);
+  await expect(guest.locator('.club-confetti')).toHaveCount(0);
 });

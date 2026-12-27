@@ -19,6 +19,7 @@ data GameAction
   | GGotoMove Int
   | GUndo
   | GPoofsDone
+  | GConfettiDone
   | GClearArrows
   -- Multiplayer
   | GRealtimeChange Value

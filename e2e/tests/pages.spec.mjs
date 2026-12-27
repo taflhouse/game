@@ -5,16 +5,32 @@ test('a tip plays its moves and goes back to the start', async ({ page }) => {
   const lit = page.locator('.club-move-current');
   await expect(lit).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Watch the moves' }).click();
+  await page.getByRole('button', { name: 'Play the moves' }).click();
   await expect(lit).toContainText('d3–d1');
+  await page.getByRole('button', { name: 'Pause the moves' }).click();
+  await page.waitForTimeout(3000); // longer than the gap between moves
+  await expect(lit).toContainText('d3–d1');
+  await page.getByRole('button', { name: 'Play the moves' }).click();
   await expect(lit).toContainText('d1–g1'); // the last of three
   await page.getByRole('button', { name: 'Back to the start' }).click();
   await expect(lit).toHaveCount(0);
   await expect(page.locator('.board-last-move')).toHaveCount(0);
 
   await page.goto('/learn/tips/raise-a-shield-wall');
-  await page.getByRole('button', { name: 'Watch the move' }).click();
+  await page.getByRole('button', { name: 'Play the move' }).click();
   await expect(page.locator('.club-piece-taken')).toHaveCount(3);
+});
+
+test('the home page plays a game through to the king\'s escape', async ({ page }) => {
+  await page.goto('/');
+  const board = page.locator('.club-hero-figure');
+  await expect(board.locator('.board-last-move')).toHaveCount(2);
+  await expect(board.locator('.club-confetti')).toHaveCount(1, { timeout: 20_000 });
+  await expect(board.locator('.club-piece-taken')).toHaveCount(4);
+  await board.getByRole('button', { name: 'Pause the game' }).click();
+  await board.getByRole('button', { name: 'Back to the start' }).click();
+  await expect(board.locator('.club-piece-taken')).toHaveCount(0);
+  await expect(board.locator('.board-last-move')).toHaveCount(0);
 });
 
 test.describe('on a phone', () => {
