@@ -12,15 +12,16 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Text as T
 
 import Tafl.Board
-import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, variantDefaultRules)
-import Tafl.Game (act, initialState, GameState(..), GameResult(..))
+import Tafl.AI (AiConfig(..), bestMove)
+import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, currentRulesVersion, rulesFor)
+import Tafl.Game (act, initialState, initialStateFor, GameState(..), GameResult(..))
 import Tafl.Game.Fort (kingEscapedThroughFort)
-import Tafl.Game.Move (getPossibleActions, isActionPossible)
+import Tafl.Game.Move (getPossibleActions, getPossibleMovesFrom, isActionPossible)
 import Tafl.Game.State (turnSide)
 import Tafl.PastGames
 import Tafl.Showcase
 import Tafl.Tips
-import Tafl.Game.Symmetry (canonicalBoardKey, rotate90, mirrorBoard, symmetryVariants)
+import Tafl.Game.Symmetry (canonicalBoardKey, repetitionWarning, rotate90, mirrorBoard, symmetryVariants)
 
 -- ---------------------------------------------------------------------------
 -- Minimal model simulation (mirrors app/Main.hs update logic)
@@ -326,7 +327,7 @@ main = hspec $ do
   describe "Shield wall captures" $ do
     let n = 9
 
-    it "captures a wall when the completing move is the inward support square" $ do
+    it "closes from in front only in games under the old rules" $ do
       let wallBoard = mkBoard n
             [ (Coords 2 8, Attacker)
             , (Coords 3 7, Attacker)
@@ -335,8 +336,9 @@ main = hspec $ do
             , (Coords 5 8, Attacker)
             , (Coords 4 6, Attacker)
             ]
-          gs = mkGameState wallBoard
+          gs = (mkGameState wallBoard) { gsRules = copenhagen { shieldWallsFromFront = True } }
           gs' = act gs (MoveAction (Coords 4 6) (Coords 4 7))
+      gsCaptures (act (mkGameState wallBoard) (MoveAction (Coords 4 6) (Coords 4 7))) `shouldBe` []
       sort (gsCaptures gs') `shouldBe` sort [Coords 3 8, Coords 4 8]
       pieceAt (gsBoard gs') (Coords 3 8) `shouldBe` Empty
       pieceAt (gsBoard gs') (Coords 4 8) `shouldBe` Empty
@@ -408,9 +410,9 @@ main = hspec $ do
 
     it "blocking beside the corner fails, as leave-a-gap-by-the-corner says" $ do
       let t  = head [ x | x <- allTips, tipId x == "leave-a-gap-by-the-corner" ]
-          mv a b = MoveAction (squareAt 9 a) (squareAt 9 b)
+          mv a b = MoveAction (squareAt 11 a) (squareAt 11 b)
           gs = foldl act (tipState t) [mv "b6" "b1", mv "e1" "c1"]
-      gsCaptures gs `shouldBe` [squareAt 9 "b1"]
+      gsCaptures gs `shouldBe` [squareAt 11 "b1"]
 
     mapM_ tipSpec allTips
 
@@ -555,10 +557,94 @@ main = hspec $ do
       let gs = withRules copenhagen (mkBoard 11 (withRoom 11))
       kingEscapedThroughFort gs `shouldBe` True
 
-    it "demands a mobile king on 11x11 and above but not below" $ do
-      map (exitFortRequiresMobileKing . variantDefaultRules)
-          [Brandubh, Tablut, Classic, Parlett, AleaEvangelii]
+    it "belong to the Copenhagen boards" $ do
+      map (exitForts . rulesFor currentRulesVersion) [Brandubh, Tablut, Classic, Parlett, AleaEvangelii]
         `shouldBe` [False, False, True, True, True]
+
+  -- -----------------------------------------------------------------------
+  -- The published rules, and the ones earlier games were played under
+  -- -----------------------------------------------------------------------
+  describe "Rules" $ do
+    let at v ps side = let gs = initialState v
+                           n = V.length (gsBoard gs)
+                       in gs { gsBoard = mkBoard n [ (squareAt n q, p) | (q, p) <- ps ]
+                             , gsBoardHistory = mempty
+                             , gsTurn = if side == AttackerSide then 0 else 1 }
+        go gs a b = let n = V.length (gsBoard gs) in act gs (MoveAction (squareAt n a) (squareAt n b))
+        won gs = winner (gsResult gs)
+        reach gs a = let n = V.length (gsBoard gs) in map (squareName n) (getPossibleMovesFrom gs (squareAt n a))
+        old gs v = gs { gsRules = rulesFor 1 v }
+        shuffleOf [a, b, c, d] = [(a, b), (c, d), (b, a), (d, c)]
+        shuffleOf _ = []
+
+    it "soldiers cross the empty throne without stopping on it" $ do
+      let gs = at Classic [("f3", Attacker), ("b2", King)] AttackerSide
+          n = V.length (gsBoard gs)
+      reach gs "f3" `shouldSatisfy` elem "f9"
+      reach gs "f3" `shouldSatisfy` notElem "f6"
+      isActionPossible gs (MoveAction (squareAt n "f3") (squareAt n "f9")) `shouldBe` True
+      isActionPossible gs (MoveAction (squareAt n "f3") (squareAt n "f6")) `shouldBe` False
+      reach (old gs Classic) "f3" `shouldSatisfy` notElem "f9"
+
+    it "nobody crosses the throne while the king is on it" $
+      reach (at Classic [("f3", Attacker), ("f6", King)] AttackerSide) "f3" `shouldSatisfy` notElem "f9"
+
+    it "a third repetition loses for the defenders, and drew before" $ do
+      let moves = concat (replicate 2 (shuffleOf ["d1", "c1", "f8", "g8"]))
+          play gs = scanl (\g (a, b) -> go g a b) gs moves
+          new = play (initialState Classic)
+          before = play (initialStateFor 1 Classic)
+      map (finished . gsResult) (init new) `shouldSatisfy` all not
+      won (last new) `shouldBe` Just AttackerSide
+      map repetitionWarning (take 5 new) `shouldBe` [Nothing, Nothing, Nothing, Nothing, Just DefenderSide]
+      any (\g -> finished (gsResult g) && won g == Nothing) before `shouldBe` True
+
+    it "a mirrored position is not a repetition" $ do
+      let gs = foldl (\g (a, b) -> go g a b) (initialState Classic)
+                 [("d1", "c1"), ("f8", "g8"), ("h1", "i1"), ("g8", "f8"), ("c1", "d1"), ("f8", "g8")]
+      finished (gsResult gs) `shouldBe` False
+
+    it "the computer defends without repeating itself into a loss" $ do
+      let once = shuffleOf ["d1", "c1", "f8", "g8"]
+          gs = foldl (\g (a, b) -> go g a b) (initialState Classic) (once ++ take 3 once)
+          Just mv = bestMove (AiConfig 1 200) gs
+      finished (gsResult (go gs "g8" "f8")) `shouldBe` True
+      finished (gsResult (act gs mv)) `shouldBe` False
+
+    it "two attackers capture the king in the open on Brandubh and Tablut" $ do
+      won (go (at Brandubh [("b5", King), ("a5", Attacker), ("c1", Attacker), ("f2", Defender)] AttackerSide) "c1" "c5") `shouldBe` Just AttackerSide
+      won (go (at Tablut [("c6", King), ("b6", Attacker), ("d1", Attacker), ("g3", Defender)] AttackerSide) "d1" "d6") `shouldBe` Just AttackerSide
+      won (go (at Classic [("c8", King), ("b8", Attacker), ("d1", Attacker), ("g3", Defender)] AttackerSide) "d1" "d8") `shouldBe` Nothing
+
+    it "the king is safe when he steps between two attackers" $
+      won (go (at Brandubh [("b2", King), ("a5", Attacker), ("c5", Attacker), ("f2", Defender)] DefenderSide) "b2" "b5") `shouldBe` Nothing
+
+    it "beside the throne he falls to three attackers, and on it to four" $ do
+      won (go (at Brandubh [("d3", King), ("c3", Attacker), ("e1", Attacker), ("f6", Defender)] AttackerSide) "e1" "e3") `shouldBe` Nothing
+      won (go (at Brandubh [("d3", King), ("c3", Attacker), ("e3", Attacker), ("a2", Attacker), ("f6", Defender)] AttackerSide) "a2" "d2") `shouldBe` Just AttackerSide
+      let onThrone extra = at Brandubh ([("d4", King), ("c4", Attacker), ("d5", Attacker), ("e1", Attacker), ("f6", Defender)] ++ extra) AttackerSide
+      won (go (onThrone []) "e1" "e4") `shouldBe` Nothing
+      won (go (onThrone [("d3", Attacker)]) "e1" "e4") `shouldBe` Just AttackerSide
+
+    it "Brandubh corners help to capture the king" $
+      won (go (at Brandubh [("b1", King), ("c5", Attacker), ("f6", Defender)] AttackerSide) "c5" "c1") `shouldBe` Just AttackerSide
+
+    it "the king escapes at the edge on Tablut and at a corner elsewhere" $ do
+      let run v = won (go (at v [("c3", King), ("f7", Attacker)] DefenderSide) "c3" "c1")
+      map run [Tablut, Brandubh, Classic] `shouldBe` [Just DefenderSide, Nothing, Nothing]
+
+    it "Tablut corners are ordinary squares" $ do
+      reach (at Tablut [("a4", Attacker), ("e5", King)] AttackerSide) "a4" `shouldSatisfy` elem "a1"
+      gsCaptures (go (at Tablut [("b1", Attacker), ("c5", Defender), ("e5", King)] DefenderSide) "c5" "c1") `shouldBe` []
+
+    it "a shield wall takes the defenders beside the king and leaves him" $ do
+      let gs = at Classic [("c1", Attacker), ("d2", Attacker), ("e2", Attacker), ("f5", Attacker), ("d1", Defender), ("e1", King), ("b5", Defender)] AttackerSide
+      map (squareName 11) (gsCaptures (go gs "f5" "f1")) `shouldBe` ["d1"]
+      gsCaptures (go (old gs Classic) "f5" "f1") `shouldBe` []
+
+    it "shield walls belong to the Copenhagen boards" $ do
+      let wall v = length (gsCaptures (go (at v [("c1", Attacker), ("d2", Attacker), ("e2", Attacker), ("f5", Attacker), ("d1", Defender), ("e1", Defender), ("b5", King)] AttackerSide) "f5" "f1"))
+      map wall [Tablut, Classic] `shouldBe` [0, 2]
 
   -- -----------------------------------------------------------------------
   -- Property-based tests: Board symmetry
@@ -687,7 +773,8 @@ genBoard = do
 genGameState :: Gen GameState
 genGameState = do
   variant <- Gen.element [minBound .. maxBound]
-  let gs0 = initialState variant
+  version <- Gen.int (Range.constant 1 currentRulesVersion)
+  let gs0 = initialStateFor version variant
   numMoves <- Gen.int (Range.linear 0 30)
   playRandomMoves numMoves gs0
 

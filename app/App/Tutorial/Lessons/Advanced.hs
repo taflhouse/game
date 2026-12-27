@@ -29,7 +29,7 @@ lessonExitForts = TutorialLesson
   , tlTitle        = "Build an Exit Fort"
   , tlModule       = AdvancedModule
   , tlDescription  = "Create an unbreakable formation that guarantees a win."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -39,20 +39,20 @@ lessonExitForts = TutorialLesson
       , [e, e, e, e, e, d, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, d, e, d, e, e]
-      , [e, e, e, e, d, k, d, e, e]
+      , [e, e, e, d, e, k, d, e, e]
       ]
   , tlInitialTurn  = 1  -- defender's turn
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
           { tsInstruction      = "An exit fort is an unbreakable wall of defenders around a king on the edge. Sealing one wins the game."
-          , tsDetail           = Nothing
+          , tsDetail           = Just "The king needs an empty square to move to inside the wall."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
           , tsHighlightSquares =
               [ HighlightSquare (Coords 8 5) PulseHighlight
-              , HighlightSquare (Coords 8 4) PulseHighlight
+              , HighlightSquare (Coords 8 3) PulseHighlight
               , HighlightSquare (Coords 8 6) PulseHighlight
               , HighlightSquare (Coords 7 4) PulseHighlight
               , HighlightSquare (Coords 7 6) PulseHighlight

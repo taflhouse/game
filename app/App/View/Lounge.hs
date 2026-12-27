@@ -13,9 +13,9 @@ import qualified Miso.Svg as SVG
 import Supabase.Miso.Auth (Session(..), User(..))
 
 import Tafl.Board (Piece(..), Board, Coords(..), MoveAction(..), boardSize, pieceAt)
-import Tafl.Game (initialState, act)
+import Tafl.Game (initialState, initialStateFor, act)
 import Tafl.Game.State (GameState(..), GameResult(..))
-import Tafl.Rules (BoardVariant(..))
+import Tafl.Rules (BoardVariant(..), RuleSet(..), variantDefaultRules)
 import Tafl.Showcase (Frame(..), showcaseFrames, showcaseVariant)
 import Tafl.Tips (Tip, publishedTips)
 
@@ -132,9 +132,9 @@ viewHero m =
     heroBoard = ClubBoard
       { cbId         = "hb"
       , cbSize       = boardSize start
-      , cbCornerWidth = 1
+      , cbCornerWidth = cornerBaseWidth (variantDefaultRules showcaseVariant)
       , cbTitle      = "A short game of Tablut, 9 by 9"
-      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The four corner squares are brass-inlaid escape squares. The attackers take three pieces, and the king slips out to the corner i1."
+      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The attackers take three pieces, and the king escapes to the edge at g1."
       , cbPieces     = pieces
       , cbNow        = \sq -> Map.findWithDefault (sq, True) sq (frPieces frame)
       , cbLastMove   = lastMove
@@ -267,7 +267,7 @@ viewLiveCard gr =
 gameBoard :: GameRow -> Maybe Board
 gameBoard gr = do
   variant <- lookupVariant (grwVariant gr)
-  pure (gsBoard (foldl act (initialState variant) (grwMoves gr)))
+  pure (gsBoard (foldl act (initialStateFor (grwRulesVersion gr) variant) (grwMoves gr)))
 
 -- | Small read-only board thumbnail for a live-game card.
 viewMiniBoard :: Board -> View Model Action

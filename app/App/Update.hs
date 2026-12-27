@@ -669,6 +669,7 @@ updateModel loungeChannelRef = \case
             , "ai_depth"    .= grAiDepth gr
             , "played_at"   .= grPlayedAt gr
             , "moves"       .= grMoves gr
+            , "rules_version" .= grRulesVersion gr
             ]
       insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> next) (\_ -> next)
       ) (zip games done)

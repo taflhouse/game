@@ -1,4 +1,4 @@
-import { addGame } from '../db.mjs';
+import { addGame, createPlayer } from '../db.mjs';
 import { test, expect, signIn, currentUserId } from '../fixtures.mjs';
 
 const openYourGames = async (page) => {
@@ -47,4 +47,26 @@ test('a guest who signs in keeps the games saved in the browser', async ({ page,
   await openYourGames(page);
   await expect(page.locator('tbody tr')).toHaveCount(2);
   expect(await page.evaluate(() => localStorage.getItem('taflhouse_local_games'))).toBeNull();
+});
+
+test('a game keeps the rules it was played under', async ({ page, db, player, cleanup }) => {
+  const opponent = await createPlayer(db);
+  cleanup.push(opponent.id);
+  // In the last move the king reaches the edge, where Tablut ends since version 2.
+  const at = ([file, rank]) => [9 - Number(rank), 'abcdefghi'.indexOf(file)];
+  const moves = ['a6 d6', 'g5 g1', 'h5 h1', 'f5 f8', 'f1 f7', 'e5 g5', 'f7 f6', 'g5 g1']
+    .map((move) => move.split(' ').map(at));
+  const game = {
+    attacker_id: player.id, defender_id: opponent.id, attacker_name: 'One', defender_name: 'Two', status: 'active', result_desc: 'in_progress',
+    moves: JSON.stringify(moves), total_moves: moves.length,
+  };
+  const before = await addGame(db, game); // as rows were before the column was added
+  const now = await addGame(db, { ...game, rules_version: 2 });
+
+  await page.goto('/');
+  await signIn(page, player);
+  await page.goto(`/play/${before}`);
+  await expect(page.getByText(/^Your turn/)).toBeVisible();
+  await page.goto(`/play/${now}`);
+  await expect(page.getByText('Defenders Win!')).toBeVisible();
 });

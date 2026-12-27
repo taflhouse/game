@@ -106,6 +106,7 @@ data GameRow = GameRow
   , grwInterestStatus    :: Maybe MisoString
   , grwTournamentId      :: Maybe MisoString
   , grwTournamentPairingId :: Maybe MisoString
+  , grwRulesVersion      :: !Int
   } deriving (Eq, Show)
 
 instance FromJSON GameRow where
@@ -142,6 +143,7 @@ instance FromJSON GameRow where
       <*> v .:? "interest_status"
       <*> v .:? "tournament_id"
       <*> v .:? "tournament_pairing_id"
+      <*> v .:? "rules_version" .!= 1
 
 -- ---------------------------------------------------------------------------
 -- Profile
@@ -184,6 +186,7 @@ data GameRecord = GameRecord
   , grAttackerId   :: Maybe MisoString
   , grDefenderId   :: Maybe MisoString
   , grAttackerName :: Maybe MisoString
+  , grRulesVersion :: !Int
   } deriving (Eq, Show)
 
 instance FromJSON GameRecord where
@@ -202,6 +205,7 @@ instance FromJSON GameRecord where
       <*> v .:? "attacker_id"
       <*> v .:? "defender_id"
       <*> v .:? "attacker_name"
+      <*> v .:? "rules_version" .!= 1
 
 -- | The parts of a record that results are worked out from.
 toPastGame :: GameRecord -> PastGame MisoString

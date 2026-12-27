@@ -12,6 +12,7 @@ import qualified Miso.Svg.Property as SP
 
 import Tafl.Board
 import Tafl.Game.State
+import Tafl.Game.Symmetry (repetitionWarning)
 
 import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 
@@ -339,17 +340,21 @@ viewStatus gm =
             Just AttackerSide -> (baseCls <> " text-destructive", "Attackers Win!", ms (desc result))
             Just DefenderSide -> (baseCls, "Defenders Win!", ms (desc result))
             Nothing           -> (baseCls, "Draw!", ms (desc result))
-        | gmAiThinking gm = (baseCls <> " text-muted-foreground animate-pulse", "AI thinking...", "")
+        | Just loser <- repetitionWarning gs = (baseCls, turnMsg,
+            "This position has come up twice. The " <> (if loser == DefenderSide then "defenders" else "attackers") <> " lose if it returns.")
+        | otherwise = (turnCls, turnMsg, "")
+      (turnCls, turnMsg)
+        | gmAiThinking gm = (baseCls <> " text-muted-foreground animate-pulse", "AI thinking...")
         | isAi && gmAiSide gm == side = (baseCls,
-            (if side == AttackerSide then "Attacker's turn" else "Defender's turn") <> " (AI)", "")
-        | isAi = (baseCls, "Your turn", "")
-        | isMp && myTurn = (baseCls, "Your turn", "")
+            (if side == AttackerSide then "Attacker's turn" else "Defender's turn") <> " (AI)")
+        | isAi = (baseCls, "Your turn")
+        | isMp && myTurn = (baseCls, "Your turn")
         | isMp && gmPlayerSide gm == Nothing = (baseCls,
-            (if side == AttackerSide then "Attacker" else "Defender") <> "'s turn", "")
+            (if side == AttackerSide then "Attacker" else "Defender") <> "'s turn")
         | isMp = (baseCls <> " text-muted-foreground",
-            fromMaybe "Opponent" (gmOpponentName gm) <> "'s turn", "")
-        | side == AttackerSide = (baseCls, "Attacker's turn", "")
-        | otherwise            = (baseCls, "Defender's turn", "")
+            fromMaybe "Opponent" (gmOpponentName gm) <> "'s turn")
+        | side == AttackerSide = (baseCls, "Attacker's turn")
+        | otherwise            = (baseCls, "Defender's turn")
       borderColor
         | not (finished result) = "transparent"
         | otherwise = case winner result of

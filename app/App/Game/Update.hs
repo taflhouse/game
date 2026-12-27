@@ -21,8 +21,8 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..), AuthResponse(
                            AuthData(..), signInAnonymously, defaultSignInAnonymouslyOptions)
 
 import Tafl.Board
-import Tafl.Rules (BoardVariant(..), variantSlug)
-import Tafl.Game (act, initialState)
+import Tafl.Rules (BoardVariant(..), currentRulesVersion, variantSlug)
+import Tafl.Game (act, initialState, initialStateFor)
 import Tafl.Game.State
 import Tafl.Game.Move (getPossibleMovesFrom)
 import Tafl.AI (AiConfig(..), bestMove, evaluate)
@@ -94,6 +94,7 @@ updateGame GameRefs{..} = \case
                   , "ai_side"     .= aiSideStr
                   , "ai_depth"    .= aiDepthVal
                   , "moves"       .= ([] :: [MoveAction])
+                  , "rules_version" .= currentRulesVersion
                   ]
             insert "games" gameData (InsertOptions Nothing Nothing) GGameCreated GGameCreateError
             io_ $ pushURI (playURI uuid)
@@ -143,6 +144,7 @@ updateGame GameRefs{..} = \case
                   , "total_moves"   .= (0 :: Int)
                   , "game_mode"     .= ("multiplayer" :: MisoString)
                   , "moves"         .= ([] :: [MoveAction])
+                  , "rules_version" .= currentRulesVersion
                   , "status"        .= ("waiting" :: MisoString)
                   , "invite_code"   .= invCode
                   , "current_turn"  .= ("attacker" :: MisoString)
@@ -189,7 +191,7 @@ updateGame GameRefs{..} = \case
 
       JoinGame gr -> do
         let variant = fromMaybe Tablut (lookupVariant (grwVariant gr))
-            gs0 = initialState variant
+            gs0 = initialStateFor (grwRulesVersion gr) variant
             (hist, gs) = replayMoves gs0 (grwMoves gr)
             gid = grwId gr
             tc = parseTimeControl gr
@@ -246,7 +248,7 @@ updateGame GameRefs{..} = \case
 
       ResumeGame gr -> do
         let variant = fromMaybe Tablut (lookupVariant (grwVariant gr))
-            gs0 = initialState variant
+            gs0 = initialStateFor (grwRulesVersion gr) variant
             (hist, gs) = replayMoves gs0 (grwMoves gr)
             gid = grwId gr
             gameMode = case grwGameMode gr of
@@ -1552,6 +1554,7 @@ updateGame GameRefs{..} = \case
               , "total_moves"   .= (0 :: Int)
               , "game_mode"     .= ("multiplayer" :: MisoString)
               , "moves"         .= ([] :: [MoveAction])
+              , "rules_version" .= currentRulesVersion
               , "status"        .= ("active" :: MisoString)
               , "current_turn"  .= ("attacker" :: MisoString)
               , "attacker_id"   .= newAtkId
@@ -1764,7 +1767,7 @@ applyGameRow grChannelRef grClockRef gr = do
     io_ $ pushURI (configureURI "multiplayer")
 
   when (length remoteMoves > length localMoves) $ do
-    let gs0 = initialState variant
+    let gs0 = initialStateFor (grwRulesVersion gr) variant
         (hist, gs) = replayMoves gs0 remoteMoves
         oldBoard = if null hist then gsBoard gs else gsBoard (last hist)
         poofs = [(c, pieceAt oldBoard c) | c <- gsCaptures gs]
@@ -1997,6 +2000,7 @@ saveGame _channelRef _clockRef = do
             , "ai_side"     .= aiSideStr
             , "ai_depth"    .= aiDepthVal
             , "moves"       .= gmMoveList gm
+            , "rules_version" .= currentRulesVersion   -- games kept in the browser start and end in one visit
             ]
       io_ $ saveLocalGameIO gameData
   mailParent $ object ["type" .= ("game_finished" :: MisoString)]

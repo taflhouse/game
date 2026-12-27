@@ -8,6 +8,7 @@ import Tafl.Rules (RuleSet(..))
 import Tafl.Game.State
 import Tafl.Game (act)
 import Tafl.Game.Move (getPossibleActions)
+import Tafl.Game.Symmetry (checkRepetition)
 
 -- | AI configuration.
 data AiConfig = AiConfig
@@ -25,7 +26,7 @@ defaultAiConfig = AiConfig { acMaxDepth = 4, acMaxNodes = 10000 }
 bestMove :: AiConfig -> GameState -> Maybe MoveAction
 bestMove config gs
   | finished (gsResult gs) = Nothing
-  | otherwise = case orderMoves gs' (getPossibleActions gs') of
+  | otherwise = case orderMoves gs' (withoutRepeats gs (getPossibleActions gs')) of
       []             -> Nothing
       moves@(m0:_)   -> Just (iterDeepen moves m0 1 m0)
   where
@@ -95,6 +96,18 @@ alphaBeta config gs depth alpha beta nodes
       in if b' <= alpha then (b', n')
          else goMin rest b' n'
 
+-- | The search doesn't see repetition, so take out the moves that would lose the
+-- game to it, unless there are no others.
+withoutRepeats :: GameState -> [MoveAction] -> [MoveAction]
+withoutRepeats gs moves
+  | repetitionLoser rules /= Just (turnSide gs) = moves
+  | all (< repetitionTurnLimit rules - 1) (gsBoardHistory gs) = moves
+  | null safe = moves
+  | otherwise = safe
+  where
+    rules = gsRules gs
+    safe  = filter (not . checkRepetition . act gs) moves
+
 -- | Strip board history and action tracking to avoid expensive D4 symmetry
 -- computation in every 'act' call during the search tree.
 prepareForSearch :: GameState -> GameState
@@ -114,7 +127,7 @@ prepareForSearch gs = gs
 -- Components:
 --   Terminal:      +/-100000 for win/loss, 0 for draw
 --   Material:      Attacker*100, Defender*150, King*500
---   King distance: -80..0  (negative = king close to corner = good for defenders)
+--   King distance: -80..0  (negative = king close to his escape = good for defenders)
 --   King exposure: +40 per adjacent attacker
 --   Mobility:      x2 * (attacker moves - defender moves)
 --   Board control: x1 per piece (attackers near center, defenders near edges)
@@ -137,9 +150,12 @@ evaluate gs
     material = aCnt * 100 - dCnt * 150
              - case mKing of { Nothing -> 0; Just _ -> 500 }
 
-    -- King distance to nearest corner (negative = close = good for defenders)
+    -- King distance to his nearest escape (negative = close = good for defenders)
     kingDist = case mKing of
       Nothing -> 0
+      Just (Coords r c) | edgeEscape (gsRules gs) ->
+        let d = minimum [r, c, n - 1 - r, n - 1 - c]
+        in negate (80 * (center - d) `div` max 1 center)
       Just kc ->
         let w = cornerBaseWidth (gsRules gs)
             corners = [ Coords r c
@@ -195,10 +211,13 @@ orderMoves gs = sortBy (comparing (Down . priority))
   where
     board = gsBoard gs
     side  = turnSide gs
+    escapes sq
+      | edgeEscape (gsRules gs) = isEdge gs sq
+      | otherwise = isCorner gs sq
     priority mv =
       let piece = pieceAt board (from mv)
           dest  = to mv
-      in if piece == King && isCorner gs dest then 1000
+      in if piece == King && escapes dest then 1000
          else if piece == King then 10
          else if hasAdjacentEnemy board dest side then 5
          else (0 :: Int)

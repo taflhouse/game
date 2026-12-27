@@ -33,7 +33,7 @@ lessonShieldWall = TutorialLesson
   , tlTitle        = "Shield Wall Capture"
   , tlModule       = IntermediateModule
   , tlDescription  = "Capture multiple pieces at once by trapping them against the edge."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, a, a, e, e, e, e, e, e]
       , [e, d, d, e, e, e, e, e, e]
@@ -96,7 +96,7 @@ lessonDefendingKing = TutorialLesson
   , tlTitle        = "Protecting the King"
   , tlModule       = IntermediateModule
   , tlDescription  = "Learn to block threats to your king."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -160,7 +160,7 @@ lessonEscapeRoutes = TutorialLesson
   , tlTitle        = "Plan Your Escape"
   , tlModule       = IntermediateModule
   , tlDescription  = "Think multiple moves ahead to escape with the king."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -224,7 +224,7 @@ lessonPlayingAttacker = TutorialLesson
   , tlTitle        = "Surround the King"
   , tlModule       = IntermediateModule
   , tlDescription  = "Switch sides and learn to trap the king as attacker."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]

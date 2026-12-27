@@ -7,7 +7,7 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 - Tips live in `src/Tafl/Tips.hs` and carry a `tipDate`.
 - A tip is hidden until its date in UTC. The browser checks the date on every page change, and players see it without a deploy.
 - Search engines need the tip saved as a page. A deploy runs every Tuesday at 00:20 UTC to do that, so date tips on Tuesdays.
-- Merge tips in batches ahead of time. Four launch together, and eight more are queued through 13 April 2027.
+- Merge tips in batches ahead of time. Four launch together, and nine more are queued through 27 April 2027.
 - Future tips are present in the downloaded app. Don't put anything confidential in one.
 - Never change a `tipId` after its date. It is the page address.
 
@@ -23,10 +23,10 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 | Date | Tip | Board | Side |
 | --- | --- | --- | --- |
 | 2026-12-27 | The king's fork | Brandubh | Defenders |
-| 2026-12-27 | Corners capture for you | Tablut | Defenders |
+| 2026-12-27 | Two roads to the edge | Tablut | Defenders |
 | 2026-12-27 | Raise a shield wall | Copenhagen | Attackers |
 | 2026-12-27 | Capture twice in one move | Tawlbwrdd | Defenders |
-| 2027-01-05 | Leave a gap by the corner | Tablut | Attackers |
+| 2027-01-05 | Corners capture for you | Copenhagen | Defenders |
 | 2027-01-19 | Catch the king by the throne | Brandubh | Attackers |
 | 2027-02-02 | The empty throne is armed | Lewis | Defenders |
 | 2027-02-16 | Win without a corner | Copenhagen | Defenders |
@@ -34,6 +34,7 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 | 2027-03-16 | Aim for the second rank | Alea Evangelii | Defenders |
 | 2027-03-30 | Let the king fight | Parlett | Defenders |
 | 2027-04-13 | End the wall at a corner | Damian Walker | Attackers |
+| 2027-04-27 | Leave a gap by the corner | Lewis | Attackers |
 
 ## Ideas for later batches
 
@@ -41,7 +42,7 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 - **Blockades:** where attackers should stand on 11x11
 - **King safety:** squares to avoid on each board
 - **Endings:** king and two defenders against a thin line
-- **Draws:** the threefold repetition rule
+- **Repetition:** how attackers use the threefold rule
 - **From real games:** positions from public games on the site, with the players' permission
 
 ## Adding a tip

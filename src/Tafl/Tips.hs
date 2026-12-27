@@ -125,24 +125,28 @@ allTips =
           , ("d1", "g1", "The king walks out through the eastern corner.")
           ]
       , tipQuestion = "Why the attackers cannot defend"
-      , tipAnswer = "A single move can\8217t close both roads. The edge also protects the king from capture by covering one of his four sides."
+      , tipAnswer = "A single move can\8217t close both roads. Capturing the king there takes an attacker on each side of him, and only one can arrive in time."
       , tipClaim = ForcesWin
       }
   , Tip
-      { tipId = "corners-capture-for-you"
+      { tipId = "two-roads-to-the-edge"
       , tipDate = "2026-12-27"
       , tipVariant = Tablut
       , tipSide = DefenderSide
-      , tipTitle = "Corners capture for you"
-      , tipTask = "win a piece"
-      , tipIntro = "An empty corner counts as an enemy to any piece beside it. A single defender is enough to take the attacker on b1."
-      , tipAttackers = ["b1", "h4", "e2", "e8", "b7"]
-      , tipDefenders = ["c5", "e6", "g5"]
-      , tipKing = "e5"
-      , tipLine = [ ("c5", "c1", "The attacker on b1 is caught between the defender and the corner.") ]
-      , tipQuestion = "When the corner turns on you"
-      , tipAnswer = "Attackers use the corners in the same way. Think twice before leaving a defender on b1, a2 or their mirror squares."
-      , tipClaim = Takes 1
+      , tipTitle = "Two roads to the edge"
+      , tipTask = "win in two"
+      , tipIntro = "Any edge square lets the king escape on this board. One step south puts him on a row with both ends open."
+      , tipAttackers = ["b4", "g4", "d6", "a7", "h8", "f1"]
+      , tipDefenders = ["d2", "e6", "c7"]
+      , tipKing = "d4"
+      , tipLine =
+          [ ("d4", "d3", "From here, the king threatens both a3 and i3.")
+          , ("a7", "a3", "The attackers close the western end.")
+          , ("d3", "i3", "The king walks out on the eastern side.")
+          ]
+      , tipQuestion = "How attackers prevent it"
+      , tipAnswer = "Keep a piece on every row and column the king could step onto. Blocking comes too late once he stands on a line with two clear ends."
+      , tipClaim = ForcesWin
       }
   , Tip
       { tipId = "raise-a-shield-wall"
@@ -177,20 +181,20 @@ allTips =
       , tipClaim = Takes 2
       }
   , Tip
-      { tipId = "leave-a-gap-by-the-corner"
+      { tipId = "corners-capture-for-you"
       , tipDate = "2027-01-05"
-      , tipVariant = Tablut
-      , tipSide = AttackerSide
-      , tipTitle = "Leave a gap by the corner"
-      , tipTask = "stop the king"
-      , tipIntro = "The king has a clear road along the edge to a1. Block it two squares from the corner."
-      , tipAttackers = ["c5", "b6", "f1", "h5", "e7"]
-      , tipDefenders = ["g4", "d8"]
-      , tipKing = "e1"
-      , tipLine = [ ("c5", "c1", "The blocker closes the road and stays out of the corner\8217s reach.") ]
-      , tipQuestion = "Why b1 is the wrong square"
-      , tipAnswer = "A blocker on b1 stands beside the empty corner. The king steps to c1, captures it against the corner and threatens a1 again."
-      , tipClaim = StopsEscape
+      , tipVariant = Classic
+      , tipSide = DefenderSide
+      , tipTitle = "Corners capture for you"
+      , tipTask = "win a piece"
+      , tipIntro = "An empty corner counts as an enemy to any piece beside it. A single defender is enough to take the attacker on b1."
+      , tipAttackers = ["b1", "h4", "e2", "e8", "b7"]
+      , tipDefenders = ["c5", "e6", "g5"]
+      , tipKing = "e5"
+      , tipLine = [ ("c5", "c1", "The attacker on b1 is caught between the defender and the corner.") ]
+      , tipQuestion = "When the corner turns on you"
+      , tipAnswer = "Attackers use the corners in the same way. Think twice before leaving a defender on b1, a2 or their mirror squares."
+      , tipClaim = Takes 1
       }
   , Tip
       { tipId = "catch-the-king-by-the-throne"
@@ -307,5 +311,21 @@ allTips =
       , tipQuestion = "Where to watch for it"
       , tipAnswer = "Any row of defenders that touches a corner square is half trapped. Break the row up before the attackers stand in front of it."
       , tipClaim = Takes 2
+      }
+  , Tip
+      { tipId = "leave-a-gap-by-the-corner"
+      , tipDate = "2027-04-27"
+      , tipVariant = Lewis
+      , tipSide = AttackerSide
+      , tipTitle = "Leave a gap by the corner"
+      , tipTask = "stop the king"
+      , tipIntro = "The king has a clear road along the edge to a1. Block it two squares from the corner."
+      , tipAttackers = ["c5", "b6", "f1", "h5", "e7"]
+      , tipDefenders = ["g4", "d8"]
+      , tipKing = "e1"
+      , tipLine = [ ("c5", "c1", "The blocker closes the road and stays out of the corner\8217s reach.") ]
+      , tipQuestion = "Why b1 is the wrong square"
+      , tipAnswer = "A blocker on b1 stands beside the empty corner. The king steps to c1, captures it against the corner and threatens a1 again."
+      , tipClaim = StopsEscape
       }
   ]

@@ -18,7 +18,7 @@ import qualified Miso.Svg as SVG
 import Tafl.Board (Coords(..), MoveAction(..), Piece(..), Side(..), boardSize, pieceAt)
 import Tafl.Game (act)
 import Tafl.Game.State (GameState(..))
-import Tafl.Rules (BoardVariant(..))
+import Tafl.Rules (BoardVariant(..), RuleSet(..), variantDefaultRules)
 import Tafl.Tips
 
 import App.Action
@@ -113,7 +113,7 @@ viewTipStudy heading demo t =
     board = ClubBoard
       { cbId          = titleId <> "-board"
       , cbSize        = n
-      , cbCornerWidth = if tipVariant t == AleaEvangelii then 2 else 1
+      , cbCornerWidth = cornerBaseWidth (variantDefaultRules (tipVariant t))
       , cbTitle       = tipSummary t
       , cbDesc        = "King on " <> ms (tipKing t) <> ". Defenders on " <> list (tipDefenders t)
                         <> ". Attackers on " <> list (tipAttackers t) <> "."

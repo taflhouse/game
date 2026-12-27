@@ -3,7 +3,7 @@ module App.Tutorial.Lessons.Beginner (beginnerLessons) where
 
 import Tafl.Board
 import Tafl.Rules (BoardVariant(..))
-import Tafl.Game.Board (mkBoard)
+import Tafl.Game.Board (mkBoard, variantBoard)
 import Tafl.Game.State (GameState(..))
 
 import App.Tutorial.Lessons.Types
@@ -34,23 +34,13 @@ lessonBoardAndPieces = TutorialLesson
   , tlTitle        = "The Board & Pieces"
   , tlModule       = BeginnerModule
   , tlDescription  = "Meet the pieces and learn the goal of the game."
-  , tlVariant      = Tablut
-  , tlInitialBoard = mkBoard
-      [ [e, e, e, a, a, a, e, e, e]
-      , [e, e, e, e, a, e, e, e, e]
-      , [e, e, e, e, d, e, e, e, e]
-      , [a, e, e, e, d, e, e, e, a]
-      , [a, a, d, d, k, d, d, a, a]
-      , [a, e, e, e, d, e, e, e, a]
-      , [e, e, e, e, d, e, e, e, e]
-      , [e, e, e, e, a, e, e, e, e]
-      , [e, e, e, a, a, a, e, e, e]
-      ]
+  , tlVariant      = Classic
+  , tlInitialBoard = variantBoard Classic
   , tlInitialTurn  = 0
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
-          { tsInstruction      = "This is Tablut, the oldest known Northern European board game. Two sides battle on a 9x9 board."
+          { tsInstruction      = "This is Hnefatafl, a board game from the Viking age. Two sides battle on an 11x11 board."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -67,12 +57,27 @@ lessonBoardAndPieces = TutorialLesson
               [ HighlightSquare (Coords 0 3) PulseHighlight
               , HighlightSquare (Coords 0 4) PulseHighlight
               , HighlightSquare (Coords 0 5) PulseHighlight
+              , HighlightSquare (Coords 0 6) PulseHighlight
+              , HighlightSquare (Coords 0 7) PulseHighlight
+              , HighlightSquare (Coords 1 5) PulseHighlight
               , HighlightSquare (Coords 3 0) PulseHighlight
+              , HighlightSquare (Coords 3 10) PulseHighlight
               , HighlightSquare (Coords 4 0) PulseHighlight
-              , HighlightSquare (Coords 4 1) PulseHighlight
-              , HighlightSquare (Coords 4 7) PulseHighlight
-              , HighlightSquare (Coords 4 8) PulseHighlight
-              , HighlightSquare (Coords 3 8) PulseHighlight
+              , HighlightSquare (Coords 4 10) PulseHighlight
+              , HighlightSquare (Coords 5 0) PulseHighlight
+              , HighlightSquare (Coords 5 1) PulseHighlight
+              , HighlightSquare (Coords 5 9) PulseHighlight
+              , HighlightSquare (Coords 5 10) PulseHighlight
+              , HighlightSquare (Coords 6 0) PulseHighlight
+              , HighlightSquare (Coords 6 10) PulseHighlight
+              , HighlightSquare (Coords 7 0) PulseHighlight
+              , HighlightSquare (Coords 7 10) PulseHighlight
+              , HighlightSquare (Coords 9 5) PulseHighlight
+              , HighlightSquare (Coords 10 3) PulseHighlight
+              , HighlightSquare (Coords 10 4) PulseHighlight
+              , HighlightSquare (Coords 10 5) PulseHighlight
+              , HighlightSquare (Coords 10 6) PulseHighlight
+              , HighlightSquare (Coords 10 7) PulseHighlight
               ]
           }
       , TutorialStep
@@ -82,15 +87,19 @@ lessonBoardAndPieces = TutorialLesson
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
           , tsHighlightSquares =
-              [ HighlightSquare (Coords 4 4) PulseHighlight
-              , HighlightSquare (Coords 2 4) PulseHighlight
-              , HighlightSquare (Coords 3 4) PulseHighlight
-              , HighlightSquare (Coords 4 2) PulseHighlight
-              , HighlightSquare (Coords 4 3) PulseHighlight
+              [ HighlightSquare (Coords 5 5) PulseHighlight
+              , HighlightSquare (Coords 3 5) PulseHighlight
+              , HighlightSquare (Coords 4 4) PulseHighlight
               , HighlightSquare (Coords 4 5) PulseHighlight
               , HighlightSquare (Coords 4 6) PulseHighlight
+              , HighlightSquare (Coords 5 3) PulseHighlight
               , HighlightSquare (Coords 5 4) PulseHighlight
+              , HighlightSquare (Coords 5 6) PulseHighlight
+              , HighlightSquare (Coords 5 7) PulseHighlight
               , HighlightSquare (Coords 6 4) PulseHighlight
+              , HighlightSquare (Coords 6 5) PulseHighlight
+              , HighlightSquare (Coords 6 6) PulseHighlight
+              , HighlightSquare (Coords 7 5) PulseHighlight
               ]
           }
       , TutorialStep
@@ -101,9 +110,9 @@ lessonBoardAndPieces = TutorialLesson
           , tsKind             = InfoStep
           , tsHighlightSquares =
               [ HighlightSquare (Coords 0 0) GlowHighlight
-              , HighlightSquare (Coords 0 8) GlowHighlight
-              , HighlightSquare (Coords 8 0) GlowHighlight
-              , HighlightSquare (Coords 8 8) GlowHighlight
+              , HighlightSquare (Coords 0 10) GlowHighlight
+              , HighlightSquare (Coords 10 0) GlowHighlight
+              , HighlightSquare (Coords 10 10) GlowHighlight
               ]
           }
       ]
@@ -119,7 +128,7 @@ lessonMovement = TutorialLesson
   , tlTitle        = "How Pieces Move"
   , tlModule       = BeginnerModule
   , tlDescription  = "Learn to move pieces along rows and columns."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -131,7 +140,7 @@ lessonMovement = TutorialLesson
       , [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
       ]
-  , tlInitialTurn  = 1  -- defender's turn (odd = defender in Tablut)
+  , tlInitialTurn  = 1  -- defender's turn (odd = defender)
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
@@ -201,7 +210,7 @@ lessonFirstEscape = TutorialLesson
   , tlTitle        = "Escape with the King"
   , tlModule       = BeginnerModule
   , tlDescription  = "Guide the king to a corner to win the game."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -217,7 +226,7 @@ lessonFirstEscape = TutorialLesson
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
-          { tsInstruction      = "The defender wins by moving the king to any corner. Only the king can land on corners."
+          { tsInstruction      = "The defenders win when the king reaches any corner. No other piece can land there. These lessons use a smaller 9x9 board."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -271,7 +280,7 @@ lessonCapturing = TutorialLesson
   , tlTitle        = "Trap and Capture"
   , tlModule       = BeginnerModule
   , tlDescription  = "Learn to capture enemy pieces by sandwiching them."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]
@@ -335,7 +344,7 @@ lessonSpecialSquares = TutorialLesson
   , tlTitle        = "Throne & Corner Captures"
   , tlModule       = BeginnerModule
   , tlDescription  = "Use the throne and corners as allies in captures."
-  , tlVariant      = Tablut
+  , tlVariant      = Classic
   , tlInitialBoard = mkBoard
       [ [e, e, e, e, e, e, e, e, e]
       , [e, e, e, e, e, e, e, e, e]

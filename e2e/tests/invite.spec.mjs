@@ -19,6 +19,9 @@ test('two guests meet by invite code and a move reaches the other board, then on
     return (code = rows[0]?.invite_code);
   }).toBeTruthy();
 
+  const { rows: [game] } = await db.query('SELECT rules_version FROM games WHERE attacker_id = $1', [hostId]);
+  expect(game.rules_version).toBe(2);
+
   await guest.goto('/');
   await guest.getByLabel('Invite code').fill(` ${code.toUpperCase()} `); // as pasted from a message
   await guest.locator('form').getByRole('button', { name: 'Join', exact: true }).click();
