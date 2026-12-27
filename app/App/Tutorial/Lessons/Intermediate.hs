@@ -76,7 +76,7 @@ lessonShieldWall = TutorialLesson
               ]
           }
       , TutorialStep
-          { tsInstruction      = "Both attackers were captured! Shield walls are a game-changing swing."
+          { tsInstruction      = "Both attackers were captured! A shield wall can turn a game around."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -113,7 +113,7 @@ lessonDefendingKing = TutorialLesson
   , tlSteps        =
       [ TutorialStep
           { tsInstruction      = "The king is on the throne, surrounded on 3 sides by attackers. If the last side is filled, the king is captured and you lose!"
-          , tsDetail           = Just "On the throne the king needs all 4 sides surrounded to be captured. Next to the throne, only 3 sides (the throne counts as one)."
+          , tsDetail           = Just "Capturing a king on the throne takes attackers on all 4 sides. Beside it, the empty throne stands in for one of them."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
@@ -177,7 +177,7 @@ lessonEscapeRoutes = TutorialLesson
   , tlSteps        =
       [ TutorialStep
           { tsInstruction      = "Real escapes require planning ahead. Move the king to a safe square."
-          , tsDetail           = Just "Think several moves ahead, not just one."
+          , tsDetail           = Just "Work out where the attackers can reach next."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
@@ -241,7 +241,7 @@ lessonPlayingAttacker = TutorialLesson
   , tlSteps        =
       [ TutorialStep
           { tsInstruction      = "Now you're playing as the attacker. Your goal is to surround the king on all 4 sides."
-          , tsDetail           = Just "On the throne, you need 4 pieces. Next to it, 3 pieces plus the throne."
+          , tsDetail           = Just "A king on the throne takes 4 attackers to capture. Beside it, the empty throne stands in for one of them."
           , tsHint             = Nothing
           , tsPlayerSide       = AttackerSide
           , tsKind             = InfoStep

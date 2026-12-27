@@ -24,7 +24,7 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 | 2026-12-27 | The king's fork | Brandubh | Defenders |
 | 2026-12-27 | Corners capture for you | Tablut | Defenders |
 | 2026-12-27 | Raise a shield wall | Copenhagen | Attackers |
-| 2026-12-27 | One move, two captures | Tawlbwrdd | Defenders |
+| 2026-12-27 | Capture twice in one move | Tawlbwrdd | Defenders |
 | 2027-01-05 | Leave a gap by the corner | Tablut | Attackers |
 | 2027-01-19 | Catch the king by the throne | Brandubh | Attackers |
 | 2027-02-02 | The empty throne is armed | Lewis | Defenders |
@@ -58,11 +58,18 @@ The tests check the moves. They can't check the prose, and advice in `tipAnswer`
 
 ## Writing rules
 
+These apply to all copy on the site.
+
 - No em dashes.
 - No parallel writing, antithesis, isocolon or defensive writing.
 - Vary sentence length. Avoid a short, punchy sentence set beside a long one for effect.
-- End a sentence at its claim, with no tacked-on clause.
-- Avoid chains of sentences that each point back to the one before.
+- Don't repeat a word within a sentence.
+- End a sentence at its claim. No trailing ", so…", ", which…" or ", and it…", and no "Each X becomes a Y".
+- No relay chains, where sentences open with They, That or This and point back at the last one.
+- No split antithesis, such as "Rarely do X. They do Y."
+- No count-led copy, such as "Three plans. Pick the one…". Facts with a number are fine.
+- No "plain language brief" or "in plain words".
+- Put conditions and edge cases on the page that owns them. Overviews give the outcome in one short sentence.
 - Titles are five words or fewer, with no embedded questions.
 - Intro sentences run to about 15 words.
 - Finish with a pass that only cuts.

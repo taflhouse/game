@@ -513,13 +513,13 @@ viewPushPopoverBraveHelp =
         , H.div_ [ HP.class_ "text-sm font-bold text-center mb-3" ]
             [ text "Enable Notifications on Brave" ]
         , H.p_ [ HP.class_ "text-xs text-muted-foreground mb-4" ]
-            [ text "Brave disables push messaging by default. These steps will get it working." ]
+            [ text "Brave disables push messaging by default. Follow the steps below to turn it on." ]
         , notifHelpStep "1" "Open Brave privacy settings"
             [ H.p_ [ HP.class_ "mb-2" ] [ text "Paste the following into your address bar:" ]
             , H.div_ [ HP.class_ "p-2 rounded bg-muted font-mono text-xs select-all" ]
                 [ text "brave://settings/privacy" ]
             , H.p_ [ HP.class_ "mt-2 text-xs text-muted-foreground" ]
-                [ text "This must be pasted manually. Browsers block links to settings pages." ]
+                [ text "You need to paste it yourself because browsers block links to settings pages." ]
             ]
         , notifHelpStep "2" "Enable Google push messaging"
             [ H.p_ [ HP.class_ "mb-2" ] [ text "Find the toggle labeled:" ]
@@ -869,7 +869,7 @@ viewReadyExplain =
         [ H.div_ [ HP.class_ "text-sm font-bold mb-2" ]
             [ text "Get notified of matches" ]
         , H.div_ [ HP.class_ "text-xs text-muted-foreground mb-3" ]
-            [ text "When enabled, you'll receive a notification whenever someone creates a game matching your selected variant. You can then view the details and accept or decline." ]
+            [ text "We'll tell you when someone creates a game on your chosen board. You can look at the details before accepting." ]
         , H.div_ [ HP.class_ "flex gap-2 justify-end" ]
             [ H.button_
                 [ HP.class_ "btn btn-outline btn-sm text-foreground"

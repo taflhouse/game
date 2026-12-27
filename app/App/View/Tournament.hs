@@ -78,12 +78,12 @@ viewTournaments m =
               [ text "Create an account to host" ] ]
       | otherwise = []
     format (name, how) = [ H.dt_ [] [ text name ], H.dd_ [] [ text how ] ]
-    -- Round counts match supabase/functions/tournament-advance.
+    -- Round counts and draws are explained where a host picks the format.
     formats :: [(MisoString, MisoString)]
     formats =
-      [ ("Swiss", "Each round pairs you with someone on a similar score. Eight players finish in three rounds.")
-      , ("Round robin", "You meet every other player once. Eight players take seven rounds.")
-      , ("Elimination", "One loss and you are out. Drawn games are replayed with the sides swapped.")
+      [ ("Swiss", "Every round pairs you with someone on a similar score.")
+      , ("Round robin", "You meet every other player once.")
+      , ("Elimination", "A single loss knocks you out.")
       ]
 
 viewTournamentsList :: [TournamentRow] -> View Model Action
@@ -464,6 +464,7 @@ viewCreateTournament m =
             , formBtn (SetTFormFormat "round_robin") "Round Robin" (mTFormFormat m == "round_robin")
             , formBtn (SetTFormFormat "single_elimination") "Elimination" (mTFormFormat m == "single_elimination")
             ]
+        , H.p_ [ HP.class_ "text-xs text-muted-foreground text-center", style_ [("margin-top", "0.75rem")] ] [ text formatNote ]
         -- Variant
         , formSection "Board"
             [ formBtn (SetTFormVariant Brandubh) "Brandubh 7x7" (mTFormVariant m == Brandubh)
@@ -530,6 +531,12 @@ viewCreateTournament m =
             ]
         ]
     ]
+  where
+    -- Matches supabase/functions/tournament-advance.
+    formatNote = case mTFormFormat m of
+      "round_robin"        -> "Eight players take seven rounds."
+      "single_elimination" -> "Eight players take three rounds. Drawn games are replayed with the sides swapped."
+      _                    -> "Eight players take three rounds."
 
 -- ---------------------------------------------------------------------------
 -- Form helpers

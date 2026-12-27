@@ -34,13 +34,13 @@ navLink label action = H.button_ [ HP.class_ "club-link", SVG.onClick action ] [
 -- | Display name, provenance and a one-line description for each board.
 variantNotes :: BoardVariant -> (MisoString, MisoString, MisoString)
 variantNotes v = case v of
-  Brandubh      -> ("Brandubh", "Ireland", "Quick and sharp; a game over a cup of tea.")
+  Brandubh      -> ("Brandubh", "Ireland", "A quick, sharp game to play over a cup of tea.")
   Tablut        -> ("Tablut", "S\xE1pmi, recorded by Linnaeus, 1732", "The S\xE1mi game that Linnaeus wrote down on his travels.")
   Classic       -> ("Copenhagen", "Modern tournament rules for Hnefatafl", "Shield walls, edge forts and the full 11\xD7\&11 board.")
-  Line          -> ("Line", "Alternative opening array", "Same board, a different way of setting out the pieces.")
+  Line          -> ("Line", "Alternative opening array", "The Copenhagen board with a different opening layout.")
   Tawlbwrdd     -> ("Tawlbwrdd", "Wales", "The Welsh \x2018throw board\x2019, with a crowded centre.")
   Lewis         -> ("Lewis", "Isle of Lewis, Outer Hebrides", "An island variant with its own defensive shape.")
-  Parlett       -> ("Parlett", "Modern design, David Parlett", "More room to manoeuvre; long plans reward patience.")
+  Parlett       -> ("Parlett", "Modern design, David Parlett", "A wide board that rewards patient plans.")
   DamienWalker  -> ("Damian Walker", "Modern design", "A broad field for those who find 11\xD7\&11 too tight.")
   AleaEvangelii -> ("Alea Evangelii", "Medieval manuscript, Corpus Christi College, Oxford", "The great board, with widened corners for the king.")
 

@@ -120,12 +120,12 @@ allTips =
       , tipDefenders = ["c3", "e5"]
       , tipKing = "d3"
       , tipLine =
-          [ ("d3", "d1", "The king reaches the edge and threatens a1 and g1.")
+          [ ("d3", "d1", "From the edge, the king threatens both a1 and g1.")
           , ("b6", "b1", "The attackers close the western road.")
           , ("d1", "g1", "The king walks out through the eastern corner.")
           ]
       , tipQuestion = "Why the attackers cannot defend"
-      , tipAnswer = "A single move can\8217t close both roads. Capturing the king takes four sides, and on the edge the attackers can reach three."
+      , tipAnswer = "A single move can\8217t close both roads. The edge also protects the king from capture by covering one of his four sides."
       , tipClaim = ForcesWin
       }
   , Tip
@@ -151,13 +151,13 @@ allTips =
       , tipSide = AttackerSide
       , tipTitle = "Raise a shield wall"
       , tipTask = "win three pieces"
-      , tipIntro = "Three defenders stand in a row along the edge with attackers in front of each one. Closing the open end takes the whole row."
+      , tipIntro = "The defenders on d1, e1 and f1 have attackers in front of them. Closing the open end takes the whole row."
       , tipAttackers = ["c1", "d2", "e2", "f2", "g5", "b8", "j8"]
       , tipDefenders = ["d1", "e1", "f1", "e6", "f7"]
       , tipKing = "f6"
-      , tipLine = [ ("g5", "g1", "The row is closed at both ends. All three defenders leave the board.") ]
+      , tipLine = [ ("g5", "g1", "With both ends closed, all three defenders leave the board.") ]
       , tipQuestion = "What a shield wall needs"
-      , tipAnswer = "The row must be two pieces or longer, with an enemy in front of every piece and both ends closed. A king standing in the row is never taken this way."
+      , tipAnswer = "A row needs at least two pieces, an enemy facing each one and both ends closed. A shield wall never captures the king."
       , tipClaim = Takes 3
       }
   , Tip
@@ -165,15 +165,15 @@ allTips =
       , tipDate = "2026-12-27"
       , tipVariant = Tawlbwrdd
       , tipSide = DefenderSide
-      , tipTitle = "One move, two captures"
+      , tipTitle = "Capture twice in one move"
       , tipTask = "win two pieces"
-      , tipIntro = "Captures are checked in every direction from the square where a piece lands. Look for the empty square with a target on each side."
+      , tipIntro = "A piece can capture in every direction from the square where it lands. Look for an empty square with a target on each side."
       , tipAttackers = ["d4", "f4", "e10", "i6", "b7"]
       , tipDefenders = ["e8", "c4", "g4", "f7"]
       , tipKing = "f6"
       , tipLine = [ ("e8", "e4", "The attackers on d4 and f4 are both caught.") ]
       , tipQuestion = "How to spot the square"
-      , tipAnswer = "Find two enemies with one empty square between them. If your pieces hold the far sides, that empty square wins both."
+      , tipAnswer = "Look for two enemies with a gap between them. Moving into it captures both when your pieces hold the far sides."
       , tipClaim = Takes 2
       }
   , Tip
@@ -187,7 +187,7 @@ allTips =
       , tipAttackers = ["c5", "b6", "f1", "h5", "e7"]
       , tipDefenders = ["g4", "d8"]
       , tipKing = "e1"
-      , tipLine = [ ("c5", "c1", "The road is closed, and the blocker is out of the corner\8217s reach.") ]
+      , tipLine = [ ("c5", "c1", "The blocker closes the road and stays out of the corner\8217s reach.") ]
       , tipQuestion = "Why b1 is the wrong square"
       , tipAnswer = "A blocker on b1 stands beside the empty corner. The king steps to c1, captures it against the corner and threatens a1 again."
       , tipClaim = StopsEscape
@@ -199,7 +199,7 @@ allTips =
       , tipSide = AttackerSide
       , tipTitle = "Catch the king by the throne"
       , tipTask = "win in one"
-      , tipIntro = "Capturing the king takes all four sides. Beside the empty throne, three attackers will do."
+      , tipIntro = "A king beside the empty throne can be captured by three attackers. The throne closes the fourth side."
       , tipAttackers = ["c3", "e3", "a2", "f5"]
       , tipDefenders = ["b5", "e6"]
       , tipKing = "d3"
@@ -231,13 +231,13 @@ allTips =
       , tipSide = DefenderSide
       , tipTitle = "Win without a corner"
       , tipTask = "win in one"
-      , tipIntro = "A king on the edge wins if his defenders form a wall that can never be broken. This fort is one piece short."
+      , tipIntro = "A king on the edge wins if his defenders form a wall that can never be broken. Here the fort is one piece short."
       , tipAttackers = ["d3", "c1", "i4", "f8", "j2", "b7"]
       , tipDefenders = ["e1", "f2", "g2", "h5", "c8"]
       , tipKing = "f1"
       , tipLine = [ ("h5", "h1", "The fort is sealed and the defenders win.") ]
       , tipQuestion = "What makes the fort legal"
-      , tipAnswer = "The king must be on the edge with room to move, and no defender in the wall can be open to capture. Here g1 is his spare square."
+      , tipAnswer = "The king needs a place on the edge and a spare square, here g1. Every defender in the wall must be safe from capture."
       , tipClaim = WinsNow
       }
   , Tip
@@ -253,7 +253,7 @@ allTips =
       , tipKing = "f6"
       , tipLine = [ ("e8", "e4", "The defender stands between two attackers and stays on the board.") ]
       , tipQuestion = "How long the square stays safe"
-      , tipAnswer = "An attacker has to step away and come back to make the capture. That gives you a move to respond."
+      , tipAnswer = "An attacker has to step away and come back to make the capture. You get a move in between."
       , tipClaim = StandsSafe
       }
   , Tip
@@ -263,7 +263,7 @@ allTips =
       , tipSide = DefenderSide
       , tipTitle = "Aim for the second rank"
       , tipTask = "win in two"
-      , tipIntro = "Each corner of this board covers four squares. A king on the second rank can reach one as easily as a king on the edge."
+      , tipIntro = "Each corner of this board covers four squares. The second rank leads to a corner as directly as the edge does."
       , tipAttackers = ["e10", "n11", "j14", "d7", "q9", "g15"]
       , tipDefenders = ["h9", "l12"]
       , tipKing = "j5"
@@ -299,11 +299,11 @@ allTips =
       , tipSide = AttackerSide
       , tipTitle = "End the wall at a corner"
       , tipTask = "win two pieces"
-      , tipIntro = "A corner can close one end of a shield wall. The attackers need one more piece to finish this one."
+      , tipIntro = "A corner can close one end of a shield wall. The attackers need one more piece to finish the row."
       , tipAttackers = ["b2", "c2", "d9", "m5", "k12"]
       , tipDefenders = ["b1", "c1", "h10", "f8"]
       , tipKing = "h8"
-      , tipLine = [ ("d9", "d1", "The corner holds the other end, and both defenders are taken.") ]
+      , tipLine = [ ("d9", "d1", "With the corner holding the other end, both defenders are taken.") ]
       , tipQuestion = "Where to watch for it"
       , tipAnswer = "Any row of defenders that touches a corner square is half trapped. Break the row up before the attackers stand in front of it."
       , tipClaim = Takes 2

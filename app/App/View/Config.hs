@@ -187,7 +187,7 @@ viewSetupAi m =
                        , ("transform", "translateX(-50%)"), ("width", "16rem"), ("z-index", "50")
                        ]
               ]
-              [ text "How many moves ahead the AI looks. Higher = stronger but slower." ]
+              [ text "The number of moves the AI looks ahead. Higher settings play better and take longer." ]
             else text ""
         , H.div_
             [ HP.class_ "flex gap-1 flex-wrap justify-center" ]
@@ -214,7 +214,7 @@ viewSetupAi m =
                        , ("transform", "translateX(-50%)"), ("width", "16rem"), ("z-index", "50")
                        ]
               ]
-              [ text "Max positions the AI evaluates per move. Caps search time. 'None' = unlimited." ]
+              [ text "The most positions the AI checks per move. Lower it for faster replies, or choose None for no limit." ]
             else text ""
         , H.div_
             [ HP.class_ "flex gap-1 flex-wrap justify-center" ]

@@ -58,7 +58,7 @@ lessonBoardAndPieces = TutorialLesson
           , tsHighlightSquares = []
           }
       , TutorialStep
-          { tsInstruction      = "The attackers (black pieces) surround the board. Their goal is to capture the king."
+          { tsInstruction      = "The attackers (black pieces) start around the edges and try to capture the king."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -76,7 +76,7 @@ lessonBoardAndPieces = TutorialLesson
               ]
           }
       , TutorialStep
-          { tsInstruction      = "The defenders (white pieces) and their king (gold centre) start in the center. The king sits on the throne."
+          { tsInstruction      = "The defenders (white pieces) start in the middle. The king, marked with gold, sits on the throne."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -94,7 +94,7 @@ lessonBoardAndPieces = TutorialLesson
               ]
           }
       , TutorialStep
-          { tsInstruction      = "The defender wins by moving the king to any corner. The attacker wins by surrounding the king."
+          { tsInstruction      = "Defenders win when the king reaches any corner. To stop them, the attackers must surround him."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -135,8 +135,8 @@ lessonMovement = TutorialLesson
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
-          { tsInstruction      = "Pieces move in straight lines: up, down, left, or right. They can move any number of empty squares."
-          , tsDetail           = Just "Pieces cannot jump over other pieces or move diagonally."
+          { tsInstruction      = "Every piece moves in a straight line across any number of empty squares."
+          , tsDetail           = Just "No piece can jump over another or move diagonally."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
@@ -145,7 +145,7 @@ lessonMovement = TutorialLesson
       , TutorialStep
           { tsInstruction      = "Move the defender to the right edge of the board."
           , tsDetail           = Nothing
-          , tsHint             = Just "Click the defender, then click the square at the right edge of its row."
+          , tsHint             = Just "Click the defender, then the square at the right edge of its row."
           , tsPlayerSide       = DefenderSide
           , tsKind             = MoveStep
               (Just [Coords 4 4])
@@ -167,7 +167,7 @@ lessonMovement = TutorialLesson
       , TutorialStep
           { tsInstruction      = "Now move the defender down to the green square."
           , tsDetail           = Nothing
-          , tsHint             = Just "Click the defender and then click the green square below it."
+          , tsHint             = Just "Click the defender, then the green square below it."
           , tsPlayerSide       = DefenderSide
           , tsKind             = MoveStep
               (Just [Coords 4 8])
@@ -233,7 +233,7 @@ lessonFirstEscape = TutorialLesson
       , TutorialStep
           { tsInstruction      = "Move the king to the right edge."
           , tsDetail           = Nothing
-          , tsHint             = Just "Click the king, then click the square at the right edge of its row."
+          , tsHint             = Just "Click the king, then the square at the right edge of its row."
           , tsPlayerSide       = DefenderSide
           , tsKind             = MoveStep
               (Just [Coords 5 6])
@@ -288,7 +288,7 @@ lessonCapturing = TutorialLesson
   , tlSteps        =
       [ TutorialStep
           { tsInstruction      = "Capture enemies by sandwiching them between two of your pieces in a straight line."
-          , tsDetail           = Just "The sandwich must be horizontal or vertical, never diagonal."
+          , tsDetail           = Just "A diagonal sandwich doesn't count."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
@@ -351,8 +351,8 @@ lessonSpecialSquares = TutorialLesson
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
-          { tsInstruction      = "The throne and corners act like extra pieces for captures. An enemy next to them can be captured with just one of your pieces on the other side."
-          , tsDetail           = Just "These special squares help both sides."
+          { tsInstruction      = "The throne and corners act like extra pieces for captures. An enemy beside one can be captured by a single piece on its other side."
+          , tsDetail           = Just "Attackers and defenders can both use them."
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
           , tsKind             = InfoStep
@@ -381,7 +381,7 @@ lessonSpecialSquares = TutorialLesson
           }
       , TutorialStep
           { tsInstruction      = "Now use a corner the same way. Can you capture the remaining attacker?"
-          , tsDetail           = Just "The throne and corners are your allies; they act as invisible teammates."
+          , tsDetail           = Just "The corner takes the place of your second piece."
           , tsHint             = Just "Move your defender so the attacker is sandwiched between it and the corner."
           , tsPlayerSide       = DefenderSide
           , tsKind             = ChallengeStep

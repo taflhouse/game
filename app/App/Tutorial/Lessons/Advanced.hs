@@ -45,7 +45,7 @@ lessonExitForts = TutorialLesson
   , tlShowEvalBar  = False
   , tlSteps        =
       [ TutorialStep
-          { tsInstruction      = "An exit fort is a formation where the king and defenders create an unbreakable wall on the edge. If attackers can never break through, the defender wins automatically."
+          { tsInstruction      = "An exit fort is an unbreakable wall of defenders around a king on the edge. Sealing one wins the game."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
@@ -74,7 +74,7 @@ lessonExitForts = TutorialLesson
               ]
           }
       , TutorialStep
-          { tsInstruction      = "The fort is sealed. Attackers can't break through, so the defender wins."
+          { tsInstruction      = "The fort is sealed and the defenders win."
           , tsDetail           = Nothing
           , tsHint             = Nothing
           , tsPlayerSide       = DefenderSide
