@@ -2,7 +2,7 @@ name: Tests
 
 on:
   pull_request:
-  workflow_call: # deploy.yml runs these first
+  workflow_call: # deploy.yml runs these first, then releases the site built here
 
 permissions:
   contents: read
@@ -77,7 +77,8 @@ jobs:
           supabase start -x studio,imgproxy,edge-runtime
           supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
 
-      # The deploy build without wasm-opt, pointed at local Supabase.
+      # index.js keeps its placeholders, so the same build can be pointed at any
+      # Supabase project.
       - name: Build
         run: |
           nix develop .#wasm --command bash -c '
@@ -86,11 +87,23 @@ jobs:
             wasm32-wasi-cabal build
             rm -rf public
             cp -r static public
-            sed -i "s|__SUPABASE_URL__|$API_URL|g; s|__SUPABASE_KEY__|$ANON_KEY|g; s|__VAPID_PUBLIC_KEY__||g" public/index.js
             MY_WASM=$(wasm32-wasi-cabal list-bin app | tail -n 1)
             $(wasm32-wasi-ghc --print-libdir)/post-link.mjs --input "$MY_WASM" --output public/ghc_wasm_jsffi.js
             cp "$MY_WASM" public/
+            wasm-opt -all -O2 public/app.wasm -o public/app.wasm
+            wasm-tools strip -o public/app.wasm public/app.wasm
           '
+
+      - name: Keep the site for the deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: public
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Point the site at local Supabase
+        run: sed -i "s|__SUPABASE_URL__|$API_URL|g; s|__SUPABASE_KEY__|$ANON_KEY|g; s|__VAPID_PUBLIC_KEY__||g" public/index.js
 
       - name: Install Playwright
         working-directory: e2e
