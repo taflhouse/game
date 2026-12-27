@@ -5,7 +5,8 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 ## Publishing
 
 - Tips live in `src/Tafl/Tips.hs` and carry a `tipDate`.
-- A tip is hidden until its date in UTC. The browser checks the date on every page change, and no deploy is needed on the day.
+- A tip is hidden until its date in UTC. The browser checks the date on every page change, and players see it without a deploy.
+- Search engines need the tip saved as a page. A deploy runs every Tuesday at 00:20 UTC to do that, so date tips on Tuesdays.
 - Merge tips in batches ahead of time. Four launch together, and eight more are queued through 13 April 2027.
 - Future tips are present in the downloaded app. Don't put anything confidential in one.
 - Never change a `tipId` after its date. It is the page address.

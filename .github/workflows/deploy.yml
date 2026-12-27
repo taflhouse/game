@@ -7,6 +7,10 @@ on:
       - '**.md'
       - 'LICENSE'
       - '.gitignore'
+  # Tips come out on Tuesdays (UTC). This saves the new one as a page and adds it
+  # to the sitemap. Scheduled runs use main, and only refresh the site.
+  schedule:
+    - cron: '20 0 * * 2'
 
 jobs:
   test:
@@ -43,15 +47,18 @@ jobs:
           printf '/*\n  X-Robots-Tag: noindex\n' > public/_headers
 
       - uses: supabase/setup-cli@v1
+        if: github.event_name != 'schedule'
         with:
           version: 2.109.1
 
       - name: Push database migrations
+        if: github.event_name != 'schedule'
         run: supabase db push --db-url "$DATABASE_URL"
         env:
           DATABASE_URL: ${{ github.ref_name == 'main' && secrets.PROD_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
 
       - name: Push auth config (Brevo SMTP, site URL)
+        if: github.event_name != 'schedule'
         run: supabase config push --yes --project-ref "$PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -62,6 +69,7 @@ jobs:
           SITE_URL_WILDCARD: ${{ github.ref_name == 'main' && 'https://taflhouse.com/**' || 'https://qa.taflhouse.com/**' }}
 
       - name: Deploy Edge Functions
+        if: github.event_name != 'schedule'
         run: supabase functions deploy --use-api --project-ref "$PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -70,6 +78,7 @@ jobs:
       # DB triggers read these from Vault to call the edge functions; without
       # them, push notifications and tournament round advancement silently no-op.
       - name: Sync Vault secrets for DB-triggered edge functions
+        if: github.event_name != 'schedule'
         run: |
           SERVICE_KEY=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json \
             | jq -r '.[] | select(.name == "service_role") | .api_key')

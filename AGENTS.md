@@ -79,7 +79,7 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - `app/App/PageMeta.hs` gives each screen its title and description. A screen with an address there is public, and every title and description must be unique.
 - Pages are found by following links, so a public page needs a real link to it (`goto` or `linkTo` in `App.View.Club`).
 - A route only the app can draw needs a line in `static/_redirects`. Unknown addresses are 404s.
-- Tips are saved on the day of the build. A tip dated later works from its day on, but its address is a 404 to search engines until the next deploy.
+- Tips are saved on the day of the build. A tip dated later works from its day on, and the Tuesday deploy saves its page.
 - Staging sends `X-Robots-Tag: noindex`.
 
 ### Supabase Integration
@@ -112,7 +112,7 @@ For local development, create `cabal.project.local` (gitignored) to override wit
 
 `.github/workflows/test.yml` runs the unit and end-to-end tests on pull requests, and before every deploy. A failure stops the deploy. The site is built once, there, and the deploy releases that same build with the environment's Supabase values filled in.
 
-GitHub Actions on push to `main` (production) or `staging` (staging):
+GitHub Actions on push to `main` (production) or `staging` (staging). Every Tuesday at 00:20 UTC it also redeploys `main` for that week's tip, with steps 2 and 3, the edge functions and the Vault secrets skipped:
 1. The tested build is downloaded and given its Supabase values
 2. Supabase CLI pushes migrations via transaction pooler (`--db-url`)
 3. `supabase config push` applies `supabase/config.toml` to the hosted project — note this
