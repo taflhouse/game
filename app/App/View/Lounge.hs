@@ -120,6 +120,8 @@ viewHero m =
             [ HP.class_ "club-study-play" ]
             [ playerButtons "the game" (hdPlaying demo) (PlayHero (not (hdPlaying demo))) RestartHero
             ]
+        , H.figcaption_ [ HP.class_ "club-small club-muted club-rule-caption" ]
+            [ text "Tablut: the king escapes at any edge square." ]
         ]
     ]
   where
@@ -133,8 +135,8 @@ viewHero m =
       { cbId         = "hb"
       , cbSize       = boardSize start
       , cbCornerWidth = cornerBaseWidth (variantDefaultRules showcaseVariant)
-      , cbTitle      = "A short game of Copenhagen Hnefatafl, 11 by 11"
-      , cbDesc       = "Twenty-four ebony attackers stand in T-shaped groups on the middle of each edge. Twelve bone defenders surround the king on the central throne, f6. The defenders take one piece and lose two. The king runs down the c-file to the edge and escapes at the corner a1."
+      , cbTitle      = "A short game of Tablut, 9 by 9"
+      , cbDesc       = "Sixteen ebony attackers stand in T-shaped groups on the middle of each edge. Eight bone defenders form a cross around the king on the central throne, e5. The attackers take three pieces, and the king escapes to the edge at g1."
       , cbPieces     = pieces
       , cbNow        = \sq -> Map.findWithDefault (sq, True) sq (frPieces frame)
       , cbLastMove   = lastMove
