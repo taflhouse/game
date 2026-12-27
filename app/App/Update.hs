@@ -93,6 +93,9 @@ updateModel loungeChannelRef = \case
   GotoBoard v ->
     io_ $ pushURI (boardURI v)
 
+  GotoHistory ->
+    io_ $ pushURI historyURI
+
   GotoLadder -> do
     modify $ \m -> m { mNavMenuOpen = False }
     io_ $ pushURI ladderURI
@@ -289,6 +292,8 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mScreen = BoardsScreen }
       BoardRoute v ->
         modify $ \x -> x { mScreen = BoardScreen v }
+      HistoryRoute ->
+        modify $ \x -> x { mScreen = HistoryScreen }
       LadderRoute -> do
         modify $ \x -> x { mScreen = LadderScreen, mRankingsLoading = True }
         loadRankings

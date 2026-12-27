@@ -6,7 +6,7 @@ const SITE = 'https://taflhouse.com';
 test('every page in the sitemap has its own HTML', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url.replace(SITE, ''));
-  expect(paths).toEqual(expect.arrayContaining(['/', '/learn', '/learn/boards/tablut', '/learn/beginner/movement', '/tournaments']));
+  expect(paths).toEqual(expect.arrayContaining(['/', '/learn', '/learn/boards/tablut', '/learn/history', '/learn/beginner/movement', '/tournaments']));
 
   const titles = new Set();
   for (const path of paths) {
@@ -48,10 +48,13 @@ test.describe('without scripts', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play tafl online');
     await page.getByRole('link', { name: 'Learn', exact: true }).click();
-    await page.getByRole('link', { name: 'Boards', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Boards and rules', exact: true }).first().click();
     await page.getByRole('link', { name: 'Tablut', exact: true }).click();
-    await expect(page).toHaveTitle('Tablut board, 9×9 | Taflhouse');
+    await expect(page).toHaveTitle('Tablut rules, 9×9 | Taflhouse');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tablut');
+    await expect(page.getByRole('heading', { name: 'Capturing the king' })).toBeVisible();
+    await page.getByRole('link', { name: 'History', exact: true }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The history of Hnefatafl');
     await page.context().close();
   });
 });

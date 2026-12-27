@@ -29,6 +29,7 @@ module App.Route
   , tipURI
   , boardsURI
   , boardURI
+  , historyURI
   , ladderURI
   , tournamentsURI
   , tournamentURI
@@ -59,6 +60,7 @@ data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRout
            | TipRoute MisoString       -- /learn/tips/<tip-id>
            | BoardsRoute               -- /learn/boards
            | BoardRoute BoardVariant   -- /learn/boards/<variant>
+           | HistoryRoute              -- /learn/history
            | LadderRoute               -- /ladder
            | TournamentsRoute          -- /tournaments list
            | TournamentRoute MisoString -- /tournaments/<uuid> detail
@@ -97,6 +99,7 @@ parseRoute uri = case uriPath uri of
   "learn"    -> LearnRoute
   "learn/tips"   -> TipsRoute
   "learn/boards" -> BoardsRoute
+  "learn/history" -> HistoryRoute
   "ladder"   -> LadderRoute
   "tournaments"     -> TournamentsRoute
   "tournaments/new" -> CreateTournamentRoute
@@ -232,6 +235,9 @@ boardsURI = emptyURI { uriPath = "learn/boards" }
 
 boardURI :: BoardVariant -> URI
 boardURI v = emptyURI { uriPath = "learn/boards/" <> variantSlugMs v }
+
+historyURI :: URI
+historyURI = emptyURI { uriPath = "learn/history" }
 
 ladderURI :: URI
 ladderURI = emptyURI { uriPath = "ladder" }

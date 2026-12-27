@@ -57,7 +57,8 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - `Symmetry.hs` — D4 board hashing (8 transforms → canonical key) for repetition draws
 - `AI.hs` — Minimax with alpha-beta pruning, iterative deepening, node budget. `bestMove :: AiConfig -> GameState -> Maybe MoveAction`
 - `Board.hs` — 9 predefined board layouts
-- `Rules.hs` — `BoardVariant` enum, `RuleSet` defaults per variant
+- `Rules.hs` — `BoardVariant` enum, `rulesFor version variant`. Each game stores its `rules_version`, since games are rebuilt by replaying their moves. To change any rule, add a version: raise `currentRulesVersion`, keep the old rules in `rulesFor`, and update the number in `supabase/functions/tournament-advance/index.ts`. Use `initialStateFor` for saved games
+- `Guide.hs` — text and diagrams of the rules pages. The tests play every diagram
 
 **`app/Main.hs`** — Miso SPA (single ~1500-line file). Model/View/Update architecture.
 

@@ -7,9 +7,11 @@ module App.View.Learn
   , viewTip
   , viewBoards
   , viewBoard
+  , viewHistory
   ) where
 
 import Data.List (nub, sort)
+import Data.Text (Text)
 import Miso
 import Miso.CSS (style_)
 import Miso.String (MisoString, ms, fromMisoString)
@@ -17,10 +19,11 @@ import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
 
-import Tafl.Board (Board, Coords(..), Piece(..), boardSize, pieceAt)
+import Tafl.Board (Board, Coords(..), MoveAction(..), Piece(..), boardSize, pieceAt)
 import Tafl.Game (initialState)
 import Tafl.Game.State (GameState(..))
-import Tafl.Rules (BoardVariant(..))
+import Tafl.Rules (BoardVariant(..), RuleSet(..))
+import Tafl.Guide
 import Tafl.Tips
 
 import App.Action
@@ -36,7 +39,8 @@ viewLearnNav screen =
     [ HP.class_ "club-tabs", HP.aria_ "label" "Learn" ]
     [ tab "Lessons" GotoLearn (screen == LearnScreen)
     , tab "Tips" GotoTips (case screen of { TipsScreen -> True; TipScreen _ -> True; _ -> False })
-    , tab "Boards" GotoBoards (case screen of { BoardsScreen -> True; BoardScreen _ -> True; _ -> False })
+    , tab "Boards and rules" GotoBoards (case screen of { BoardsScreen -> True; BoardScreen _ -> True; _ -> False })
+    , tab "History" GotoHistory (screen == HistoryScreen)
     ]
   where
     tab label action active =
@@ -205,12 +209,16 @@ viewBoard v m = learnPage m
                     [ fact "Grid" (variantGrid v)
                     , fact "Attackers" (count Attacker)
                     , fact "Defenders" (count Defender <> " and the king")
-                    , fact "The king escapes at" (if v == AleaEvangelii then "A corner, four squares each" else "A corner")
+                    , fact "The king escapes at" escape
                     ])
+              , if null guide
+                  then H.p_ [ HP.class_ "club-prose" ] [ text "Played here under the ", navLink "Copenhagen rules" (GotoBoard Classic), text "." ]
+                  else text ""
               , H.div_ [ HP.class_ "club-more" ] [ playButton v, navLink "All boards" GotoBoards ]
               ]
           ]
       ]
+  , if null guide then text "" else viewGuide v guide
   , case filter ((== v) . tipVariant) (published m) of
       [] -> text ""
       tips ->
@@ -222,15 +230,21 @@ viewBoard v m = learnPage m
   ]
   where
     (name, provenance, sentence) = variantNotes v
+    guide = rulesGuide v
+    opening = initialState v
+    rules = gsRules opening
     start :: Board
-    start = gsBoard (initialState v)
+    start = gsBoard opening
+    escape | edgeEscape rules = "Any edge square"
+           | cornerBaseWidth rules > 1 = "A corner, four squares each"
+           | otherwise = "A corner"
     n = boardSize start
     count p = ms (show (length [ () | r <- [0 .. n - 1], c <- [0 .. n - 1], pieceAt start (Coords r c) == p ]))
     fact k val = [ H.dt_ [] [ text k ], H.dd_ [] [ text val ] ]
     setup = ClubBoard
       { cbId          = "board"
       , cbSize        = n
-      , cbCornerWidth = if v == AleaEvangelii then 2 else 1
+      , cbCornerWidth = cornerBaseWidth rules
       , cbTitle       = name <> ", " <> variantGrid v <> ", opening position"
       , cbDesc        = count Attacker <> " attackers around the edges, " <> count Defender <> " defenders around the king in the centre."
       , cbPieces      = boardFromState start
@@ -240,3 +254,113 @@ viewBoard v m = learnPage m
       , cbArrows      = []
       , cbConfetti    = Nothing
       }
+
+-- | The full rules, with the diagrams drawn from "Tafl.Guide".
+viewGuide :: BoardVariant -> [Section] -> View Model Action
+viewGuide v sections =
+  H.section_
+    [ HP.class_ "club-page", HP.aria_ "labelledby" "rules-title" ]
+    (  [ H.h2_ [ HP.class_ "club-h2", HP.id_ "rules-title" ]
+           [ text (if v == Classic then "Rules of Copenhagen Hnefatafl" else "Rules of " <> boardName v) ] ]
+    ++ zipWith section [1 :: Int ..] sections
+    ++ [ sourceList (rulesSources v) ]
+    )
+  where
+    section i s =
+      H.div_ [ HP.class_ "club-rule" ]
+        (  [ H.div_ []
+               ( H.h3_ [ HP.class_ "club-h3" ] [ text (ms (secTitle s)) ]
+               : [ H.p_ [ HP.class_ "club-prose" ] [ text (ms p) ] | p <- secText s ] ) ]
+        ++ [ figure i s d | Just d <- [secDiagram s] ]
+        )
+    figure i s d =
+      let gs = diagramState v d
+          MoveAction a b = diagramMove v d
+      in H.figure_
+           [ HP.class_ "club-study-figure" ]
+           [ H.div_ [ HP.class_ "club-board-shell club-board-shell-sm" ]
+               [ viewClubBoard ClubBoard
+                   { cbId          = "rule-" <> ms (show i)
+                   , cbSize        = boardSize (gsBoard gs)
+                   , cbCornerWidth = cornerBaseWidth (gsRules gs)
+                   , cbTitle       = ms (secTitle s)
+                   , cbDesc        = ms (dgCaption d)
+                   , cbPieces      = boardFromState (gsBoard gs)
+                   , cbNow         = stillBoard
+                   , cbLastMove    = Nothing
+                   , cbHighlights  = []
+                   , cbArrows      = [(a, b)]
+                   , cbConfetti    = Nothing
+                   }
+               ]
+           , H.figcaption_ [ HP.class_ "club-small club-muted club-rule-caption" ] [ text (ms (dgCaption d)) ]
+           ]
+
+sourceList :: [(Text, Text)] -> View Model Action
+sourceList sources =
+  H.div_ [ HP.class_ "club-rule" ]
+    [ H.div_ []
+        [ H.h3_ [ HP.class_ "club-h3" ] [ text "Sources" ]
+        , H.ul_ [ HP.class_ "club-sources" ]
+            [ H.li_ [] [ H.a_ [ HP.class_ "club-link", HP.href_ (ms url) ] [ text (ms name) ] ] | (name, url) <- sources ]
+        ]
+    ]
+
+-- ---------------------------------------------------------------------------
+-- History
+-- ---------------------------------------------------------------------------
+
+viewHistory :: Model -> View Model Action
+viewHistory m = learnPage m
+  [ H.section_
+      [ HP.class_ "club-page", HP.aria_ "labelledby" "history-title" ]
+      (  [ pageHead "history-title" "The history of Hnefatafl"
+             [ H.p_ [ HP.class_ "club-prose" ]
+                 [ text "Tafl is a family of board games in which a king and his defenders face a larger force. Hnefatafl is the best known of them." ] ] ]
+      ++ map part parts
+      ++ [ sourceList sources ]
+      )
+  ]
+  where
+    part (title, paragraphs, links) =
+      H.div_ [ HP.class_ "club-rule" ]
+        [ H.div_ []
+            (  [ H.h2_ [ HP.class_ "club-h3" ] [ text title ] ]
+            ++ [ H.p_ [ HP.class_ "club-prose" ] [ text p ] | p <- paragraphs ]
+            ++ [ H.div_ [ HP.class_ "club-more" ] links | not (null links) ]
+            )
+        ]
+    parts =
+      [ ( "Before the Vikings"
+        , [ "The Romans played Ludus Latrunculorum, a battle game with captures between two enemy pieces. It may have travelled north and inspired tafl."
+          , "Part of a gaming board from about 400 was found in a bog at Vimose, in Denmark. Its grid would suit the Roman game. No find from before the eighth century is certain to be tafl."
+          ], [] )
+      , ( "The Viking age"
+        , [ "Glass playing pieces from Storhaug, in Norway, include a large dark blue one that looks like a king. Norse travellers carried the game to Britain, Ireland, Iceland and Greenland."
+          , "Boards came in many sizes. One from Trondheim, made in the twelfth century, has eleven squares along each side."
+          ], [] )
+      , ( "Brandubh in Ireland"
+        , [ "Irish stories describe Brandubh as a contest of five pieces against eight."
+          , "A wooden board from around the tenth century was found at Ballinderry in 1932. It has seven holes along each side for pegged pieces, with the centre and corners marked. The National Museum of Ireland looks after it."
+          ], [ navLink "Brandubh rules" (GotoBoard Brandubh) ] )
+      , ( "England and Wales"
+        , [ "Alea Evangelii, played on 19\xD7\&19, is the largest version on record. It survives in a medieval manuscript at Corpus Christi College, Oxford. The text sets the game at the court of King Athelstan, in the tenth century."
+          , "Robert ap Ifan described the Welsh game of tawlbwrdd in 1587. His version has 37 pieces on an 11\xD7\&11 board."
+          ], [] )
+      , ( "Chess takes over"
+        , [ "By the end of the Middle Ages, chess had replaced tafl across most of Europe. Printed books helped to settle one set of chess rules. Tafl was already too rare to benefit."
+          ], [] )
+      , ( "Linnaeus and Tablut"
+        , [ "In 1732 the young botanist Carl Linnaeus travelled through Lapland and came across Tablut, a game of the S\xE1mi people. He drew the board and noted the rules in Latin. No other early account is as complete."
+          , "James Edward Smith published an English translation in 1811, with errors that lasted for two centuries."
+          ], [ navLink "Tablut rules" (GotoBoard Tablut) ] )
+      , ( "The revival"
+        , [ "Jaques of London based Imperial Contest on Tablut in 1855, with the Crimean War as its theme. During the twentieth century, H. J. R. Murray and other historians tried to reconstruct the older games."
+          , "Aage Nielsen, Adam Bartley and Tim Millar published the Copenhagen rules in 2012. They are a modern design for the 11\xD7\&11 board."
+          ], [ navLink "Copenhagen rules" (GotoBoard Classic) ] )
+      ] :: [(MisoString, [MisoString], [View Model Action])]
+    sources =
+      [ ("The History of Hnefatafl, Damian Walker", "https://web.archive.org/web/20211208120028/http://tafl.cyningstan.com/page/3/the-history-of-hnefatafl")
+      , ("The Ballinderry gaming board, National Museum of Ireland", "https://source.museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Collections-List-(1)/Viking/The-Ballinderry-gaming-board")
+      , ("Tablut and Tawlbwrdd, Aage Nielsen", "https://aagenielsen.dk/tablut_summary.php")
+      ]

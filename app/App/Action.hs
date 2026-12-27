@@ -27,6 +27,7 @@ data Action
   | GotoTip MisoString
   | GotoBoards
   | GotoBoard BoardVariant
+  | GotoHistory
   | GotoLadder
   | SetTipFilter (Maybe BoardVariant)
   | SetToday MisoString

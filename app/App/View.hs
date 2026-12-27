@@ -28,7 +28,7 @@ import App.View.Profile (viewProfile, viewProfileEdit)
 import App.View.Join (viewJoin)
 import App.View.Club (brandLogo, goto, viewFooter)
 import App.View.Ladder (viewLadder)
-import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard)
+import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard, viewHistory)
 import App.View.Lounge (viewLounge)
 import App.View.Tournament (viewTournaments, viewTournamentDetail, viewCreateTournament)
 
@@ -88,6 +88,7 @@ viewModel gameComp replayComp tutorialComp _ m =
                   TipScreen tid     -> viewTip tid m
                   BoardsScreen      -> viewBoards m
                   BoardScreen v     -> viewBoard v m
+                  HistoryScreen     -> viewHistory m
                   LadderScreen      -> viewLadder m
                   LoungeScreen      -> viewLounge m  -- legacy, redirects to home
                   TournamentsScreen      -> viewTournaments m
@@ -141,6 +142,7 @@ hasFooter m = case mScreen m of
   TipScreen _       -> True
   BoardsScreen      -> True
   BoardScreen _     -> True
+  HistoryScreen     -> True
   LadderScreen      -> True
   TournamentsScreen -> True
   _                 -> False

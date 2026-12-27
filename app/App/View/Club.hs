@@ -59,6 +59,7 @@ goto action = maybe [ SVG.onClick action ] (`linkTo` action) $ case action of
   GotoTip tid     -> Just (tipURI tid)
   GotoBoards      -> Just boardsURI
   GotoBoard v     -> Just (boardURI v)
+  GotoHistory     -> Just historyURI
   GotoTournaments -> Just tournamentsURI
   GotoLadder      -> Just ladderURI
   GotoYourGames   -> Just yourGamesURI
@@ -170,7 +171,8 @@ viewFooter showLadder hasGames signedIn =
     , column "Learn"
         [ navLink "Lessons" GotoLearn
         , navLink "Tips" GotoTips
-        , navLink "Boards" GotoBoards
+        , navLink "Boards and rules" GotoBoards
+        , navLink "History" GotoHistory
         ]
     , column "Club"
         (  [ navLink "Tournaments" GotoTournaments ]

@@ -78,7 +78,7 @@ expirySeconds Expiry1Hour = 3600
 expirySeconds Expiry1Day  = 86400
 expirySeconds Expiry1Week = 604800
 
-data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TipsScreen | TipScreen MisoString | BoardsScreen | BoardScreen BoardVariant | LadderScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
+data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TipsScreen | TipScreen MisoString | BoardsScreen | BoardScreen BoardVariant | HistoryScreen | LadderScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
   deriving (Eq, Show)
 
 data DeferredMpAction = DeferCreate | DeferJoin | DeferFindMatch | DeferToggleInterest

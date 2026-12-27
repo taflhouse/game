@@ -35,7 +35,7 @@ pageMeta m = case mScreen m of
       "Interactive lessons on the rules and tactics of Hnefatafl, starting with how the pieces move."
     Just lid -> case lookupLesson lid of
       Just l  -> public (learnLessonURI lid) (tlTitle l <> ": Hnefatafl lesson")
-        (tlDescription l <> " An interactive lesson on the " <> boardName (tlVariant l) <> " board.")
+        (tlDescription l <> " An interactive lesson in the " <> boardName (tlVariant l) <> " rules.")
       Nothing -> private "Lesson not found"
   TipsScreen
     | mToday m == "" -> Nothing
@@ -49,6 +49,14 @@ pageMeta m = case mScreen m of
         Nothing -> private "Tip not found"
   BoardsScreen -> public boardsURI "Tafl boards and variants"
     "Compare nine tafl boards, from Brandubh on 7\xD7\&7 to Alea Evangelii on 19\xD7\&19."
+  HistoryScreen -> public historyURI "The history of Hnefatafl"
+    "How tafl spread with the Vikings, gave way to chess, and came back through the travel diary of Carl Linnaeus."
+  BoardScreen Classic -> public (boardURI Classic) "Hnefatafl rules, Copenhagen 11\xD7\&11"
+    "Learn the Copenhagen rules of Hnefatafl with diagrams, from the opening position to shield walls and exit forts."
+  BoardScreen Tablut -> public (boardURI Tablut) "Tablut rules, 9\xD7\&9"
+    "Learn Tablut with diagrams: how pieces move, when the king is captured, and what Linnaeus left out."
+  BoardScreen Brandubh -> public (boardURI Brandubh) "Brandubh rules, 7\xD7\&7"
+    "Learn the Irish game of Brandubh with diagrams, and see where modern versions disagree."
   BoardScreen v ->
     let (name, provenance, sentence) = variantNotes v
     in public (boardURI v) (name <> " board, " <> variantGrid v)

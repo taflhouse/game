@@ -19,6 +19,7 @@ import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Move (getPossibleActions, getPossibleMovesFrom, isActionPossible)
 import Tafl.Game.State (turnSide)
 import Tafl.PastGames
+import Tafl.Guide
 import Tafl.Showcase
 import Tafl.Tips
 import Tafl.Game.Symmetry (canonicalBoardKey, repetitionWarning, rotate90, mirrorBoard, symmetryVariants)
@@ -415,6 +416,24 @@ main = hspec $ do
       gsCaptures gs `shouldBe` [squareAt 11 "b1"]
 
     mapM_ tipSpec allTips
+
+  -- -------------------------------------------------------------------------
+  -- The rules pages
+  -- -------------------------------------------------------------------------
+  describe "Rules pages" $
+    mapM_ (\(v, d) -> it (show v ++ ": " ++ T.unpack (dgCaption d)) $ do
+        let gs = diagramState v d
+            mv = diagramMove v d
+            after = act gs mv
+            n = V.length (gsBoard gs)
+        finished (gsResult gs) `shouldBe` False
+        isActionPossible gs mv `shouldBe` True
+        case dgShows d of
+          Wins -> winner (gsResult after) `shouldBe` Just (dgSide d)
+          Removes sqs -> do
+            sort (map (squareName n) (gsCaptures after)) `shouldBe` sort sqs
+            finished (gsResult after) `shouldBe` False)
+      [ (v, d) | v <- [minBound .. maxBound], s <- rulesGuide v, Just d <- [secDiagram s] ]
 
   -- -------------------------------------------------------------------------
   -- The game on the home page
