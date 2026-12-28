@@ -566,6 +566,8 @@ updateModel loungeChannelRef = \case
       , mLocalGames      = []
       , mProfile         = Nothing
       , mNeedsUsername    = False
+      , mProfileFailures  = 0
+      , mProfileRetrying  = False
       , mProfileDropdown = False
       , mViewMode        = NormalView
       , mGuestName       = Nothing
@@ -619,7 +621,7 @@ updateModel loungeChannelRef = \case
         | otherwise -> do
             loadPastGames
             loadProfile sess
-      Nothing -> pure ()
+      Nothing -> io_ js_accountReady
     -- Restore "Ready" toggle and preferences from localStorage
     when (mSess /= Nothing) $
       withSink $ \sink -> do
@@ -725,17 +727,38 @@ updateModel loungeChannelRef = \case
 
   ProfileLoaded val ->
     case fromJSON val of
-      Success profiles -> case (profiles :: [Profile]) of
-        (p:_) -> do
-          modify $ \m -> m { mProfile = Just p, mNeedsUsername = False }
-          m' <- get
-          when (readyToAutoJoin m') $
-            withSink $ \sink -> sink JoinMultiplayerGame
-        []    -> modify $ \m -> m { mNeedsUsername = True }
-      Error _ -> modify $ \m -> m { mNeedsUsername = True }
+      Success profiles -> do
+        io_ js_accountReady
+        modify $ \m -> m { mProfileFailures = 0, mProfileRetrying = False }
+        case (profiles :: [Profile]) of
+          (p:_) -> do
+            modify $ \m -> m { mProfile = Just p, mNeedsUsername = False }
+            m' <- get
+            when (readyToAutoJoin m') $
+              withSink $ \sink -> sink JoinMultiplayerGame
+          []    -> modify $ \m -> m { mNeedsUsername = True }
+      Error _ -> withSink $ \sink -> sink (ProfileLoadError "")
 
-  ProfileLoadError _ ->
-    modify $ \m -> m { mNeedsUsername = True }
+  -- This says nothing about whether the player has a username, so never ask
+  -- for one here. Try again after a second, then offer a Retry button (see
+  -- profileFailed). Supabase's own library also repeats a dropped request.
+  ProfileLoadError _ -> do
+    modify $ \m -> m { mProfileFailures = mProfileFailures m + 1, mProfileRetrying = False }
+    failures <- mProfileFailures <$> get
+    if failures < profileTries
+      then withSink $ \sink -> do
+        threadDelay 1000000
+        sink LoadProfileAgain
+      else io_ js_accountReady
+
+  LoadProfileAgain -> do
+    m <- get
+    mapM_ loadProfile (mSession m)
+
+  RetryProfile -> do
+    modify $ \m -> m { mProfileRetrying = True }
+    m <- get
+    mapM_ loadProfile (mSession m)
 
   ToggleProfileDropdown ->
     modify $ \m -> m { mProfileDropdown = not (mProfileDropdown m), mNavMenuOpen = False }

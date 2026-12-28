@@ -29,6 +29,8 @@ module App.Model
   , mAuth
   , ladderSize
   , ladderOpen
+  , profileTries
+  , profileFailed
   ) where
 
 import Miso.String (MisoString)
@@ -173,6 +175,8 @@ data Model = Model
     -- Profile
   , mProfile          :: Maybe Profile
   , mNeedsUsername    :: !Bool
+  , mProfileFailures  :: !Int   -- ^ Failed tries at loading the profile, in a row
+  , mProfileRetrying  :: !Bool  -- ^ The player pressed Retry
   , mUsernameInput    :: !MisoString
   , mEditUsername     :: !MisoString
   , mEditDisplayName  :: !MisoString
@@ -280,6 +284,7 @@ instance Eq Model where
     && mSession a == mSession b && mSessionChecked a == mSessionChecked b
     && _mAuth a == _mAuth b
     && mProfile a == mProfile b && mNeedsUsername a == mNeedsUsername b
+    && mProfileFailures a == mProfileFailures b && mProfileRetrying a == mProfileRetrying b
     && mUsernameInput a == mUsernameInput b
     && mEditUsername a == mEditUsername b && mEditDisplayName a == mEditDisplayName b
     && mProfileDropdown a == mProfileDropdown b && mNavMenuOpen a == mNavMenuOpen b
@@ -370,6 +375,8 @@ initModel = Model
   , _mAuth            = initAuthState
   , mProfile          = Nothing
   , mNeedsUsername    = False
+  , mProfileFailures  = 0
+  , mProfileRetrying  = False
   , mUsernameInput    = ""
   , mEditUsername     = ""
   , mEditDisplayName  = ""
@@ -458,6 +465,14 @@ initModel = Model
 -- before anything links to it.
 ladderSize :: Int
 ladderSize = 20
+
+-- | How many times to try loading the profile before telling the player.
+profileTries :: Int
+profileTries = 2
+
+-- | The signed-in player's profile could not be loaded.
+profileFailed :: Model -> Bool
+profileFailed m = mProfileFailures m >= profileTries && mProfile m == Nothing
 
 -- | Whether enough players are rated to link to the ladder. False until the
 -- rankings have loaded.

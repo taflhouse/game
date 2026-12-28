@@ -45,9 +45,19 @@
       // A saved page shows "Sign In". Hide that from players who already are.
       if (Object.keys(localStorage).some(function(k) { return /^sb-.*-auth-token$/.test(k); }))
         document.documentElement.classList.add('has-session');
+      // The link in the sign-up email opens the home page. Cover it until the app
+      // knows whether to ask for a username (accountReady in index.js).
+      if (/[#&]access_token=/.test(location.hash) && /[#&]type=signup\b/.test(location.hash))
+        document.documentElement.classList.add('confirming');
     </script>
   </head>
   <body>
+    <script>
+      if (document.documentElement.classList.contains('confirming')) {
+        document.body.insertAdjacentHTML('afterbegin', '<p id="account-wait" role="status">Email confirmed. Setting up your account...</p>');
+        setTimeout(function() { document.documentElement.classList.remove('confirming'); }, 30000); // never stay stuck here
+      }
+    </script>
     <script src="/index.js" type="module"></script>
   </body>
 </html>
