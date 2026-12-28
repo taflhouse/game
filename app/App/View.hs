@@ -24,7 +24,7 @@ import App.Replay.Model (ReplayProps(..), ReplayModel)
 import App.Replay.Action (ReplayAction)
 import App.Tutorial.Model (TutorialProps(..), TutorialModel)
 import App.Tutorial.Action (TutorialAction)
-import App.View.Auth (viewSignIn, viewSignUp, viewUsernameGate)
+import App.View.Auth (viewSignIn, viewSignUp, viewUsernameGate, viewProfileFailed)
 import App.View.Home (viewYourGames, viewPlayerDetail)
 import App.View.Config (viewConfig, viewConfigure)
 import App.View.Profile (viewProfile, viewProfileEdit)
@@ -76,6 +76,8 @@ viewModel gameComp replayComp tutorialComp _ m =
             ]
             [ if mNeedsUsername m && mGuestName m == Nothing && mScreen m /= SignInScreen && mScreen m /= SignUpScreen
                 then viewUsernameGate m
+              else if profileFailed m && mScreen m /= SignInScreen && mScreen m /= SignUpScreen
+                then viewProfileFailed m
                 else case mScreen m of
                   HomeScreen        -> viewLounge m
                   SignInScreen      -> viewSignIn m

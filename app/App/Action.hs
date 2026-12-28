@@ -94,6 +94,8 @@ data Action
   | ProfileCreateError MisoString
   | ProfileLoaded Value
   | ProfileLoadError MisoString
+  | LoadProfileAgain
+  | RetryProfile
   | ToggleProfileDropdown
   | ToggleNavMenu
   | GotoProfile

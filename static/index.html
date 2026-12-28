@@ -55,7 +55,7 @@
     <script>
       if (document.documentElement.classList.contains('confirming')) {
         document.body.insertAdjacentHTML('afterbegin', '<p id="account-wait" role="status">Email confirmed. Setting up your account...</p>');
-        setTimeout(function() { document.documentElement.classList.remove('confirming'); }, 10000); // never stay stuck here
+        setTimeout(function() { document.documentElement.classList.remove('confirming'); }, 30000); // never stay stuck here
       }
     </script>
     <script src="/index.js" type="module"></script>

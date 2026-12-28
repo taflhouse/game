@@ -39,3 +39,42 @@ for (const hasUsername of [false, true]) {
     await expect(page.getByText('Email confirmed.')).toBeHidden();
   });
 }
+
+// Opens the site as a signed-in player whose profile requests get an error
+// for as long as `failing` says so.
+async function openSignedIn(page, player, failing) {
+  const { session } = await apiFor(player);
+  let asked = 0;
+  await page.route('**/rest/v1/profiles?*id=eq.*', (route) => {
+    asked += 1;
+    return failing(asked) ? route.fulfill({ status: 500, json: { message: 'unavailable' } }) : route.continue();
+  });
+  const hash = new URLSearchParams({
+    access_token: session.access_token, refresh_token: session.refresh_token,
+    expires_in: session.expires_in, expires_at: session.expires_at, token_type: 'bearer', type: 'signup',
+  });
+  await page.goto(`/#${hash}`);
+}
+
+test('a registered player is never asked for a username because their account did not load', async ({ page, player }) => {
+  let down = true;
+  await openSignedIn(page, player, () => down);
+  await expect(page.getByText("Couldn't load your account")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Choose Your Username')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeEnabled();
+  await expect(page.getByText("Couldn't load your account")).toBeVisible();
+
+  down = false;
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.locator('.nav-account')).toContainText(player.username);
+  await expect(page.getByText("Couldn't load your account")).toHaveCount(0);
+});
+
+test('an account that fails to load once is loaded again without asking the player', async ({ page, player }) => {
+  await openSignedIn(page, player, (asked) => asked === 1);
+  await expect(page.locator('.nav-account')).toContainText(player.username);
+  await expect(page.getByText('Choose Your Username')).toHaveCount(0);
+  await expect(page.getByText("Couldn't load your account")).toHaveCount(0);
+});

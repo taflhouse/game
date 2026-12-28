@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module App.View.Auth (viewSignIn, viewSignUp, viewUsernameGate) where
+module App.View.Auth (viewSignIn, viewSignUp, viewUsernameGate, viewProfileFailed) where
 
 import Prelude hiding ((.))
 import Control.Category ((.))
@@ -227,5 +227,26 @@ viewUsernameGate m =
                   [ HP.class_ "btn w-full" ]
                   [ text "Continue" ]
             ]
+        ]
+    ]
+
+-- | Shown when the signed-in player's profile could not be loaded.
+viewProfileFailed :: Model -> View Model Action
+viewProfileFailed m =
+  H.div_
+    [ HP.class_ "flex-1 flex items-center justify-center w-full" ]
+    [ H.div_
+        [ HP.class_ "card p-6 w-full max-w-sm"
+        , style_ [("margin-top", "4em")]
+        ]
+        [ H.h2_
+            [ HP.class_ "text-xl font-bold mb-4 text-center" ]
+            [ text "Couldn't load your account" ]
+        , H.p_
+            [ HP.class_ "text-sm text-muted-foreground mb-4 text-center" ]
+            [ text "Check your connection and try again." ]
+        , H.button_
+            (HP.class_ "btn w-full" : if mProfileRetrying m then [HP.disabled_] else [H.onClick RetryProfile])
+            [ text (if mProfileRetrying m then "Loading..." else "Retry") ]
         ]
     ]
