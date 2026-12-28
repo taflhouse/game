@@ -102,7 +102,9 @@ viewSignIn m =
 -- ---------------------------------------------------------------------------
 
 viewSignUp :: Model -> View Model Action
-viewSignUp m =
+viewSignUp m
+  | mLinkExpired m = viewLinkExpired m
+  | otherwise =
   H.div_
     [ HP.class_ "flex-1 flex items-center justify-center w-full"
     ]
@@ -174,6 +176,57 @@ viewSignUp m =
             [ text "Already have an account? "
             , H.span_
                 [ HP.class_ "text-foreground underline cursor-pointer"
+                , SVG.onClick GotoSignIn
+                ]
+                [ text "Sign In" ]
+            ]
+        ]
+    ]
+
+-- | The sign-up page, for a player whose email link no longer works.
+viewLinkExpired :: Model -> View Model Action
+viewLinkExpired m =
+  H.div_
+    [ HP.class_ "flex-1 flex items-center justify-center w-full" ]
+    [ H.div_
+        [ HP.class_ "card p-6 w-full max-w-sm"
+        , style_ [("margin-top", "4em")]
+        ]
+        [ H.h2_
+            [ HP.class_ "text-xl font-bold mb-4 text-center" ]
+            [ text "Your link has expired" ]
+        , case m ^. mAuth . authMessage of
+            Just msg -> H.p_
+              [ HP.class_ "text-center font-medium", HP.role_ "status", style_ [("margin", "1.5rem 0")] ]
+              [ text msg ]
+            Nothing -> H.form_
+              [ HP.class_ "flex flex-col gap-3"
+              , H.onSubmit DoResendLink
+              ]
+              [ H.p_
+                  [ HP.class_ "text-sm text-muted-foreground" ]
+                  [ text "Links in our emails work once and last an hour. To confirm a new account, enter your address and we will send another." ]
+              , H.input_
+                  [ HP.class_ "input w-full"
+                  , HP.type_ "email"
+                  , HP.required_ True
+                  , HP.defaultValue_ (m ^. mAuth . authEmail)
+                  , HP.placeholder_ "Email"
+                  , H.onInput SetAuthEmail
+                  ]
+              , case m ^. mAuth . authError of
+                  Nothing  -> H.div_ [] []
+                  Just err -> H.div_ [ HP.class_ "text-destructive text-sm" ] [ text err ]
+              , H.button_
+                  (HP.class_ "btn w-full" : [ HP.disabled_ | m ^. mAuth . authLoading ])
+                  [ text (if m ^. mAuth . authLoading then "Sending..." else "Send a new link") ]
+              ]
+        , H.div_
+            [ HP.class_ "text-center mt-4 text-sm text-muted-foreground" ]
+            [ text "Already confirmed, or resetting a password? "
+            , H.span_
+                [ HP.class_ "text-foreground underline cursor-pointer"
+                , style_ [("white-space", "nowrap")]
                 , SVG.onClick GotoSignIn
                 ]
                 [ text "Sign In" ]

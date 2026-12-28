@@ -66,6 +66,9 @@ data Action
   | AnonAuthError MisoString
   | SignOutSuccess Value
   | CheckSession
+  | LinkExpired
+  | DoResendLink
+  | ResendLinkSent Value
   | ValidateSession Session
   | SessionRestored (Maybe Session)
   | SessionNamed (Maybe Session) MisoString -- with the name a guest last used

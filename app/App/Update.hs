@@ -13,11 +13,11 @@ import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
 import Data.Ord (Down(..))
 import Miso hiding ((!!))
-import Miso.DSL (fromJSValUnchecked, asyncCallback, asyncCallback1, Function(..))
+import Miso.DSL (fromJSValUnchecked, toJSVal, asyncCallback, asyncCallback1, Function(..))
 import Miso.String (MisoString, ms, fromMisoString)
 import Miso.JSON (Value, FromJSON(..), ToJSON(..), fromJSON, Result(..), object, (.=), (.:), parseMaybe, withObject)
 import Miso.Lens (assign, use)
-import Supabase.Miso.Core (successCallback, errorCallback)
+import Supabase.Miso.Core (runSupabase, successCallback, errorCallback)
 import Supabase.Miso.Auth
   ( signUpEmail, signInWithPassword, signOut, signInAnonymously, getSession, getUser
   , resetPasswordForEmail
@@ -64,10 +64,12 @@ updateModel loungeChannelRef = \case
   GotoHome ->
     io_ $ pushURI homeURI
 
-  GotoSignIn ->
+  GotoSignIn -> do
+    clearAuthNotes
     io_ $ pushURI signInURI
 
-  GotoSignUp ->
+  GotoSignUp -> do
+    clearAuthNotes
     io_ $ pushURI signUpURI
 
   GotoConfig ->
@@ -460,7 +462,26 @@ updateModel loungeChannelRef = \case
 
   ForgotPasswordError msg -> do
     assign (mAuth . authLoading) False
-    assign (mAuth . authError) (Just msg)
+    assign (mAuth . authError) (Just (friendlyAuthError msg))
+
+  LinkExpired ->
+    modify $ \m -> m { mLinkExpired = True }
+
+  DoResendLink -> do
+    email <- use (mAuth . authEmail)
+    assign (mAuth . authLoading) True
+    assign (mAuth . authError) Nothing
+    withSink $ \sink -> do
+      sent   <- successCallback sink AuthError ResendLinkSent
+      failed <- errorCallback sink AuthError
+      -- The library has no function of its own for this.
+      details <- toJSVal (object ["type" .= ("signup" :: MisoString), "email" .= email])
+      runSupabase "auth" "resend" [details] sent failed
+
+  -- Supabase gives the same answer whether or not there is such an account.
+  ResendLinkSent _ -> do
+    assign (mAuth . authLoading) False
+    assign (mAuth . authMessage) (Just "If your account still needs confirming, a new link is on its way.")
 
   DoSignUp -> do
     email <- use (mAuth . authEmail)
@@ -581,7 +602,10 @@ updateModel loungeChannelRef = \case
 
   SignOutSuccess _ -> pure ()
 
-  CheckSession ->
+  CheckSession -> do
+    withSink $ \sink -> do
+      expired <- js_takeLinkExpired
+      when expired $ sink LinkExpired
     getSession
       (maybe (SessionRestored Nothing) ValidateSession)
       (\_ -> SessionRestored Nothing)
@@ -1660,6 +1684,13 @@ isParticipant Nothing _ = False
 isParticipant (Just sess) gr =
   let uid = userId (sessionUser sess)
   in grwAttackerId gr == Just uid || grwDefenderId gr == Just uid
+
+-- | Messages on the sign-in and sign-up pages belong to the visit they came up in.
+clearAuthNotes :: Effect ROOT () Model Action
+clearAuthNotes = do
+  assign (mAuth . authMessage) Nothing
+  assign (mAuth . authError) Nothing
+  modify $ \m -> m { mLinkExpired = False }
 
 -- | Load past games (Supabase if authenticated, localStorage if guest).
 loadPastGames :: Effect ROOT () Model Action

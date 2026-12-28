@@ -79,6 +79,52 @@ test('an account that fails to load once is loaded again without asking the play
   await expect(page.getByText("Couldn't load your account")).toHaveCount(0);
 });
 
+// What Supabase adds to the address when it turns a link down.
+const expired = 'error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+
+test('an email link that has expired says so, and a new one can be sent', async ({ page }) => {
+  const sent = [];
+  await page.route('**/auth/v1/resend*', (route) => {
+    sent.push(route.request().postDataJSON());
+    return sent.length === 1
+      ? route.fulfill({ status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'For security purposes' } })
+      : route.fulfill({ json: {} });
+  });
+  await page.goto(`/#${expired}`);
+  await expect(page.getByRole('heading', { name: 'Your link has expired' })).toBeVisible();
+  await expect(page.getByText('Checking your link...')).toBeHidden();
+  expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/sign-up');
+
+  await page.getByPlaceholder('Email').fill('e2e-expired@example.test');
+  const send = page.getByRole('button', { name: 'Send a new link' });
+  await send.click();
+  await expect(page.getByText('Wait a minute before asking for another.')).toBeVisible();
+  await expect(page.getByPlaceholder('Email')).toHaveValue('e2e-expired@example.test');
+  await send.click();
+  await expect(page.getByText('a new link is on its way')).toBeVisible();
+  await expect(send).toHaveCount(0);
+  expect(sent.at(-1)).toMatchObject({ type: 'signup', email: 'e2e-expired@example.test' });
+
+  // Leaving puts the ordinary pages back, with nothing carried over.
+  await page.locator('main, body').getByText('Sign In', { exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
+  await expect(page.getByText('a new link is on its way')).toHaveCount(0);
+  await page.getByText('Sign Up', { exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Sign Up' })).toBeVisible();
+  await expect(page.getByPlaceholder('Password')).toBeVisible();
+});
+
+test('opening the link again does not trouble a player who is signed in', async ({ page, player }) => {
+  await openSignedIn(page, player, () => false);
+  await expect(page.locator('.nav-account')).toContainText(player.username);
+  await page.goto('/about#');
+  await page.goto(`/?again#${expired}`);
+  await expect(page.locator('.nav-account')).toContainText(player.username);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Your link has expired')).toHaveCount(0);
+  expect(new URL(page.url()).hash).toBe('');
+});
+
 test('signing up replaces the form with the message to check your email', async ({ page }) => {
   // Local Supabase signs new accounts in at once. Answer as the hosted one does.
   const id = crypto.randomUUID();

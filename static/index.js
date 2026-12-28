@@ -86,6 +86,15 @@ globalThis.accountReady = function() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('confirming')));
 };
 
+// Whether the player came from an email link that no longer works. True once.
+globalThis.takeLinkExpired = function() {
+  const expired = globalThis.emailLinkExpired === true;
+  globalThis.emailLinkExpired = false;
+  return expired;
+};
+// That player is on the sign-up page, but was sent another page's saved copy.
+if (globalThis.emailLinkExpired) document.getElementById('saved-page')?.remove();
+
 // Public pages arrive as saved HTML, shown until the app has drawn the same
 // page (see e2e/prerender.mjs).
 let dropping = false;

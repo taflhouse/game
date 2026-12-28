@@ -170,6 +170,7 @@ friendlyAuthError code = case (fromMisoString code :: String) of
   "email_not_confirmed" -> "Please check your email and confirm your account before signing in."
   "invalid_credentials" -> "Invalid email or password."
   "user_already_exists" -> "An account with this email already exists."
+  "over_email_send_rate_limit" -> "An email was sent a moment ago. Wait a minute before asking for another."
   _ -> "Something went wrong. Please try again."
 
 -- | Map Postgres errors from saving a profile (unique / check constraints on
