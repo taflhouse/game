@@ -409,7 +409,7 @@ copenhagenLessons =
       , tlDescription = "Meet the larger armies and bring the king to a corner."
       , tlStart = opening c
       , tlSteps =
-          [ showing c [Defender, King] (say c d "Copenhagen Hnefatafl is played on 11\xD7\&11. Twelve defenders protect the king." [] []
+          [ showing c [Defender, King] (say c d "Copenhagen is a modern game on an 11\xD7\&11 board. Twelve defenders protect the king." [] []
               `more` "Pieces move and capture as they do in Tablut.")
           , showing c [Attacker] (say c a "Twenty-four attackers start near the edges." [] [])
           , escapes c ["f6"] (say c d "The king escapes at a corner. No other piece can stop on one." [] []

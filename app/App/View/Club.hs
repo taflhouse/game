@@ -104,7 +104,7 @@ variantNotes :: BoardVariant -> (MisoString, MisoString, MisoString)
 variantNotes v = case v of
   Brandubh      -> ("Brandubh", "Ireland", "A quick, sharp game to play over a cup of tea.")
   Tablut        -> ("Tablut", "Recorded by Linnaeus, 1732", "The game that Linnaeus described on his travels in Lapland.")
-  Classic       -> ("Copenhagen", "Modern tournament rules for Hnefatafl", "Shield walls, edge forts and the full 11\xD7\&11 board.")
+  Classic       -> ("Copenhagen", "Modern tournament rules, 2012", "Shield walls, edge forts and the full 11\xD7\&11 board.")
   Line          -> ("Line", "Alternative opening array", "The Copenhagen board with a different opening layout.")
   Tawlbwrdd     -> ("Tawlbwrdd", "Wales", "The Welsh \x2018throw board\x2019, with a crowded centre.")
   Lewis         -> ("Lewis", "Isle of Lewis, Outer Hebrides", "An island variant with its own defensive shape.")

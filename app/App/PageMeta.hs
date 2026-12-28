@@ -31,7 +31,7 @@ pageMeta m = case mScreen m of
     | mToday m == "" -> Nothing   -- the tip isn't there yet
     | otherwise -> public homeURI "Play Hnefatafl and other tafl games online" homeDescription
   LearnScreen -> case mTutorialLessonId m of
-    Nothing -> public learnURI "Learn to play Hnefatafl"
+    Nothing -> public learnURI "Learn to play tafl and Hnefatafl"
       "Interactive tutorials for Tablut, Brandubh and Copenhagen Hnefatafl, starting with how the pieces move."
     Just lid -> case lookupLesson (fromMisoString lid) of
       Just l  -> public (learnLessonURI lid) (ms (tlTitle l) <> ": " <> boardName (tlVariant l) <> " tutorial")
