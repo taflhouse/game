@@ -34,6 +34,7 @@
     <script defer src="/vendor/basecoat.js"></script>
     <link href="/assets/styles.css" rel="stylesheet" />
     <script>
+      window.openedAt = location.href; // for index.js, if it has to reload
       // Apply the stored theme before first paint to avoid a flash. Light until
       // the player chooses. Keep in step with applyTheme in index.js.
       var storedTheme = localStorage.getItem('taflhouse_theme');

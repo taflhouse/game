@@ -1139,9 +1139,34 @@ const options = { debug: false };
 const wasi = new WASI(args, env, fds, options);
 
 const instance_exports = {};
-const { instance } = await WebAssembly.instantiateStreaming(fetch("/app.wasm"), {
+const jsffi = ghc_wasm_jsffi(instance_exports);
+const app = await WebAssembly.compileStreaming(fetch("/app.wasm"));
+
+// For about a minute after a deploy, a visitor can be sent one of these two
+// files from the old build and the other from the new. The names of their
+// functions then differ. Reload once to get a pair that matches.
+const wanted = WebAssembly.Module.imports(app).filter((i) => i.module === "ghc_wasm_jsffi").map((i) => i.name);
+if (wanted.length !== Object.keys(jsffi).length || !wanted.every((name) => name in jsffi)) {
+  let reloaded = true; // without storage there is no way to stop at one
+  try {
+    reloaded = sessionStorage.getItem("taflhouse_reloaded") !== null;
+    sessionStorage.setItem("taflhouse_reloaded", "1");
+  } catch (e) { /* storage is blocked */ }
+  if (!reloaded) {
+    console.warn("The app's files are from different builds. Reloading.");
+    await new Promise((resolve) => setTimeout(resolve, 3000)); // for the deploy to spread
+    // An emailed link has been taken out of the address by now. Put it back.
+    history.replaceState(null, "", globalThis.openedAt);
+    location.reload();
+    await new Promise(() => {}); // start nothing while the page goes away
+  }
+} else {
+  try { sessionStorage.removeItem("taflhouse_reloaded"); } catch (e) { /* storage is blocked */ }
+}
+
+const instance = await WebAssembly.instantiate(app, {
   wasi_snapshot_preview1: wasi.wasiImport,
-  ghc_wasm_jsffi: ghc_wasm_jsffi(instance_exports),
+  ghc_wasm_jsffi: jsffi,
 });
 Object.assign(instance_exports, instance.exports);
 
