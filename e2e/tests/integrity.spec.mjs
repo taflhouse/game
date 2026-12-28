@@ -3,7 +3,7 @@ import { test as base, expect, signIn, clickSquare } from '../fixtures.mjs';
 import { createPlayer, addGame } from '../db.mjs';
 import { apiFor } from '../api.mjs';
 
-const move = (n) => ({ from: { row: 0, col: n }, to: { row: 1, col: n } });
+const move = (n) => [[0, n], [1, n]]; // as the app saves them
 const moves = [0, 1, 2, 3].map(move);
 
 /** Refused by the rule it is meant to meet, and not by some other error. */
@@ -76,6 +76,9 @@ test('a turn adds one move, by the player whose turn it is', async ({ table }) =
   await expectRefusal(defender.update('games', id, { moves: next }), 'not your turn');
   await expectRefusal(attacker.update('games', id, { moves: [...next, move(5)] }), 'adds one move');
   await expectRefusal(attacker.update('games', id, { moves: [...moves.slice(1), move(4), move(5)] }), 'adds one move');
+  for (const junk of [{ junk: 'x' }, null, 'x', [[0, 1]], [[0, 1], [0, 19]], [[0, 1], [0, -1]], [[0, 1], [0, 1.5]], [[0, 1], [0, '2']]]) {
+    await expectRefusal(attacker.update('games', id, { moves: [...moves, junk] }), 'from one square to another');
+  }
 
   expect((await attacker.update('games', id, {
     moves: next, total_moves: 5, current_turn: 'defender', last_move_at: new Date(Date.now() - 30000),
@@ -117,7 +120,12 @@ test('games end by resigning, by agreement and on time, and are rated once', asy
   // Glicko-2, for two new players.
   expect(await rating(attacker)).toBeCloseTo(1662.31, 1);
   expect(await rating(defender)).toBeCloseTo(1337.69, 1);
-  await Promise.all([attacker, defender].map((p) => p.rpc('update_ratings', { p_game_id: resigned })));
+  // Players cannot have a game rated, such as one that ended before the guards.
+  const old = await game({ status: 'finished', winner: 'attacker' });
+  for (const id of [resigned, old]) {
+    expect((await attacker.rpc('update_ratings', { p_game_id: id })).ok, 'the app calls this').toBe(true);
+    await expectRefusal(attacker.rpc('rate_game', { p_game_id: id }), 'permission denied');
+  }
   expect(await rating(attacker)).toBeCloseTo(1662.31, 1);
 
   const drawn = await game();
@@ -126,6 +134,13 @@ test('games end by resigning, by agreement and on time, and are rated once', asy
   await defender.update('games', drawn, { draw_offered_by: 'defender' });
   expect((await attacker.update('games', drawn, { status: 'finished', draw_offered_by: null })).ok).toBe(true);
   expect(await read(drawn)).toMatchObject({ status: 'finished', winner: null, result_desc: 'Draw agreed' });
+
+  const stale = await game();
+  await attacker.update('games', stale, { draw_offered_by: 'attacker' });
+  await attacker.update('games', stale, { moves: [...moves, move(4)] });
+  expect((await read(stale)).draw_offered_by, 'the offer stands until the reply').toBe('attacker');
+  await defender.update('games', stale, { moves: [...moves, move(4), move(5)] });
+  await expectRefusal(defender.update('games', stale, { status: 'finished' }), 'has not offered a draw');
 
   const late = await game({
     time_control: 'blitz', attacker_time_remaining_ms: 5000, defender_time_remaining_ms: 60000,
@@ -153,6 +168,13 @@ test('a rematch needs the other player\'s offer, and keeps the terms', async ({ 
   await defender.update('games', first, { rematch_game_id: rematch.id });
   expect(await read(first)).toMatchObject({ rematch_game_id: rematch.id, winner: 'attacker' });
   await expectRefusal(defender.insert('games', { ...rematch, id: randomUUID() }), 'accepts a rematch');
+
+  const day = 86400;
+  const daily = await game({ status: 'finished', winner: 'attacker', time_control: 'daily', time_per_move_seconds: day });
+  await attacker.update('games', daily, { rematch_offered_by: 'attacker' });
+  const next = { ...rematch, id: randomUUID(), time_control: 'daily', time_per_player_ms: null, time_per_move_seconds: day };
+  expect((await defender.insert('games', { ...next, move_deadline: new Date(0) })).ok).toBe(true);
+  expect((await read(next.id)).move_deadline.getTime(), 'a full day for the first move').toBeGreaterThan(Date.now() + (day - 60) * 1000);
 });
 
 test('a rated game changes both ratings', async ({ newVisitor, db, cleanup }) => {

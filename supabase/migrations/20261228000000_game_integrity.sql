@@ -4,7 +4,7 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- Profiles: people choose their names. Ratings belong to update_ratings.
+-- Profiles: people choose their names. Ratings belong to rate_game.
 -- ---------------------------------------------------------------------------
 
 REVOKE INSERT, UPDATE ON profiles FROM anon, authenticated;
@@ -68,6 +68,7 @@ BEGIN
       RAISE EXCEPTION 'A game starts when someone joins it, or accepts a rematch.';
     END IF;
     NEW.last_move_at := now();
+    NEW.move_deadline := now() + NEW.time_per_move_seconds * interval '1 second';
   ELSE
     RAISE EXCEPTION 'A new game cannot be over already.';
   END IF;
@@ -87,6 +88,13 @@ CREATE TRIGGER trg_guard_game_insert
 --
 -- The database does not know the rules of tafl, so it does not check moves.
 -- ---------------------------------------------------------------------------
+
+-- A move is two squares, [[row, column], [row, column]]. The largest board is
+-- 19 by 19. A move the app cannot read would keep the game from the opponent.
+CREATE OR REPLACE FUNCTION is_move(m JSONB)
+RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT COALESCE(m::text ~ '^\[\[(\d|1[0-8]), (\d|1[0-8])\], \[(\d|1[0-8]), (\d|1[0-8])\]\]$', false)
+$$;
 
 CREATE OR REPLACE FUNCTION guard_game_update()
 RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
@@ -190,6 +198,9 @@ BEGIN
        OR NEW.moves - n_moves <> COALESCE(OLD.moves, '[]') THEN
       RAISE EXCEPTION 'A turn adds one move to the game.';
     END IF;
+    IF NOT is_move(NEW.moves -> n_moves) THEN
+      RAISE EXCEPTION 'A move goes from one square to another.';
+    END IF;
     g.moves := NEW.moves;
     g.total_moves := n_moves + 1;
     g.current_turn := other;
@@ -223,6 +234,10 @@ BEGIN
   -- Offer a draw, take the offer back, or decline one.
   IF NEW.draw_offered_by IS NULL OR NEW.draw_offered_by = my_side THEN
     g.draw_offered_by := NEW.draw_offered_by;
+  END IF;
+  -- Playing on turns down the opponent's offer.
+  IF moved AND g.draw_offered_by = other THEN
+    g.draw_offered_by := NULL;
   END IF;
 
   IF NEW.status = 'finished' THEN
@@ -336,7 +351,7 @@ CREATE OR REPLACE FUNCTION glicko2_f(
          - (x - a) / (tau * tau)
 $$;
 
-CREATE OR REPLACE FUNCTION update_ratings(p_game_id UUID)
+CREATE OR REPLACE FUNCTION rate_game(p_game_id UUID)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_game games;
@@ -391,15 +406,20 @@ BEGIN
 END; $$;
 
 -- ---------------------------------------------------------------------------
--- Rate a game as it ends, however it ends. The app asks as well, but its
--- request can arrive before the result does, and nobody asked for games that
--- the cron jobs end.
+-- Rate a game as it ends, however it ends. Only this trigger may do it: games
+-- that ended before the guards above are not to be rated on request.
 -- ---------------------------------------------------------------------------
+
+REVOKE ALL ON FUNCTION rate_game(UUID) FROM PUBLIC, anon, authenticated;
+
+-- The app still calls this after a game, to know when to reload the ratings.
+CREATE OR REPLACE FUNCTION update_ratings(p_game_id UUID)
+RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ $$;
 
 CREATE OR REPLACE FUNCTION rate_finished_game()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-  PERFORM update_ratings(NEW.id);
+  PERFORM rate_game(NEW.id);
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
   -- A game must be able to end even if its rating fails.
