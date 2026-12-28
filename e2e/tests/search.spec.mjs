@@ -94,6 +94,8 @@ test.describe('before the app has loaded', () => {
 
   test('scrolling carries over', async ({ browser, baseURL }) => {
     const { page, start } = await openSaved(browser, baseURL, '/');
+    // Games being played in other tests would add a section to the page.
+    await page.route('**/rest/v1/games?*', (route) => route.fulfill({ json: [] }));
     // Text moves a little when its fonts arrive, so scroll after that.
     await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some((f) => f.status === 'loaded'));
     await page.locator('#saved-page #app-scroll').evaluate((el) => el.scrollTo(0, 500));
