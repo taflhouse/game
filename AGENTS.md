@@ -58,6 +58,7 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - `AI.hs` — Minimax with alpha-beta pruning, iterative deepening, node budget. `bestMove :: AiConfig -> GameState -> Maybe MoveAction`
 - `Board.hs` — 9 predefined board layouts
 - `Rules.hs` — `BoardVariant` enum, `rulesFor version variant`. Each game stores its `rules_version`, since games are rebuilt by replaying their moves. To change any rule, add a version: raise `currentRulesVersion`, keep the old rules in `rulesFor`, and update the number in `supabase/functions/tournament-advance/index.ts`. Use `initialStateFor` for saved games
+- `supabase/migrations/20261229000000_rules_of_play.sql` — a second copy of the rules, in the database's `tafl` schema, which checks every move between two people. A change to the rules goes in both, the SQL one in a new migration that also raises `tafl.current_version()`. Then run `make games`: it writes the engine's results to `e2e/games.txt`, and `e2e/tests/rules.spec.mjs` holds the database to them
 - `Guide.hs` — text and diagrams of the rules pages. The tests play every diagram
 - `Lessons.hs` — the interactive lessons, one tutorial for each set of rules (Tablut, Brandubh, Copenhagen). The tests play every answer a lesson accepts. Never change a `tlId`, since players' progress is saved by it
 
@@ -102,7 +103,7 @@ Uses Supabase Realtime (Postgres Changes), not WebSockets. Both players read/wri
 4. Realtime delivers the opponent's moves; echo suppression compares move list lengths
 5. Game state is reconstructed from the move list using `foldl act initialState moves`
 
-The database guards these writes (`guard_game_insert` and `guard_game_update`). A player's update to a `games` row keeps only the changes listed there, so a new column that the app writes has to be added to the list. Moves are not checked against the rules. Ratings are worked out by the database when a rated game ends, and players cannot write them. `e2e/tests/integrity.spec.mjs` covers all this by sending requests without the app.
+The database guards these writes (`guard_game_insert` and `guard_game_update`). A player's update to a `games` row keeps only the changes listed there, so a new column that the app writes has to be added to the list. The guard replays the game under its own `rules_version`, refuses an illegal move, and decides when a move ends the game and who won. Games against the computer are not checked, and are never rated. Ratings are worked out by the database when a rated game ends, and players cannot write them. `e2e/tests/integrity.spec.mjs` covers all this by sending requests without the app.
 
 ### Dependencies (via `source-repository-package` in `cabal.project`)
 

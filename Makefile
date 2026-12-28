@@ -1,7 +1,7 @@
 # Environment: source .env.local, .env.staging, or .envrc before running
 ENV ?= local
 
-.PHONY: update build optim serve clean test db-start db-stop db-reset
+.PHONY: update build optim serve clean test games db-start db-stop db-reset
 
 all: clean update build optim
 
@@ -47,6 +47,10 @@ staging-push:
 
 test:
 	cabal test "taflhouse:test:tests" --project-file=cabal.project.test
+
+# Write e2e/games.txt again, after a change to the rules or to test/Games.hs.
+games:
+	WRITE_GAMES=1 cabal test "taflhouse:test:tests" --enable-tests --project-file=cabal.project.test
 
 clean:
 	rm -rf dist-newstyle public

@@ -174,6 +174,8 @@ data Model = Model
   , _mAuth            :: !AuthState
     -- Profile
   , mProfile          :: Maybe Profile
+  , mLinkExpired      :: !Bool  -- ^ The player came from an email link that no longer works
+  , mPasswordReset    :: !Bool  -- ^ The player came from a password email, to choose a new one
   , mNeedsUsername    :: !Bool
   , mProfileFailures  :: !Int   -- ^ Failed tries at loading the profile, in a row
   , mProfileRetrying  :: !Bool  -- ^ The player pressed Retry
@@ -283,7 +285,8 @@ instance Eq Model where
     && mAiNodeLimit a == mAiNodeLimit b
     && mSession a == mSession b && mSessionChecked a == mSessionChecked b
     && _mAuth a == _mAuth b
-    && mProfile a == mProfile b && mNeedsUsername a == mNeedsUsername b
+    && mProfile a == mProfile b && mNeedsUsername a == mNeedsUsername b && mLinkExpired a == mLinkExpired b
+    && mPasswordReset a == mPasswordReset b
     && mProfileFailures a == mProfileFailures b && mProfileRetrying a == mProfileRetrying b
     && mUsernameInput a == mUsernameInput b
     && mEditUsername a == mEditUsername b && mEditDisplayName a == mEditDisplayName b
@@ -374,6 +377,8 @@ initModel = Model
   , mSessionChecked   = False
   , _mAuth            = initAuthState
   , mProfile          = Nothing
+  , mLinkExpired      = False
+  , mPasswordReset    = False
   , mNeedsUsername    = False
   , mProfileFailures  = 0
   , mProfileRetrying  = False

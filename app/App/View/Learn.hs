@@ -303,8 +303,8 @@ viewHistory m = learnPage m
     parts =
       [ ( "The Viking age"
         , [ "Gaming pieces of whale bone became common in Scandinavia after about 550. At Skamby, in Sweden, mourners left 23 made of amber on a ninth-century boat grave."
-          , "Glass playing pieces from Storhaug, in Norway, include a large dark blue one that looks like a king. Norse travellers carried the game to Britain, Ireland, Iceland and Greenland."
-          , "Boards came in many sizes. One from Trondheim, made in the twelfth century, has eleven squares along each side."
+          , "Gaming pieces of glass and amber were buried with a ship at Storhaug, in Norway. Norse travellers carried the game to Britain, Ireland, Iceland and Greenland."
+          , "Boards came in many sizes. Part of one from Trondheim, made in the early twelfth century, has eleven squares along each side."
           , "A blue glass piece topped with white beads was found on Lindisfarne in 2019. Archaeologists think it was a king."
           ], [] )
       , ( "Tafl in Norse poetry"
@@ -346,6 +346,8 @@ viewHistory m = learnPage m
       [ ("Games and entertainment, National Museum of Denmark", "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/the-people/games-and-entertainment/")
       , ("Whalebone gaming pieces, European Journal of Archaeology", "https://www.cambridge.org/core/product/515D14560842059062B73DFD0C9E83B5/core-reader")
       , ("The boat grave at Skamby, Antiquity", "https://www.cambridge.org/core/product/818743B5B3E4B1868E5F9848EC652A2E/core-reader")
+      , ("The Storhaug ship grave, AmS-Skrifter", "https://journals.uis.no/index.php/AmS-Skrifter/article/view/749")
+      , ("Boards from Trondheim and Wales, Neil Peterson", "https://darkcompany.ca/articles/tafl.php")
       , ("The glass king from Lindisfarne, DigVentures", "https://digventures.com/2020/02/stunning-1200-year-old-glass-king-gaming-piece-found-on-lindisfarne/")
       , ("V\xF6\&lusp\xE1 in Old Norse", "https://heimskringla.no/wiki/V%C3%B6lusp%C3%A1")
       , ("R\xED\&gs\xFE\&ula in Old Norse", "https://heimskringla.no/wiki/R%C3%ADgs%C3%BEula")
@@ -353,5 +355,6 @@ viewHistory m = learnPage m
       , ("The Ballinderry gaming board, National Museum of Ireland", "https://source.museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Collections-List-(1)/Viking/The-Ballinderry-gaming-board")
       , ("Tablut in Linnaeus\x2019 original Latin, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/642/tablut-in-linnaeus-original-latin")
       , ("Tablut: the first English translation, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/91/tablut-the-first-english-translation")
+      , ("Imperial Contest, Damian Walker", "http://tafl.cyningstan.com/page/1331/imperial-contest")
       , ("Tablut summary, Aage Nielsen", "https://aagenielsen.dk/tablut_summary.php")
       ]
