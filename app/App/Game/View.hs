@@ -21,6 +21,7 @@ import App.Model (GameMode(..), TimeControl(..), ViewMode(..))
 import App.Board (normalBoardWidthCss, coordStr, viewPlayBoard, renderPiece, renderLastMove,
                   renderSelected, renderMoveDot, renderClickSquare, renderCapturePoofs, renderConfetti,
                   renderSpectatorArrows, viewBoardContainer, viewEvalBar, viewClocks)
+import Miso.Property (textProp)
 import App.Game.Model
 import App.Game.Action
 
@@ -176,7 +177,7 @@ viewGame props gm
     --
     -- "club-game" puts the head and body beside the board on a wide window, so
     -- the whole board and the turn message fit without scrolling.
-    in H.div_ [HP.class_ (if zen || gmIsFullscreen gm then "w-full" else "w-full club-game")]
+    in H.div_ [HP.class_ (if zen || gmIsFullscreen gm then "w-full" else "w-full club-game" <> if gmChatOpen gm && gmGameMode gm == MultiplayerMode then " club-game-chat" else "")]
       [ H.div_ [HP.class_ "club-game-head flex flex-col items-center"]
       (  [ viewZenBackdrop | zen ]
       ++ [ viewTournamentBadge gm n | not zen ]
@@ -192,6 +193,7 @@ viewGame props gm
                then viewSpectatorBadge n (gmSpectatorCount gm) (not (null (gmArrows gm)))
                else text ""
            , viewStatus gm
+           , viewDrawOffer gm
            , viewOpponentNotice gm
            , viewMoveHistory gm
            , if gmGameMode gm == MultiplayerMode && isJust (gmPlayerSide gm)
@@ -442,6 +444,35 @@ viewShareSection gm gid =
         [ text "Copy Link" ]
     ]
 
+-- | The opponent's draw offer, under the turn message so it is seen at once.
+viewDrawOffer :: GameModel -> View GameModel GameAction
+viewDrawOffer gm
+  | not (gmDrawOffered gm) || finished (gsResult (gmGameState gm)) = text ""
+  | otherwise =
+    H.div_
+      [ HP.class_ "card club-draw-offer"
+      , textProp "role" "status"
+      , style_ [("max-width", normalBoardWidthCss)]
+      ]
+      [ H.span_ [ HP.class_ "font-bold" ]
+          [ text (fromMaybe "Your opponent" (gmOpponentName gm) <> " offers a draw") ]
+      , H.div_
+          [ HP.class_ "flex gap-2" ]
+          [ H.button_
+              [ HP.class_ "btn btn-sm bg-green-600 hover:bg-green-700 text-white border-green-500"
+              , style_ [("touch-action", "manipulation")]
+              , SVG.onClick GAcceptDraw
+              ]
+              [ text "Accept Draw" ]
+          , H.button_
+              [ HP.class_ "btn btn-outline btn-sm text-foreground"
+              , style_ [("touch-action", "manipulation")]
+              , SVG.onClick GDeclineDraw
+              ]
+              [ text "Decline" ]
+          ]
+      ]
+
 -- | Multiplayer controls (zen, resign, draw offer/accept/decline)
 viewMultiplayerControls :: GameModel -> View GameModel GameAction
 viewMultiplayerControls gm =
@@ -463,28 +494,15 @@ viewMultiplayerControls gm =
             , SVG.onClick GResign
             ]
             [ text "Resign" ]
-        , if gmDrawOffered gm
-            then H.div_
-              [ HP.class_ "flex gap-1" ]
-              [ H.button_
-                  [ HP.class_ "btn btn-sm bg-green-600 hover:bg-green-700 text-white border-green-500"
-                  , style_ [("touch-action", "manipulation")]
-                  , SVG.onClick GAcceptDraw
-                  ]
-                  [ text "Accept Draw" ]
-              , H.button_
-                  [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                  , style_ [("touch-action", "manipulation")]
-                  , SVG.onClick GDeclineDraw
-                  ]
-                  [ text "Decline" ]
-              ]
-            else H.button_
+        ] ++
+        -- An offer from the opponent is answered above, in viewDrawOffer.
+        [ H.button_
               [ HP.class_ "btn btn-outline btn-sm text-foreground"
               , style_ [("touch-action", "manipulation")]
               , SVG.onClick GOfferDraw
               ]
               [ text "Offer Draw" ]
+        | not (gmDrawOffered gm)
         ])
 
 -- | Opponent disconnect/reconnect notice banner.
@@ -613,7 +631,7 @@ viewMoveHistory gm
            | finished (gsResult (gmGameState gm))
            ]
         ++ [ H.div_
-               [ HP.class_ "flex gap-0.5 overflow-y-auto p-2 w-full rounded border border-border"
+               [ HP.class_ "club-move-list flex gap-0.5 overflow-y-auto p-2 w-full rounded border border-border"
                , style_ [("max-height", "10rem"), ("flex-direction", "column-reverse")]
                ]
                [ moveBtn gm i gs n (i == viewIdx)
@@ -766,22 +784,15 @@ viewChatToggle gm
         else text ""
       ]
 
--- | Chat panel (slides up from bottom when open)
+-- | Chat panel. It covers a phone's screen, and takes a place beside the board
+-- on anything wider (see "club-chat" in the styles).
 viewChatPanel :: GameModel -> View GameModel GameAction
 viewChatPanel gm
   | not (gmChatOpen gm) = text ""
   | gmGameMode gm /= MultiplayerMode = text ""
   | otherwise =
     H.div_
-      [ HP.class_ "card"
-      , style_ [ ("position", "fixed"), ("bottom", "0"), ("left", "50%")
-               , ("transform", "translateX(-50%)")
-               , ("width", "22rem"), ("max-width", "100vw")
-               , ("z-index", "50"), ("display", "flex")
-               , ("flex-direction", "column"), ("border-radius", "0.5rem 0.5rem 0 0")
-               , ("box-shadow", "0 -2px 12px rgba(0,0,0,0.15)")
-               ]
-      ]
+      [ HP.class_ "card club-chat" ]
       [ -- Header
         H.div_
           [ HP.class_ "flex items-center justify-between px-3 py-2 border-b border-border" ]
@@ -808,9 +819,11 @@ viewChatPanel gm
                      [ HP.class_ "text-muted-foreground hover:text-foreground"
                      , style_ [ ("background", "transparent"), ("border", "0")
                               , ("cursor", "pointer"), ("font-size", "1.2rem")
-                              , ("line-height", "1"), ("padding", "0 0.25rem")
+                              , ("line-height", "1"), ("padding", "0.5rem 0.75rem")
                               , ("touch-action", "manipulation")
                               ]
+                     , HP.title_ "Close chat"
+                     , textProp "aria-label" "Close chat"
                      , SVG.onClick GToggleChat
                      ]
                      [ text "\xd7" ]
@@ -819,12 +832,12 @@ viewChatPanel gm
           ]
       , -- Messages
         H.div_
-          [ HP.class_ "overflow-y-auto px-3 py-2"
-          , style_ [("max-height", "12rem"), ("min-height", "4rem")]
+          [ HP.class_ "club-chat-messages px-3 py-2" ]
+          [ H.div_ []
+              (if null visible
+               then [ H.span_ [HP.class_ "text-xs text-muted-foreground"] [text "No messages yet"] ]
+               else map viewChatMessage visible)
           ]
-          (if null visible
-           then [ H.span_ [HP.class_ "text-xs text-muted-foreground"] [text "No messages yet"] ]
-           else map viewChatMessage visible)
       , -- Input, or the name prompt when a message is waiting on an identity
         case gmChatPending gm of
           Just _ ->

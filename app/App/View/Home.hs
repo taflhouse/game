@@ -11,7 +11,7 @@ import qualified Miso.Svg as SVG
 import App.JSON (GameRecord(..), GameRow(..), Profile(..))
 import App.Model
 import App.Action
-import App.Route (lookupVariant, variantName)
+import App.Route (lookupVariant, variantLabelFor, variantName)
 import App.FFI (js_formatDate)
 
 -- ---------------------------------------------------------------------------
@@ -147,7 +147,7 @@ viewGameRow gr =
         "multiplayer" -> "Multiplayer"
         _             -> grGameMode gr
       cells =
-        [ H.td_ [] [ text (grVariant gr) ]
+        [ H.td_ [] [ text (variantLabelFor (grVariant gr)) ]
         , H.td_ [] [ text modeText ]
         , H.td_ [] [ text resultText ]
         , H.td_ [] [ text (ms (show (grTotalMoves gr))) ]

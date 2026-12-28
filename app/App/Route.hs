@@ -4,6 +4,7 @@ module App.Route
   , parseRoute
   , variantSlugMs
   , variantName
+  , variantLabelFor
   , replayMoves
   , friendlyAuthError
   , friendlyProfileError
@@ -72,6 +73,10 @@ data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute (Maybe BoardVar
 
 variantSlugMs :: BoardVariant -> MisoString
 variantSlugMs v = ms (variantSlug v)
+
+-- | The name to show for a board, given how it is stored.
+variantLabelFor :: MisoString -> MisoString
+variantLabelFor slug = maybe slug variantName (lookupVariant slug)
 
 variantName :: BoardVariant -> MisoString
 variantName = \case

@@ -68,6 +68,7 @@ data Action
   | CheckSession
   | ValidateSession Session
   | SessionRestored (Maybe Session)
+  | SessionNamed (Maybe Session) MisoString -- with the name a guest last used
   -- Home
   | GamesLoaded Int Value         -- run
   | GamesLoadError Int            -- run

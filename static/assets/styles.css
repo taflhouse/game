@@ -7645,6 +7645,69 @@ code.hljs {
   .club-game #board-row { width: 100%; margin-top: 0 !important; }
   .club-game .play-board { width: 100% !important; }
 }
+/* A tablet held upright has no room at the side until the board makes some. */
+@media (min-width: 48rem) and (max-width: 55.99rem) {
+  .club-game-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "board head" "board body";
+    column-gap: 1.5rem;
+  }
+  .club-game-chat .club-game-head { grid-area: head; }
+  .club-game-chat .club-game-head > * { margin-top: 0 !important; }
+  .club-game-chat .club-game-body { grid-area: body; }
+  .club-game-chat .club-game-board { grid-area: board; }
+  .club-game-chat #board-row { width: 100%; margin-top: 0 !important; }
+  .club-game-chat .club-chat { flex-shrink: 0; min-height: 22rem; } /* there is room below */
+  .club-game-chat .play-board { width: 100% !important; }
+}
+.club-draw-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--club-brass);
+}
+.club-chat {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100dvh; /* leaves room for the on-screen keyboard */
+  padding: 0;
+  border-radius: 0;
+}
+/* Reversed so that it stays at the newest message. */
+.club-chat-messages {
+  display: flex;
+  flex-direction: column-reverse;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.club-chat input { min-width: 0; font-size: 1rem !important; } /* iOS zooms in on smaller text */
+@media (min-width: 48rem) {
+  .club-chat {
+    position: static;
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 10.5rem;
+    margin-top: 1rem;
+    border-radius: 0.5rem;
+  }
+  .club-chat input { font-size: 0.875rem !important; }
+  /* As tall as the board, however long the chat. */
+  .club-game-chat .club-game-body { height: 0; min-height: 100%; }
+  .club-game-chat .club-move-list { max-height: 5rem !important; }
+}
 .club-lesson-group { margin-top: 2.5rem; }
 .club-lesson-group .club-list { margin-top: 1rem; }
 .club-lesson-count { margin-top: 1rem; }

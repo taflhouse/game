@@ -16,6 +16,7 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 import App.JSON (Profile(..), GameRow(..))
 import App.Model
 import App.PageMeta (PageMeta(..), pageMeta)
+import App.Route (variantLabelFor)
 import App.Action
 import App.Game.Model (GameProps(..), GameModel)
 import App.Game.Action (GameAction)
@@ -743,7 +744,7 @@ viewMatchToast m = case mMatchToast m of
                ]
       ]
       [ H.div_ [ HP.class_ "text-sm font-bold mb-1" ]
-          [ text (grwVariant gr <> " match available!") ]
+          [ text (variantLabelFor (grwVariant gr) <> " match available!") ]
       , H.div_ [ HP.class_ "text-xs text-muted-foreground mb-3" ]
           [ text (matchSummary gr) ]
       , H.div_ [ HP.class_ "flex gap-2" ]
@@ -786,7 +787,7 @@ viewMatchModal m = case mMatchModal m of
           [ H.h3_ [ HP.class_ "text-lg font-bold mb-4" ]
               [ text "Match Details" ]
           , H.div_ [ HP.class_ "flex flex-col gap-2 mb-4" ]
-              [ detailRow "Variant" (grwVariant gr)
+              [ detailRow "Variant" (variantLabelFor (grwVariant gr))
               , detailRow "Type" (if grwIsRated gr then "Rated" else "Casual")
               , detailRow "Time" (timeControlSummary gr)
               , case grwCreatorRating gr of

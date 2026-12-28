@@ -14,6 +14,7 @@ import Tafl.Game.State (GameState, gsBoard, gsLastAction, opponentSide)
 import App.JSON (GameRecord(..))
 import App.Board (normalBoardWidthCss, coordStr, viewBasicSVGBoard, viewBoardContainer, viewEvalBar)
 import App.Replay.Model
+import App.Route (variantLabelFor)
 import App.Replay.Action
 
 -- | Main replay view
@@ -72,7 +73,7 @@ viewReplayHeader gr =
     ]
     [ H.h2_
         [ HP.class_ "text-lg font-bold" ]
-        [ text (grVariant gr) ]
+        [ text (variantLabelFor (grVariant gr)) ]
     , H.p_
         [ HP.class_ "text-sm text-muted-foreground" ]
         [ text (winText <> " · " <> ms (show (grTotalMoves gr)) <> " moves") ]

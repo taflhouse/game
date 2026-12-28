@@ -69,4 +69,7 @@ test('a game keeps the rules it was played under', async ({ page, db, player, cl
   await expect(page.getByText(/^Your turn/)).toBeVisible();
   await page.goto(`/play/${now}`);
   await expect(page.getByText('Defenders Win!')).toBeVisible();
+
+  await page.goto(`/games/${now}`);
+  await expect(page.getByRole('heading', { name: 'Tablut 9x9' })).toBeVisible();
 });

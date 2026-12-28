@@ -525,6 +525,7 @@ updateModel loungeChannelRef = \case
                                               then mJoinNameInput m else gName)
                          , mJoinNameInput = if mJoinNameInput m /= ""
                                               then mJoinNameInput m else gName }
+        rememberGuestName
         m <- get
         case mDeferredMpAction m of
           Just DeferCreate         -> withSink $ \sink -> sink CreateMultiplayerGame
@@ -554,6 +555,7 @@ updateModel loungeChannelRef = \case
       Nothing -> pure ()
     io_ $ js_setLocalStorage "taflhouse_ready" "false"
     signOut defaultSignOutOptions SignOutSuccess AuthError
+    io_ $ js_setLocalStorage guestNameKey ""
     assign (mAuth . authError) Nothing
     modify $ \x -> x
       { mSession         = Nothing
@@ -589,7 +591,10 @@ updateModel loungeChannelRef = \case
         Nothing -> DoSignOut)
       (\_ -> DoSignOut)
 
-  SessionRestored mSess -> do
+  SessionRestored mSess ->
+    withSink $ \sink -> js_getLocalStorage guestNameKey >>= sink . SessionNamed mSess
+
+  SessionNamed mSess savedName -> do
     modify $ \m -> m { mSession = mSess, mSessionChecked = True }
     -- If a game was fetched while session was being restored, show it now.
     pendingM <- get
@@ -604,7 +609,7 @@ updateModel loungeChannelRef = \case
       Just sess
         | amProvider (userAppMetadata (sessionUser sess)) == "anonymous" -> do
             let uid = userId (sessionUser sess)
-                gName = guestNameFromId uid
+                gName = if savedName /= "" then savedName else guestNameFromId uid
             modify $ \m' -> m' { mGuestName = Just gName
                                , mJoinNameInput = if mJoinNameInput m' == ""
                                                     then gName else mJoinNameInput m' }
@@ -799,8 +804,9 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mDeferredMpAction = Just DeferCreate }
         signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
       Just _ -> do
-        when (mJoinNameInput m /= "") $
+        when (mJoinNameInput m /= "") $ do
           modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+          rememberGuestName
         io $ do
           invCode <- generateInviteCode
           uuid    <- js_generateUUID
@@ -848,8 +854,9 @@ updateModel loungeChannelRef = \case
             modify $ \x -> x { mDeferredMpAction = Just DeferJoin }
             signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
           Just _ -> do
-            when (mJoinNameInput m' /= "") $
+            when (mJoinNameInput m' /= "") $ do
               modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+              rememberGuestName
             let code = mJoinCodeInput m'
             when (code /= "") $
               selectWithFilters "games" "*"
@@ -981,8 +988,9 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mDeferredMpAction = Just DeferFindMatch }
         signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
       Just _ -> do
-        when (mJoinNameInput m /= "") $
+        when (mJoinNameInput m /= "") $ do
           modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+          rememberGuestName
         let isAnon = case mSession m of
               Just sess -> amProvider (userAppMetadata (sessionUser sess)) == "anonymous"
             rated = mIsRated m && not isAnon
@@ -1578,7 +1586,9 @@ updateModel loungeChannelRef = \case
       -- rest of the app sees the identity that was just created.
       Just "guest_identity" -> do
         case parseMaybe (withObject "Mailbox" (\o -> o .: "name")) val of
-          Just name -> modify $ \m -> m { mGuestName = Just name }
+          Just name -> do
+            modify $ \m -> m { mGuestName = Just name }
+            rememberGuestName
           Nothing   -> pure ()
         updateModel loungeChannelRef CheckSession
       Just "game_finished" -> loadPastGames
@@ -1609,6 +1619,17 @@ updateModel loungeChannelRef = \case
 -- ---------------------------------------------------------------------------
 -- Helpers
 -- ---------------------------------------------------------------------------
+
+guestNameKey :: MisoString
+guestNameKey = "taflhouse_guest_name"
+
+-- | Keep a guest's name in the browser, to greet them with on the next visit.
+rememberGuestName :: Effect ROOT () Model Action
+rememberGuestName = do
+  m <- get
+  case mGuestName m of
+    Just name -> io_ $ js_setLocalStorage guestNameKey name
+    Nothing   -> pure ()
 
 -- | Is the user a participant (attacker or defender) in this game?
 isParticipant :: Maybe Session -> GameRow -> Bool
