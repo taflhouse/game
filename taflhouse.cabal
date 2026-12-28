@@ -17,6 +17,7 @@ library
                       , Tafl.AI
                       , Tafl.Tips
                       , Tafl.Guide
+                      , Tafl.Lessons
                       , Tafl.Showcase
                       , Tafl.PastGames
   build-depends:        base
@@ -73,11 +74,6 @@ executable app
                       , App.Replay.Action
                       , App.Replay.Update
                       , App.Replay.View
-                      , App.Tutorial.Lessons
-                      , App.Tutorial.Lessons.Types
-                      , App.Tutorial.Lessons.Beginner
-                      , App.Tutorial.Lessons.Intermediate
-                      , App.Tutorial.Lessons.Advanced
                       , App.Tutorial.Model
                       , App.Tutorial.Action
                       , App.Tutorial.Update

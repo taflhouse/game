@@ -7,7 +7,7 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 - Tips live in `src/Tafl/Tips.hs` and carry a `tipDate`.
 - A tip is hidden until its date in UTC. The browser checks the date on every page change, and players see it without a deploy.
 - Search engines need the tip saved as a page. A deploy runs every Tuesday at 00:20 UTC to do that, so date tips on Tuesdays.
-- Merge tips in batches ahead of time. Four launch together, and nine more are queued through 27 April 2027.
+- Merge tips in batches ahead of time. Four launch together, and fifteen more are queued through 20 July 2027.
 - Future tips are present in the downloaded app. Don't put anything confidential in one.
 - Never change a `tipId` after its date. It is the page address.
 
@@ -35,6 +35,16 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 | 2027-03-30 | Let the king fight | Parlett | Defenders |
 | 2027-04-13 | End the wall at a corner | Damian Walker | Attackers |
 | 2027-04-27 | Leave a gap by the corner | Lewis | Attackers |
+| 2027-05-11 | Catch the king outside | Tablut | Attackers |
+| 2027-05-25 | Fork two attackers | Tawlbwrdd | Defenders |
+| 2027-06-08 | Bar a corner with three | Copenhagen | Attackers |
+| 2027-06-22 | Attack from behind the line | Line | Defenders |
+| 2027-07-06 | Build a tower | Damian Walker | Defenders |
+| 2027-07-20 | Punish a careless opening | Brandubh | Defenders |
+
+The ideas for the May to July batch come from the strategy pages and blog of Damian Walker's
+[old site](https://web.archive.org/web/20210720101353/http://tafl.cyningstan.com/page/29/forming-a-strategic-plan).
+The positions and text are ours.
 
 ## Ideas for later batches
 
@@ -44,6 +54,12 @@ Tips are short study positions under `/learn/tips`. The newest one also appears 
 - **Endings:** king and two defenders against a thin line
 - **Repetition:** how attackers use the threefold rule
 - **From real games:** positions from public games on the site, with the players' permission
+
+## When the rules change
+
+Read every tip again, published and planned. The tests replay the moves, but advice such as
+"stay close to the throne" can turn wrong on a board whose rules changed. Tablut and Brandubh
+let two attackers capture the king in the open. The other boards take four.
 
 ## Adding a tip
 

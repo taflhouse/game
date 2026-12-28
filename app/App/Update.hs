@@ -76,6 +76,9 @@ updateModel loungeChannelRef = \case
   GotoJoin ->
     io_ $ pushURI joinBareURI
 
+  GotoLesson lid ->
+    io_ $ pushURI (learnLessonURI lid)
+
   GotoLearn -> do
     modify $ \m -> m { mNavMenuOpen = False }
     io_ $ pushURI learnURI
@@ -258,8 +261,8 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mScreen = SignUpScreen }
         assign (mAuth . authError) Nothing
         assign (mAuth . authMessage) Nothing
-      ConfigRoute ->
-        modify $ \x -> x { mScreen = ConfigScreen, mConfigModeChosen = False
+      ConfigRoute board ->
+        modify $ \x -> x { mScreen = ConfigScreen, mVariant = fromMaybe (mVariant x) board, mConfigModeChosen = False
                          , mTimeControl = NoTimeControl }
       ConfigureRoute mSlug ->
         modify $ \x -> x

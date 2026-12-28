@@ -13,6 +13,7 @@ module App.Route
   , signInURI
   , signUpURI
   , configURI
+  , playBoardURI
   , configureURI
   , playURI
   , gamePermalinkURI
@@ -37,7 +38,9 @@ module App.Route
   , createTournamentURI
   ) where
 
+import Control.Monad (join)
 import Data.List (isInfixOf, isPrefixOf)
+import qualified Data.Map.Strict as Map
 import Miso (URI(..), emptyURI)
 import Miso.String (MisoString, ms, fromMisoString)
 
@@ -45,9 +48,9 @@ import Tafl.Board (MoveAction)
 import Tafl.Rules (BoardVariant(..), variantSlug)
 import Tafl.Game (act, GameState)
 
-import App.Tutorial.Lessons (TutorialLesson(..), moduleSlug, lookupLesson)
+import Tafl.Lessons (TutorialLesson(..), lookupLesson)
 
-data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRoute (Maybe MisoString) | ProfileRoute | ProfileEditRoute
+data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute (Maybe BoardVariant) | ConfigureRoute (Maybe MisoString) | ProfileRoute | ProfileEditRoute
            | PlayRoute MisoString      -- /play/<uuid> active game
            | GameRoute MisoString      -- /games/<uuid> replay/permalink
            | JoinRoute (Maybe MisoString) -- /join or /join/<invite_code>
@@ -88,7 +91,7 @@ parseRoute uri = case uriPath uri of
   "your-games" -> YourGamesRoute
   "sign-in"  -> SignInRoute
   "sign-up"  -> SignUpRoute
-  "new-game" -> ConfigRoute
+  "new-game" -> ConfigRoute (join (Map.lookup "board" (uriQueryString uri)) >>= lookupVariant)
   "new-game/practice"    -> ConfigureRoute (Just "practice")
   "new-game/ai"          -> ConfigureRoute (Just "ai")
   "new-game/multiplayer" -> ConfigureRoute (Just "multiplayer")
@@ -186,6 +189,10 @@ signUpURI = emptyURI { uriPath = "sign-up" }
 configURI :: URI
 configURI = emptyURI { uriPath = "new-game" }
 
+-- | The new game page with a board already chosen.
+playBoardURI :: BoardVariant -> URI
+playBoardURI v = configURI { uriQueryString = Map.singleton "board" (Just (variantSlugMs v)) }
+
 configureURI :: MisoString -> URI
 configureURI modeSlug = emptyURI { uriPath = "new-game/" <> modeSlug }
 
@@ -220,8 +227,8 @@ learnURI :: URI
 learnURI = emptyURI { uriPath = "learn" }
 
 learnLessonURI :: MisoString -> URI
-learnLessonURI lid = case lookupLesson lid of
-  Just lesson -> emptyURI { uriPath = "learn/" <> moduleSlug (tlModule lesson) <> "/" <> lid }
+learnLessonURI lid = case lookupLesson (fromMisoString lid) of
+  Just lesson -> emptyURI { uriPath = "learn/" <> ms (tlFolder lesson) <> "/" <> lid }
   Nothing     -> emptyURI { uriPath = "learn/" <> lid }
 
 tipsURI :: URI

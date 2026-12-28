@@ -17,23 +17,22 @@ lesson someone has to finish before the tutorial reads as complete.
 ## What exists today
 
 `app/App/Tutorial/` is a Miso sub-component (mounted at
-`app/App/View.hs:126`) holding eight lessons across three modules — five
-Beginner, four Intermediate, one Advanced, after the two removals above. A lesson is a
-`TutorialLesson` — an initial board plus a list of `TutorialStep`s — and each
-step has one of three kinds (`app/App/Tutorial/Lessons/Types.hs:36`):
+`app/App/View.hs`) holding one tutorial for each set of rules: Tablut, Brandubh
+and Copenhagen. The lessons are data in `src/Tafl/Lessons.hs`. A lesson is a
+`TutorialLesson` — a starting position plus a list of `TutorialStep`s — and each
+step has one of three kinds:
 
 ```haskell
 data StepKind
   = InfoStep
-  | MoveStep (Maybe [Coords]) (Maybe [Coords]) (Maybe MoveAction)
-  | ChallengeStep (GameState -> Bool) (Maybe MoveAction)
+  | MoveStep MoveAction (Maybe MoveAction)
+  | ChallengeStep Goal
 ```
 
 Two things already in the tree do most of the work for the new tracks:
 
-- **`ChallengeStep` is already a puzzle engine.** A success predicate over a
-  `GameState` with an optional opponent reply is exactly what a tactics puzzle
-  needs. What is missing is a runner around it — retry, reveal, streak — not an
+- **`ChallengeStep` is already a puzzle engine.** A goal checked against
+  a `GameState` is exactly what a tactics puzzle needs. What is missing is a runner around it — retry, reveal, streak — not an
   engine.
 - **`App/Replay/` already reconstructs games.** `replayMoves`
   (`app/App/Route.hs:159`) folds `games.moves` into `[GameState]`, and the

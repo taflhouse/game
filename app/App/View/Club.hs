@@ -46,7 +46,7 @@ sectionHead hid title extra =
 -- loaded yet use the address (see the click listener in static/index.js).
 linkTo :: URI -> action -> [Attribute action]
 linkTo uri action =
-  [ HP.href_ ("/" <> uriPath uri), HP.data_ "app-link" "", SVG.onClick action ]
+  [ HP.href_ (prettyURI uri), HP.data_ "app-link" "", SVG.onClick action ]
 
 -- | 'linkTo' for the actions that open a page.
 goto :: Action -> [Attribute Action]
@@ -56,6 +56,7 @@ goto action = maybe [ SVG.onClick action ] (`linkTo` action) $ case action of
   GotoJoin        -> Just joinBareURI
   GotoLearn       -> Just learnURI
   GotoTips        -> Just tipsURI
+  GotoLesson lid  -> Just (learnLessonURI lid)
   GotoTip tid     -> Just (tipURI tid)
   GotoBoards      -> Just boardsURI
   GotoBoard v     -> Just (boardURI v)

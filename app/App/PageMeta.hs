@@ -13,7 +13,7 @@ import Tafl.Tips
 
 import App.Model
 import App.Route
-import App.Tutorial.Lessons (TutorialLesson(..), lookupLesson)
+import Tafl.Lessons (TutorialLesson(..), lookupLesson)
 import App.View.Club (variantGrid, variantNotes)
 import App.View.Tip (tipSummary)
 
@@ -32,10 +32,10 @@ pageMeta m = case mScreen m of
     | otherwise -> public homeURI "Play Hnefatafl and other tafl games online" homeDescription
   LearnScreen -> case mTutorialLessonId m of
     Nothing -> public learnURI "Learn to play Hnefatafl"
-      "Interactive lessons on the rules and tactics of Hnefatafl, starting with how the pieces move."
-    Just lid -> case lookupLesson lid of
-      Just l  -> public (learnLessonURI lid) (tlTitle l <> ": Hnefatafl lesson")
-        (tlDescription l <> " An interactive lesson in the " <> boardName (tlVariant l) <> " rules.")
+      "Interactive lessons for Tablut, Brandubh and Copenhagen Hnefatafl, starting with how the pieces move."
+    Just lid -> case lookupLesson (fromMisoString lid) of
+      Just l  -> public (learnLessonURI lid) (ms (tlTitle l) <> ": " <> boardName (tlVariant l) <> " lesson")
+        (ms (tlDescription l) <> " An interactive lesson in the " <> boardName (tlVariant l) <> " rules.")
       Nothing -> private "Lesson not found"
   TipsScreen
     | mToday m == "" -> Nothing

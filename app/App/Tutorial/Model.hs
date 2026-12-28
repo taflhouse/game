@@ -13,7 +13,7 @@ import Tafl.Rules (BoardVariant(..))
 import Tafl.Game (initialState)
 import Tafl.Game.State (GameState)
 
-import App.Tutorial.Lessons (TutorialLesson(..))
+import Tafl.Lessons (TutorialLesson(..))
 
 data TutorialProps = TutorialProps
   { tpLessonId :: Maybe MisoString

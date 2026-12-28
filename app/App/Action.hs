@@ -23,6 +23,7 @@ data Action
   | GotoConfig
   | GotoJoin
   | GotoLearn
+  | GotoLesson MisoString
   | GotoTips
   | GotoTip MisoString
   | GotoBoards

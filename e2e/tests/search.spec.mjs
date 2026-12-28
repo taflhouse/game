@@ -66,7 +66,7 @@ test('links change the page without a reload, and open new tabs', async ({ page,
   await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');
   await expect(page).toHaveURL('/learn');
   await page.getByRole('link', { name: /How Pieces Move/ }).click();
-  await expect(page).toHaveTitle('How Pieces Move: Hnefatafl lesson | Taflhouse');
+  await expect(page).toHaveTitle('How Pieces Move: Tablut lesson | Taflhouse');
   expect(await page.evaluate(() => globalThis.stillHere)).toBe(true);
   await page.goBack();
   await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');

@@ -24,6 +24,7 @@ import Tafl.Game (initialState)
 import Tafl.Game.State (GameState(..))
 import Tafl.Rules (BoardVariant(..), RuleSet(..))
 import Tafl.Guide
+import Tafl.Lessons (TutorialLesson(..), tutorialFor, tutorialLessons)
 import Tafl.Tips
 
 import App.Action
@@ -214,7 +215,7 @@ viewBoard v m = learnPage m
               , if null guide
                   then H.p_ [ HP.class_ "club-prose" ] [ text "Played here under the ", navLink "Copenhagen rules" (GotoBoard Classic), text "." ]
                   else text ""
-              , H.div_ [ HP.class_ "club-more" ] [ playButton v, navLink "All boards" GotoBoards ]
+              , H.div_ [ HP.class_ "club-more" ] ([ playButton v ] ++ lessons ++ [ navLink "All boards" GotoBoards ])
               ]
           ]
       ]
@@ -231,6 +232,8 @@ viewBoard v m = learnPage m
   where
     (name, provenance, sentence) = variantNotes v
     guide = rulesGuide v
+    lessons = [ navLink (boardName (tlVariant l) <> " lessons") (GotoLesson (ms (tlId l)))
+              | l <- take 1 (tutorialLessons (tutorialFor v)) ]
     opening = initialState v
     rules = gsRules opening
     start :: Board

@@ -34,8 +34,10 @@ import Tafl.Rules (BoardVariant(..))
 data Claim
   = WinsNow          -- ^ the first move ends the game
   | ForcesWin        -- ^ every reply leaves a winning move
-  | StopsEscape      -- ^ the king was about to win, and no reply wins
+  | StopsEscape      -- ^ the king was about to win. No reply wins or takes the piece that moved
   | Takes Int        -- ^ the first move captures this many pieces
+  | Forks            -- ^ it captures nothing, and every reply leaves a capture
+  | StopsCapture     -- ^ a piece was about to be captured, and no reply captures anything
   | StandsSafe       -- ^ the moved piece survives, and no single reply takes it
   deriving (Eq, Show)
 
@@ -209,7 +211,7 @@ allTips =
       , tipKing = "d3"
       , tipLine = [ ("a2", "d2", "Three attackers and the empty throne hold every side of the king.") ]
       , tipQuestion = "The lesson for defenders"
-      , tipAnswer = "The square next to an empty throne is a risky place for the king to rest. Move him on or keep a defender beside him."
+      , tipAnswer = "Resting beside the throne is safe while a defender holds one side. In the open, two attackers are enough to capture the king."
       , tipClaim = WinsNow
       }
   , Tip
@@ -327,5 +329,105 @@ allTips =
       , tipQuestion = "Why b1 is the wrong square"
       , tipAnswer = "A blocker on b1 stands beside the empty corner. The king steps to c1, captures it against the corner and threatens a1 again."
       , tipClaim = StopsEscape
+      }
+  , Tip
+      { tipId = "catch-the-king-in-the-open"
+      , tipDate = "2027-05-11"
+      , tipVariant = Tablut
+      , tipSide = AttackerSide
+      , tipTitle = "Catch the king outside"
+      , tipTask = "win in one"
+      , tipIntro = "Away from his throne, the king falls to two attackers. One already stands above him."
+      , tipAttackers = ["d7", "a5", "f3", "h6", "g8", "b2"]
+      , tipDefenders = ["f6", "e3", "c7"]
+      , tipKing = "d6"
+      , tipLine = [ ("a5", "d5", "The king is trapped between two attackers.") ]
+      , tipQuestion = "Where he is safer"
+      , tipAnswer = "The throne is the king\8217s best cover. Keep him beside it until a path to the edge opens."
+      , tipClaim = WinsNow
+      }
+  , Tip
+      { tipId = "fork-two-attackers"
+      , tipDate = "2027-05-25"
+      , tipVariant = Tawlbwrdd
+      , tipSide = DefenderSide
+      , tipTitle = "Fork two attackers"
+      , tipTask = "win a piece in two"
+      , tipIntro = "A defender can stand safely between two enemies. From there it threatens them both."
+      , tipAttackers = ["d4", "f4", "i7", "b6", "j3"]
+      , tipDefenders = ["e9", "c9", "g8"]
+      , tipKing = "f6"
+      , tipLine =
+          [ ("e9", "e4", "Other defenders can now reach c4 and g4.")
+          , ("f4", "f2", "One attacker runs.")
+          , ("c9", "c4", "The one on d4 is captured.")
+          ]
+      , tipQuestion = "How to prepare a fork"
+      , tipAnswer = "Look for two attackers with a gap between them. Keep a defender free to reach the far side of each."
+      , tipClaim = Forks
+      }
+  , Tip
+      { tipId = "bar-a-corner-with-three"
+      , tipDate = "2027-06-08"
+      , tipVariant = Classic
+      , tipSide = AttackerSide
+      , tipTitle = "Bar a corner with three"
+      , tipTask = "stop the king"
+      , tipIntro = "The king is about to slip along the edge to a1. Two attackers on a3 and b2 already guard the corner from above."
+      , tipAttackers = ["a3", "b2", "c8", "h1", "g9", "j5"]
+      , tipDefenders = ["e4", "g3"]
+      , tipKing = "e1"
+      , tipLine = [ ("c8", "c1", "The diagonal is complete, with no piece in it that defenders can capture.") ]
+      , tipQuestion = "When to build one"
+      , tipAnswer = "Closing all four corners this way uses twelve attackers. Start early, before a defender settles near one."
+      , tipClaim = StopsEscape
+      }
+  , Tip
+      { tipId = "attack-from-behind-the-line"
+      , tipDate = "2027-06-22"
+      , tipVariant = Line
+      , tipSide = DefenderSide
+      , tipTitle = "Attack from behind the line"
+      , tipTask = "win a piece"
+      , tipIntro = "The attackers are closing in from the north. One defender has already slipped past them."
+      , tipAttackers = ["e9", "f9", "g9", "d7", "i6"]
+      , tipDefenders = ["f8", "j10", "g5"]
+      , tipKing = "f6"
+      , tipLine = [ ("j10", "f10", "The attacker on f9 is caught from behind.") ]
+      , tipQuestion = "What a piece outside is worth"
+      , tipAnswer = "Attackers hesitate to advance with a defender at their back. Send one through early, while the gaps are wide."
+      , tipClaim = Takes 1
+      }
+  , Tip
+      { tipId = "build-a-tower"
+      , tipDate = "2027-07-06"
+      , tipVariant = DamienWalker
+      , tipSide = DefenderSide
+      , tipTitle = "Build a tower"
+      , tipTask = "save a piece"
+      , tipIntro = "An attacker is ready to land on g11 and capture the defender on f11. Four pieces in a square protect each other."
+      , tipAttackers = ["e11", "f9", "g13", "m5", "k3"]
+      , tipDefenders = ["f10", "g10", "f11", "m11"]
+      , tipKing = "h8"
+      , tipLine = [ ("m11", "g11", "With the square complete, none of its pieces can be captured.") ]
+      , tipQuestion = "When to break it up"
+      , tipAnswer = "A tower is only strong while it stands still. Use it to meet a threat, then get moving again."
+      , tipClaim = StopsCapture
+      }
+  , Tip
+      { tipId = "punish-a-careless-opening"
+      , tipDate = "2027-07-20"
+      , tipVariant = Brandubh
+      , tipSide = DefenderSide
+      , tipTitle = "Punish a careless opening"
+      , tipTask = "win a piece"
+      , tipIntro = "The attackers opened by sliding a piece from d2 to g2. It now stands beside an empty corner."
+      , tipAttackers = ["d7", "d6", "a4", "b4", "f4", "g4", "d1", "g2"]
+      , tipDefenders = ["d5", "c4", "e4", "d3"]
+      , tipKing = "d4"
+      , tipLine = [ ("d3", "g3", "The attacker is caught between the defender and the corner.") ]
+      , tipQuestion = "A better first move"
+      , tipAnswer = "Attackers can play d2 to e2 instead. The piece begins to close the e-file and stays clear of the corners."
+      , tipClaim = Takes 1
       }
   ]

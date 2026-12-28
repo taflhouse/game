@@ -9,6 +9,7 @@ module Tafl.Guide
   , rulesSources
   , diagramState
   , diagramMove
+  , placePieces
   ) where
 
 import Data.Text (Text)
@@ -42,17 +43,21 @@ data Shows
   deriving (Eq, Show)
 
 diagramState :: BoardVariant -> Diagram -> GameState
-diagramState v d = gs0
+diagramState v d = placePieces v (dgSide d) (dgAttackers d) (dgDefenders d) (dgKing d)
+
+-- | A position to play from: the side to move, attackers, defenders and king.
+placePieces :: BoardVariant -> Side -> [Text] -> [Text] -> Text -> GameState
+placePieces v side attackers defenders king = gs0
   { gsBoard = V.generate n (\r -> V.generate n (\c -> maybe Empty id (lookup (Coords r c) placed)))
   , gsBoardHistory = mempty
-  , gsTurn = if dgSide d == AttackerSide then 0 else 1
+  , gsTurn = if side == AttackerSide then 0 else 1
   }
   where
     gs0 = initialState v
     n = boardSize (gsBoard gs0)
-    placed = [ (squareAt n s, Attacker) | s <- dgAttackers d ]
-          ++ [ (squareAt n s, Defender) | s <- dgDefenders d ]
-          ++ [ (squareAt n (dgKing d), King) ]
+    placed = [ (squareAt n s, Attacker) | s <- attackers ]
+          ++ [ (squareAt n s, Defender) | s <- defenders ]
+          ++ [ (squareAt n king, King) ]
 
 diagramMove :: BoardVariant -> Diagram -> MoveAction
 diagramMove v d = MoveAction (squareAt n a) (squareAt n b)

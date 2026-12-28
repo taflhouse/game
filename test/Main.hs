@@ -7,6 +7,7 @@ import Hedgehog
 import qualified Hedgehog.Gen as Gen
 import qualified Hedgehog.Range as Range
 import qualified Data.Vector as V
+import Control.Monad (forM_)
 import Data.List (nub, sort)
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as T
@@ -21,6 +22,8 @@ import Tafl.Game.Move (getPossibleActions, getPossibleMovesFrom, isActionPossibl
 import Tafl.Game.State (turnSide)
 import Tafl.PastGames
 import Tafl.Guide
+import Tafl.Lessons hiding (Goal(..))
+import Tafl.Lessons (Goal(WinsGame, OpensTwoWays))
 import Tafl.Showcase
 import Tafl.Tips
 import Tafl.Game.Symmetry (canonicalBoardKey, repetitionWarning, rotate90, mirrorBoard, symmetryVariants)
@@ -439,6 +442,19 @@ main = hspec $ do
   -- -------------------------------------------------------------------------
   -- The game on the home page
   -- -------------------------------------------------------------------------
+  describe "Lessons" $ do
+    it "have their own ids, and every board has a tutorial" $ do
+      let ids = map tlId allLessons
+      ids `shouldBe` nub ids
+      map tlId (concatMap tutorialLessons tutorials) `shouldBe` ids
+      [ v | v <- [minBound .. maxBound]
+          , (gsRules (initialState v)) { cornerBaseWidth = 0 }
+              /= (gsRules (initialState (tutorialFor v))) { cornerBaseWidth = 0 } ] `shouldBe` []
+
+    forM_ allLessons $ \l ->
+      it (T.unpack (tlId l) ++ " can be finished by every answer it accepts") $
+        playLesson (tlStart l) (tlSteps l)
+
   describe "Home page game" $ do
     let states = map frState showcaseFrames
         over = finished . gsResult
@@ -779,6 +795,7 @@ tipSpec t = it (T.unpack (tipId t)) $ do
       wins s gs = finished (gsResult gs) && winner (gsResult gs) == Just s
       winning gs = any (wins (turnSide gs) . act gs) (getPossibleActions gs)
       replies = map (act first) (getPossibleActions first)
+      capturing gs = any (not . null . gsCaptures . act gs) (getPossibleActions gs)
       landing = to (head moves)
   turnSide gs0 `shouldBe` tipSide t
   -- The line is legal and nothing ends it early.
@@ -793,6 +810,15 @@ tipSpec t = it (T.unpack (tipId t)) $ do
     StopsEscape -> do
       gs0 { gsTurn = gsTurn gs0 + 1 } `shouldSatisfy` winning
       first `shouldSatisfy` (not . winning)
+      concatMap gsCaptures replies `shouldSatisfy` notElem landing
+    Forks       -> do
+      gsCaptures first `shouldBe` []
+      replies `shouldSatisfy` all capturing
+      replies `shouldSatisfy` all (null . gsCaptures)
+      gsCaptures (last states) `shouldSatisfy` (not . null)
+    StopsCapture -> do
+      gs0 { gsTurn = gsTurn gs0 + 1 } `shouldSatisfy` capturing
+      concatMap gsCaptures replies `shouldBe` []
     Takes n     -> length (nub (gsCaptures first)) `shouldBe` n
     StandsSafe  -> do
       gsCaptures first `shouldBe` []
@@ -832,3 +858,38 @@ playRandomMoves n gs
       actions -> do
         move <- Gen.element actions
         playRandomMoves (n - 1) (act gs move)
+
+-- | Plays a lesson from a step on, down every line that it accepts.
+playLesson :: GameState -> [TutorialStep] -> Expectation
+playLesson _ [] = pure ()
+playLesson before (s : rest) = case tsKind s of
+  InfoStep -> playLesson gs rest
+  MoveStep m reply -> do
+    getPossibleActions gs `shouldSatisfy` (m `elem`)
+    sound (act gs m)
+    case reply of
+      Nothing -> playLesson (act gs m) rest
+      Just r -> do
+        let gs' = act gs m
+        finished (gsResult gs') `shouldBe` False
+        getPossibleActions gs' `shouldSatisfy` (r `elem`)
+        -- The reply is there to be shown that it can't stop the king.
+        meetsGoal (tsSide s) OpensTwoWays gs' `shouldBe` True
+        playLesson (act gs' r) rest
+  ChallengeStep goal -> do
+    let answers = [ g | m <- getPossibleActions gs, let g = act gs m, meetsGoal (tsSide s) goal g ]
+    length answers `shouldSatisfy` (> 0)
+    -- A challenge has something to find.
+    length answers `shouldSatisfy` (<= 5)
+    forM_ answers $ \g -> sound g >> playLesson g rest
+  where
+    gs = maybe carried id (tsPosition s)
+    carried | turnSide before == tsSide s = before
+            | otherwise = before { gsTurn = gsTurn before + 1 }
+    wins side g = [ m | m <- getPossibleActions g, meetsGoal side WinsGame (act g m) ]
+    -- A move that doesn't win passes up no win, and leaves none to the other side.
+    sound g
+      | finished (gsResult g) = pure ()
+      | otherwise = do
+          wins (tsSide s) gs `shouldBe` []
+          wins (turnSide g) g `shouldBe` []
