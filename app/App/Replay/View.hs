@@ -14,6 +14,7 @@ import Tafl.Game.State (GameState, gsBoard, gsLastAction, opponentSide)
 import App.JSON (GameRecord(..))
 import App.Board (normalBoardWidthCss, coordStr, viewBasicSVGBoard, viewBoardContainer, viewEvalBar)
 import App.Replay.Model
+import App.Route (variantLabelFor)
 import App.Replay.Action
 
 -- | Main replay view
@@ -72,7 +73,7 @@ viewReplayHeader gr =
     ]
     [ H.h2_
         [ HP.class_ "text-lg font-bold" ]
-        [ text (grVariant gr) ]
+        [ text (variantLabelFor (grVariant gr)) ]
     , H.p_
         [ HP.class_ "text-sm text-muted-foreground" ]
         [ text (winText <> " · " <> ms (show (grTotalMoves gr)) <> " moves") ]
@@ -81,7 +82,7 @@ viewReplayHeader gr =
 viewReplayBoardPanel :: ReplayProps -> ReplayModel -> GameState -> View ReplayModel ReplayAction
 viewReplayBoardPanel props _rm gs =
   let n = boardSize (gsBoard gs)
-  in viewBoardContainer (rpIsFullscreen props) (rpZenMode props) n (viewBasicSVGBoard gs [])
+  in viewBoardContainer (rpIsFullscreen props) (rpZenMode props) n (viewBasicSVGBoard gs)
 
 viewReplayControls :: ReplayModel -> Int -> View ReplayModel ReplayAction
 viewReplayControls rm _n =
@@ -182,12 +183,12 @@ replayMoveBtn idx (MoveAction _f t) n isCurrent states =
         Just (MoveAction f' t') -> pointer <> ms (show idx) <> ". " <> sideChar <> " "
               <> ms (coordStr n f') <> "-" <> ms (coordStr n t')
         _ -> pointer <> ms (show idx) <> ". " <> sideChar
-      (textColor, borderColor) = case movedPiece of
-        Attacker -> ("var(--piece-attacker)", "var(--piece-attacker)")
-        King     -> ("var(--piece-king)", "var(--piece-king)")
-        _        -> ("var(--piece-defender)", "var(--piece-defender)")
+      pieceColor = case movedPiece of
+        Attacker -> "var(--piece-attacker)"
+        King     -> "var(--piece-king)"
+        _        -> "var(--piece-defender)"
       activeCls = " border-l-2"
-      moveStyle = [("color", textColor), ("border-left-color", borderColor)]
+      moveStyle = [("border-left-color", pieceColor)]
   in H.button_
     [ HP.class_ ("text-xs font-mono text-left w-full py-1 px-2 rounded hover:bg-muted/50 cursor-pointer bg-transparent border-0 text-foreground" <> activeCls)
     , style_ (("touch-action", "manipulation") : moveStyle)

@@ -11,11 +11,17 @@ import qualified Miso.Svg.Property as SP
 
 import Tafl.Board
 import Tafl.Game.State (GameState(..))
+import Tafl.Lessons
+import Tafl.Rules (BoardVariant(..), variantSlug)
 
-import App.Board (sqSize, normalBoardWidthCss, viewBasicSVGBoard, viewBoardContainer, viewEvalBar, renderPiece, renderCapturePoofs, svgDefs, renderSquareBg, renderSpecialSquares)
+import App.Board (sqSize, normalBoardWidthCss, viewPlayBoard, viewBoardContainer,
+                  renderPiece, renderLastMove, renderSelected, renderMoveDot, renderClickSquare,
+                  renderCapturePoofs)
 import App.Tutorial.Model
+import App.Route (learnURI, learnLessonURI, playBoardURI)
+import App.View.Club (linkTo, openingBoard, pageHead, variantNotes)
+import App.View.ClubBoard (viewClubBoard)
 import App.Tutorial.Action
-import App.Tutorial.Lessons
 
 -- ---------------------------------------------------------------------------
 -- Top-level view
@@ -32,183 +38,72 @@ viewTutorial props m = case tmLesson m of
 
 viewLessonSelect :: TutorialModel -> View TutorialModel TutorialAction
 viewLessonSelect m =
-  let totalLessons = length allLessons
-      completedCount = length (filter (\l -> tlId l `elem` tmCompletedLessons m) allLessons)
-      allComplete = completedCount >= totalLessons
-  in if allComplete
-       then viewBrowseAll m
-       else viewWizard m completedCount totalLessons
+  H.section_
+    [ HP.class_ "club-home club-page club-page-narrow", HP.aria_ "labelledby" "lessons-title" ]
+    (  [ pageHead "lessons-title" "Learn to play tafl"
+           [ H.p_ [ HP.class_ "club-subtle" ]
+               [ text "Tafl is a family of old board games in which a king tries to escape a larger attacking army. Learn the moves on Tablut first. Brandubh and Copenhagen use other boards and change a few rules." ]
+           , H.p_ [ HP.class_ "club-small club-muted club-lesson-count" ]
+               [ text (ms (show completedCount) <> " of " <> ms (show (length allLessons)) <> " parts complete") ] ]
+       , H.div_ [ HP.class_ "club-progress", HP.aria_ "hidden" "true" ]
+           [ H.span_ [ HP.class_ (if isDone m l then "club-progress-done" else "") ] [] | l <- allLessons ]
+       ]
+    ++ [ viewTutorialSection v m nextId | v <- tutorials ]
+    )
+  where
+    completedCount = length (filter (isDone m) allLessons)
+    nextId = case filter (not . isDone m) allLessons of
+      l : _ -> Just (ms (tlId l))
+      []    -> Nothing
 
--- ---------------------------------------------------------------------------
--- Wizard mode (typeform-style: one lesson at a time)
--- ---------------------------------------------------------------------------
+isDone :: TutorialModel -> TutorialLesson -> Bool
+isDone m l = ms (tlId l) `elem` tmCompletedLessons m
 
-viewWizard :: TutorialModel -> Int -> Int -> View TutorialModel TutorialAction
-viewWizard m completedCount totalLessons =
-  let nextLesson = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> l
-        []    -> case allLessons of { (l:_) -> l; [] -> error "no lessons" }
-  in H.div_
-    [ HP.class_ "w-full flex flex-col items-center" ]
-    [ H.div_
-        [ HP.class_ "w-full max-w-sm"
-        , style_ [("margin-top", "4em")]
-        ]
-        [ viewProgressBar m completedCount totalLessons
-        , viewJumpTo m
-        , viewBigLessonCard nextLesson
-        ]
-    ]
+boardName :: BoardVariant -> MisoString
+boardName v = let (name, _, _) = variantNotes v in name
 
-viewProgressBar :: TutorialModel -> Int -> Int -> View TutorialModel TutorialAction
-viewProgressBar m completedCount totalLessons =
-  let nextId = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> tlId l
-        []    -> ""
-  in H.div_
-    [ HP.class_ "mb-4" ]
-    [ H.div_
-        [ HP.class_ "flex gap-1"
-        , style_ [("margin-bottom", "0.5em")]
-        ]
-        (map (\l ->
-          let lid = tlId l
-              isCompleted = lid `elem` tmCompletedLessons m
-              isCurrent = lid == nextId
-              bgColor | isCompleted = "var(--primary)"
-                      | isCurrent   = "color-mix(in oklch, var(--primary) 50%, transparent)"
-                      | otherwise   = "var(--muted)"
-              extraClass = if isCurrent then " tutorial-pulse" else ""
-          in H.div_
-            [ HP.class_ ("rounded-sm flex-1" <> extraClass)
-            , style_ [ ("height", "6px")
-                     , ("background", bgColor)
-                     ]
-            ]
-            []
-        ) allLessons)
-    , H.p_
-        [ HP.class_ "text-xs text-muted-foreground" ]
-        [ text (ms (show completedCount) <> " of " <> ms (show totalLessons) <> " lessons complete") ]
-    ]
-
-viewJumpTo :: TutorialModel -> View TutorialModel TutorialAction
-viewJumpTo m =
-  let completed = filter (\l -> tlId l `elem` tmCompletedLessons m) allLessons
-  in if null completed
-       then text ""
-       else H.div_
-         [ HP.class_ "mb-4" ]
-         [ H.select_
-             [ HP.class_ "w-full rounded-md border border-border bg-card text-foreground text-sm p-2"
-             , H.onChange TSelectLesson
-             ]
-             ( H.option_
-                 [ HP.value_ ""
-                 , boolProp "disabled" True
-                 , boolProp "selected" True
-                 ]
-                 [ text "Jump to completed lesson\x2026" ]
-             : map (\l -> H.option_
-                 [ HP.value_ (tlId l) ]
-                 [ text ("\x2713 " <> tlTitle l) ]
-               ) completed
-             )
-         ]
-
-viewBigLessonCard :: TutorialLesson -> View TutorialModel TutorialAction
-viewBigLessonCard lesson =
+viewTutorialSection :: BoardVariant -> TutorialModel -> Maybe MisoString -> View TutorialModel TutorialAction
+viewTutorialSection v m nextId =
   H.div_
-    [ HP.class_ "rounded-xl border border-primary bg-card p-6 shadow-lg cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick (TSelectLesson (tlId lesson))
-    ]
+    [ HP.class_ "club-lesson-group" ]
     [ H.div_
-        [ HP.class_ "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2" ]
-        [ text (moduleLabel (tlModule lesson)) ]
-    , H.h2_
-        [ HP.class_ "text-xl font-bold text-foreground mb-2" ]
-        [ text (tlTitle lesson) ]
-    , H.button_
-        [ HP.class_ "btn bg-primary text-primary-foreground w-full"
-        , style_ [("touch-action", "manipulation")]
-        , SVG.onClick (TSelectLesson (tlId lesson))
-        ]
-        [ text "Start" ]
-    ]
-
-moduleLabel :: TutorialModule -> MisoString
-moduleLabel BeginnerModule     = "Beginner"
-moduleLabel IntermediateModule = "Intermediate"
-moduleLabel AdvancedModule     = "Advanced"
-
--- ---------------------------------------------------------------------------
--- Browse mode (all lessons completed — full list)
--- ---------------------------------------------------------------------------
-
-viewBrowseAll :: TutorialModel -> View TutorialModel TutorialAction
-viewBrowseAll m =
-  H.div_
-    [ HP.class_ "w-full flex flex-col items-center" ]
-    [ H.div_
-        [ HP.class_ "w-full max-w-sm" ]
-        [ H.h1_
-            [ HP.class_ "text-2xl font-bold text-foreground mb-2"
-            , style_ [("margin-top", "4em")]
+        [ HP.class_ "club-lesson-game" ]
+        [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard (openingBoard ("lessons-" <> ms (variantSlug v)) v) ]
+        , H.div_ []
+            [ H.h2_ [ HP.class_ "club-h3" ] [ text (boardName v) ]
+            , H.p_ [ HP.class_ "club-small club-muted" ] [ text about ]
             ]
-            [ text "Learn Tafl" ]
-        , H.p_
-            [ HP.class_ "text-sm text-muted-foreground mb-6" ]
-            [ text "All lessons complete! Revisit any lesson below." ]
-        , viewModuleSection "Beginner" BeginnerModule m
-        , viewModuleSection "Intermediate" IntermediateModule m
-        , viewModuleSection "Advanced" AdvancedModule m
         ]
+    , H.ul_ [ HP.class_ "club-list" ] (map row (tutorialLessons v))
     ]
-
-viewModuleSection :: MisoString -> TutorialModule -> TutorialModel -> View TutorialModel TutorialAction
-viewModuleSection title mod' m =
-  let lessons = moduleLessons mod'
-  in H.div_
-    [ HP.class_ "mb-6"
-    , style_ [("margin-bottom", "2em")]
-    ]
-    [ H.div_
-        [ HP.class_ "text-xs font-semibold text-muted-foreground uppercase tracking-wider"
-        , style_ [("margin-bottom", "0.75rem"), ("margin-top", "0.5rem")]
+  where
+    about = case v of
+      Tablut   -> "The basics, on a 9\xD7\&9 board. The king escapes at any edge square."
+      Brandubh -> "A quicker game on a 7\xD7\&7 board. The king has to reach a corner."
+      _        -> "The modern tournament game, on an 11\xD7\&11 board with shield walls and exit forts. Line, Tawlbwrdd, Lewis and the larger boards share its rules."
+    lid = ms . tlId
+    isNext l = Just (lid l) == nextId
+    row l =
+      H.li_ []
+        [ H.a_
+            (  [ HP.class_ (if isNext l then "club-list-link club-lesson-row club-lesson-next" else "club-list-link club-lesson-row")
+               , style_ [("touch-action", "manipulation")]
+               ]
+            ++ linkTo (learnLessonURI (lid l)) (TSelectLesson (lid l)) )
+            [ H.span_ [ HP.class_ (if isDone m l then "club-tick club-tick-done" else "club-tick"), HP.aria_ "hidden" "true" ]
+                [ text (if isDone m l then "\x2713" else "") ]
+            , H.span_ []
+                [ H.span_ [ HP.class_ "club-strong" ] [ text (ms (tlTitle l)) ]
+                , H.span_ [ HP.class_ "club-small club-muted club-block" ] [ text (ms (tlDescription l)) ]
+                ]
+            , status l
+            ]
         ]
-        [ text title ]
-    , H.div_
-        [ HP.class_ "flex flex-col gap-2" ]
-        (map (viewLessonCard m) lessons)
-    ]
-
-viewLessonCard :: TutorialModel -> TutorialLesson -> View TutorialModel TutorialAction
-viewLessonCard m lesson =
-  let completed = tlId lesson `elem` tmCompletedLessons m
-      -- Find first uncompleted lesson
-      firstUncompleted = case filter (\l -> tlId l `notElem` tmCompletedLessons m) allLessons of
-        (l:_) -> tlId l
-        []    -> ""
-      isNext = tlId lesson == firstUncompleted
-  in H.div_
-    [ HP.class_ ("rounded-lg border cursor-pointer transition-colors bg-card hover:bg-accent active:bg-accent/80 focus:bg-accent"
-        <> if isNext then " border-primary" else " border-border")
-    , style_ [("touch-action", "manipulation"), ("padding", "0.875rem 1rem")]
-    , SVG.onClick (TSelectLesson (tlId lesson))
-    ]
-    [ H.div_
-        [ HP.class_ "flex justify-between items-center" ]
-        [ H.span_
-            [ HP.class_ "font-medium text-foreground" ]
-            [ text (tlTitle lesson) ]
-        , if completed
-            then H.span_
-              [ HP.class_ "text-green-500 text-sm" ]
-              [ text "\x2713" ]
-            else text ""
-        ]
-    ]
+    status l
+      | isDone m l               = H.span_ [ HP.class_ "club-badge club-badge-open" ] [ text "Completed" ]
+      | isNext l                 = H.span_ [ HP.class_ "club-badge club-badge-next" ]
+                                     [ text (if null (tmCompletedLessons m) then "Start here" else "Up next") ]
+      | otherwise                = text ""
 
 -- ---------------------------------------------------------------------------
 -- Active lesson view
@@ -220,38 +115,55 @@ viewActiveLesson lesson m =
       gs = tmGameState m
       n = boardSize (gsBoard gs)
   in H.div_
-    [ HP.class_ "flex flex-col items-center w-full" ]
-    [ -- Back to lessons link
-      H.div_
-        [ HP.class_ "w-full max-w-2xl mb-4"
-        , style_ [("margin-top", "2em")]
+    [ HP.class_ "club-lesson" ]
+    [ H.div_
+        [ HP.class_ "club-lesson-head" ]
+        [ H.a_
+            (  [ HP.class_ "text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+               , style_ [("touch-action", "manipulation")]
+               ]
+            ++ linkTo learnURI TBackToLessons )
+            [ text "\x2190 All tutorials" ]
+        , H.p_ [ HP.class_ "club-small club-muted" ]
+            [ text (boardName (tlVariant lesson) <> ", part " <> ms (show number) <> " of " <> ms (show (length siblings))) ]
+        , H.h1_ [ HP.class_ "text-lg font-bold text-foreground" ] [ text (ms (tlTitle lesson)) ]
+        , basics
         ]
-        [ H.span_
-            [ HP.class_ "text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick TBackToLessons
-            ]
-            [ text "\x2190 All Lessons" ]
+    , H.div_
+        [ HP.class_ "club-lesson-board" ]
+        [ viewBoardContainer False False n (viewTutorialBoard gs step m) ]
+    , H.div_
+        [ HP.class_ "club-lesson-body" ]
+        [ -- Auto-advance countdown (InfoStep only)
+          viewAutoAdvanceBar lesson step m
+        , viewInstructionCard lesson step m
+        , viewLessonText (tmStepIndex m) lesson
         ]
-    , -- Title
-      H.h2_
-        [ HP.class_ "text-lg font-bold text-foreground mb-4" ]
-        [ text (tlTitle lesson) ]
-    , -- Board + optional eval bar
-      H.div_
-        [ HP.class_ "flex items-stretch gap-2" ]
-        [ if tlShowEvalBar lesson
-            then viewEvalBar (tmEvalScore m)
-            else text ""
-        , viewBoardContainer False False n
-            (viewTutorialBoard gs step m)
-        ]
-    , -- Auto-advance countdown (InfoStep only)
-      viewAutoAdvanceBar lesson step m
-    , -- Instruction card
-      viewInstructionCard lesson step m
     , -- Congrats overlay
       if tmShowCongrats m then viewCongratsOverlay lesson else text ""
+    ]
+  where
+    siblings = tutorialLessons (tlVariant lesson)
+    number = length (takeWhile ((/= tlId lesson) . tlId) siblings) + 1
+    -- For someone who opens another tutorial first.
+    basics = case tutorialLessons Tablut of
+      l : _ | tlVariant lesson /= Tablut ->
+        H.p_ [ HP.class_ "club-small club-muted" ]
+          [ text "New to tafl? "
+          , H.a_ (HP.class_ "club-link" : linkTo (learnLessonURI (ms (tlId l))) (TSelectLesson (ms (tlId l))))
+              [ text "Start with the Tablut tutorial" ] ]
+      _ -> text ""
+
+-- | Every step written out, for reading ahead or looking something up. The
+-- step on the board is marked.
+viewLessonText :: Int -> TutorialLesson -> View TutorialModel TutorialAction
+viewLessonText current lesson =
+  H.details_
+    [ HP.class_ "club-details club-lesson-text" ]
+    [ H.summary_ [] [ text "See every step" ]
+    , H.ol_ [] [ H.li_ [ HP.aria_ "current" "step" | i == current ]
+                  (text (ms (tsInstruction s)) : [ text (" " <> ms d) | Just d <- [tsDetail s] ])
+              | (i, s) <- zip [0 ..] (tlSteps lesson) ]
     ]
 
 -- ---------------------------------------------------------------------------
@@ -262,130 +174,46 @@ viewTutorialBoard :: GameState -> TutorialStep -> TutorialModel -> View Tutorial
 viewTutorialBoard gs step m =
   let board = gsBoard gs
       n = boardSize board
-      total = sqSize * n
       pieceK r c = "p-" <> ms r <> "-" <> ms c
 
       -- Determine which pieces should be dimmed
       dimmedPieces = case tsKind step of
-        MoveStep (Just allowed) _ _ ->
+        MoveStep allowed _ ->
           [ (r, c) | r <- [0..n-1], c <- [0..n-1]
           , let p = pieceAt board (Coords r c)
           , p /= Empty
-          , Coords r c `notElem` allowed
-          , canControl (tsPlayerSide step) p
+          , Coords r c /= from allowed
+          , canControl (tsSide step) p
           ]
         _ -> []
 
-      -- Highlight squares
-      highlights = tsHighlightSquares step
-
-      -- Valid move dots
-      validDots = tmValidMoves m
-
-      -- Selection highlight
-      selectedSq = tmSelected m
-
-  in SVG.svg_
-    [ SP.viewBox_ ("0 0 " <> ms total <> " " <> ms total)
-    , HP.width_ "100%"
-    , HP.class_ "block aspect-square"
-    ]
-    ( svgDefs
-    -- Board squares
-    : [ renderSquareBg n r c | r <- [0..n-1], c <- [0..n-1] ]
-    -- Special squares
-    ++ renderSpecialSquares gs n
-    -- Highlight squares (pulse/glow)
-    ++ map (renderHighlight (tsPlayerSide step)) highlights
-    -- Selection highlight
-    ++ maybe [] (\sel -> [renderSelection sel]) selectedSq
-    -- Last move (green origin, piece-colored destination)
-    ++ renderTutorialLastMove gs
+  in viewPlayBoard gs
+    [ SVG.g_ [] (map (renderHighlight "tutorial-pulse") (tsPulse step) ++ map (renderHighlight "tutorial-glow") (tsGlow step))
+    , SVG.g_ [] [ renderSelected sq | Just sq <- [tmSelected m] ]
+    , SVG.g_ [] (renderLastMove gs)
     -- Pieces (with dimming)
-    ++ [ SVG.g_
-         (if (r, c) `elem` dimmedPieces
-          then [style_ [("opacity", "0.3")]]
-          else [])
-         [ renderPiece (pieceK r c) True r c (pieceAt board (Coords r c)) ]
-       | r <- [0..n-1], c <- [0..n-1]
-       , pieceAt board (Coords r c) /= Empty
-       ]
-    -- Valid move dots
-    ++ map renderValidDot validDots
-    -- Capture poofs
-    ++ renderCapturePoofs (tmCapturePoofs m)
-    -- Click targets (invisible rects for the whole board)
-    ++ [ SVG.rect_
-          [ SP.x_ (ms (c * sqSize))
-          , SP.y_ (ms (r * sqSize))
-          , HP.width_ (ms sqSize)
-          , HP.height_ (ms sqSize)
-          , SP.fill_ "transparent"
-          , SVG.onClick (TCellClicked (Coords r c))
-          , style_ [("cursor", "pointer")]
-          ]
-       | r <- [0..n-1], c <- [0..n-1]
-       ]
-    )
+    , SVG.g_ []
+        [ SVG.g_
+            [ style_ [("opacity", "0.3")] | (r, c) `elem` dimmedPieces ]
+            [ renderPiece (pieceK r c) True r c (pieceAt board (Coords r c)) ]
+        | r <- [0..n-1], c <- [0..n-1]
+        , pieceAt board (Coords r c) /= Empty
+        ]
+    , SVG.g_ [] (map renderMoveDot (tmValidMoves m))
+    , SVG.g_ [] (renderCapturePoofs (tmCapturePoofs m))
+    , SVG.g_ []
+        [ renderClickSquare "pointer" (TCellClicked sq) sq
+        | r <- [0..n-1], c <- [0..n-1], let sq = Coords r c ]
+    ]
 
-renderHighlight :: Side -> HighlightSquare -> View TutorialModel TutorialAction
-renderHighlight _side (HighlightSquare (Coords r c) style') =
-  let opacity = case style' of
-        PulseHighlight -> "35%"
-        GlowHighlight  -> "45%"
-      color = "color-mix(in oklch, #22c55e " <> opacity <> ", transparent)"
-      animClass = case style' of
-        PulseHighlight -> "tutorial-pulse"
-        GlowHighlight  -> "tutorial-glow"
-  in SVG.rect_
+renderHighlight :: MisoString -> Coords -> View TutorialModel TutorialAction
+renderHighlight effect (Coords r c) =
+  SVG.rect_
     [ SP.x_ (ms (c * sqSize + 1))
     , SP.y_ (ms (r * sqSize + 1))
     , HP.width_ (ms (sqSize - 2))
     , HP.height_ (ms (sqSize - 2))
-    , SP.fill_ color
-    , SP.rx_ "3"
-    , HP.class_ animClass
-    ]
-
--- | Tutorial last move: piece-colored for both origin and destination
--- (same as regular game). Green highlights come from renderHighlight.
-renderTutorialLastMove :: GameState -> [View TutorialModel TutorialAction]
-renderTutorialLastMove gs = case gsLastAction gs of
-  Nothing -> []
-  Just (MoveAction f t) ->
-    let movedPiece = pieceAt (gsBoard gs) t
-        hlColor = case movedPiece of
-          King     -> "color-mix(in oklch, var(--piece-king) 40%, transparent)"
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 30%, transparent)"
-          _        -> "color-mix(in oklch, var(--piece-defender) 50%, transparent)"
-        mkRect (Coords r c) = SVG.rect_
-          [ SP.x_ (ms (c * sqSize))
-          , SP.y_ (ms (r * sqSize))
-          , HP.width_ (ms sqSize)
-          , HP.height_ (ms sqSize)
-          , SP.fill_ hlColor
-          ]
-    in [ mkRect f, mkRect t ]
-
-renderSelection :: Coords -> View TutorialModel TutorialAction
-renderSelection (Coords r c) =
-  SVG.rect_
-    [ SP.x_ (ms (c * sqSize))
-    , SP.y_ (ms (r * sqSize))
-    , HP.width_ (ms sqSize)
-    , HP.height_ (ms sqSize)
-    , SP.fill_ "rgba(59, 130, 246, 0.25)"
-    ]
-
-renderValidDot :: Coords -> View TutorialModel TutorialAction
-renderValidDot (Coords r c) =
-  let cx = c * sqSize + sqSize `div` 2
-      cy = r * sqSize + sqSize `div` 2
-  in SVG.circle_
-    [ SP.cx_ (ms cx)
-    , SP.cy_ (ms cy)
-    , SP.r_ "6"
-    , SP.fill_ "rgba(59, 130, 246, 0.5)"
+    , HP.class_ ("board-hint " <> effect)
     ]
 
 -- ---------------------------------------------------------------------------
@@ -416,7 +244,7 @@ viewAutoAdvanceBar lesson step m = case tsKind step of
           , style_ [("height", "3px"), ("background", "var(--muted)")]
           ]
           [ H.div_
-              [ key_ (tlId lesson <> "-" <> ms (show (tmStepIndex m)))
+              [ key_ (ms (tlId lesson) <> "-" <> ms (show (tmStepIndex m)))
               , style_
                   [ ("height", "100%")
                   , ("background", "var(--primary)")
@@ -468,12 +296,12 @@ viewInstructionCard lesson step m =
         [ HP.class_ "card p-4" ]
         [ H.p_
             [ HP.class_ "text-sm text-foreground" ]
-            [ text (tsInstruction step) ]
+            [ text (ms (tsInstruction step)) ]
         , case tsDetail step of
             Just detail ->
               H.p_
                 [ HP.class_ "text-xs text-muted-foreground mt-2" ]
-                [ text detail ]
+                [ text (ms detail) ]
             Nothing -> text ""
         , -- Hint (shown after failures)
           if tmShowHint m
@@ -483,7 +311,7 @@ viewInstructionCard lesson step m =
                   [ HP.class_ "text-xs mt-2 italic"
                   , style_ [("color", "var(--piece-king)")]
                   ]
-                  [ text hint ]
+                  [ text (ms hint) ]
               Nothing -> text ""
             else text ""
         , -- Buttons
@@ -491,14 +319,13 @@ viewInstructionCard lesson step m =
             [ HP.class_ "flex items-center justify-between mt-4" ]
             [ H.div_
                 [ HP.class_ "flex gap-2" ]
-                [ if tmStepIndex m > 0
-                    then H.button_
-                      [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick TBackStep
-                      ]
-                      [ text "Back" ]
-                    else text ""
+                [ -- Always there, so that Next stays where it was last clicked.
+                  H.button_
+                    ([ HP.class_ "btn btn-outline btn-sm text-foreground"
+                     , style_ [("touch-action", "manipulation")]
+                     , SVG.onClick TBackStep
+                     ] ++ [ HP.disabled_ | tmStepIndex m == 0 ])
+                    [ text "Back" ]
                 , if isInfoStep || lessonAlreadyDone
                     then H.button_
                       [ HP.class_ "btn btn-sm bg-primary text-primary-foreground"
@@ -522,8 +349,7 @@ viewInstructionCard lesson step m =
 
 viewCongratsOverlay :: TutorialLesson -> View TutorialModel TutorialAction
 viewCongratsOverlay lesson =
-  let isLastLesson = tlId lesson == tlId (last allLessons)
-  in H.div_ []
+  H.div_ []
     [ H.div_
         [ style_ [ ("position", "fixed"), ("inset", "0"), ("z-index", "9998")
                  , ("background", "rgba(0,0,0,0.5)")
@@ -538,63 +364,28 @@ viewCongratsOverlay lesson =
                  , ("text-align", "center")
                  ]
         ]
-        (if isLastLesson
-          then
-            [ H.h3_
-                [ HP.class_ "text-lg font-bold mb-2" ]
-                [ text "Tutorial Complete!" ]
-            , H.p_
-                [ HP.class_ "text-sm text-muted-foreground mb-4" ]
-                [ text "You've finished all the lessons. Time to play!" ]
-            , H.div_
-                [ HP.class_ "flex gap-2 justify-center" ]
-                [ H.button_
-                    [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                    , style_ [("touch-action", "manipulation")]
-                    , SVG.onClick TBackToLessons
-                    ]
-                    [ text "All Lessons" ]
-                , H.a_
-                    [ HP.class_ "btn btn-sm bg-primary text-primary-foreground"
-                    , style_ [("touch-action", "manipulation")]
-                    , HP.href_ "/new-game"
-                    ]
-                    [ text "Play Now" ]
+        [ H.h3_ [ HP.class_ "text-lg font-bold mb-2" ] [ text title ]
+        , H.p_ [ HP.class_ "text-sm text-muted-foreground mb-4" ] [ text message ]
+        , H.div_
+            [ HP.class_ "flex gap-2 justify-center" ]
+            [ H.button_
+                [ HP.class_ "btn btn-outline btn-sm text-foreground"
+                , style_ [("touch-action", "manipulation")]
+                , SVG.onClick TBackToLessons
                 ]
+                [ text "All tutorials" ]
+            , onward
             ]
-          else
-            [ H.h3_
-                [ HP.class_ "text-lg font-bold mb-2" ]
-                [ text "Lesson Complete!" ]
-            , H.p_
-                [ HP.class_ "text-sm text-muted-foreground mb-4" ]
-                [ text ("You've completed \"" <> tlTitle lesson <> "\".") ]
-            , H.div_
-                [ HP.class_ "flex gap-2 justify-center" ]
-                [ H.button_
-                    [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                    , style_ [("touch-action", "manipulation")]
-                    , SVG.onClick TBackToLessons
-                    ]
-                    [ text "All Lessons" ]
-                , H.button_
-                    [ HP.class_ "btn btn-sm bg-primary text-primary-foreground"
-                    , style_ [("touch-action", "manipulation")]
-                    , SVG.onClick (nextLessonAction lesson)
-                    ]
-                    [ text "Next Lesson" ]
-                ]
-            ]
-        )
+        ]
     ]
-
--- | Get the action to navigate to the next lesson, or back to lesson list.
-nextLessonAction :: TutorialLesson -> TutorialAction
-nextLessonAction lesson =
-  let allIds = map tlId allLessons
-      go [] = TBackToLessons
-      go [_] = TBackToLessons
-      go (x:y:xs)
-        | x == tlId lesson = TSelectLesson y
-        | otherwise        = go (y:xs)
-  in go allIds
+  where
+    board = tlVariant lesson
+    name = boardName board
+    primary = [ HP.class_ "btn btn-sm bg-primary text-primary-foreground", style_ [("touch-action", "manipulation")] ]
+    (title, message, onward) = case nextLesson lesson of
+      Just l ->
+        ( "Part complete!", "You've completed \"" <> ms (tlTitle lesson) <> "\"."
+        , H.button_ (primary ++ [ SVG.onClick (TSelectLesson (ms (tlId l))) ]) [ text "Next part" ] )
+      Nothing ->
+        ( name <> " complete!", "You've finished the " <> name <> " tutorial. Time to play!"
+        , H.a_ (primary ++ linkTo (playBoardURI board) (TPlayBoard board)) [ text ("Play " <> name) ] )

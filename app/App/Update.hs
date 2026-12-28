@@ -7,9 +7,11 @@ import Prelude hiding ((.))
 import Control.Category ((.))
 import Control.Concurrent (threadDelay)
 import Control.Monad (filterM, forM_, when)
+import Data.Char (isSpace, toLower)
 import Data.IORef (IORef, readIORef, writeIORef)
 import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
+import Data.Ord (Down(..))
 import Miso hiding ((!!))
 import Miso.DSL (fromJSValUnchecked, asyncCallback, asyncCallback1, Function(..))
 import Miso.String (MisoString, ms, fromMisoString)
@@ -28,7 +30,9 @@ import Supabase.Miso.Database (insert, selectWithFilters, updateTable, InsertOpt
 import Supabase.Miso.Realtime (Channel, subscribeToTable, removeChannel)
 
 
+import Tafl.PastGames (Answered(..), answerLoad, beginLoad, cancelLoad, loadRun)
 import Tafl.Rules (BoardVariant(..), variantSlug)
+import Tafl.Showcase (Frame(..), showcaseFrames)
 
 import App.JSON (GameRow(..), Profile(..), GameRecord(..), TournamentRow(..), TournamentPlayerRow(..), TournamentPairingRow(..))
 import App.Model
@@ -72,9 +76,88 @@ updateModel loungeChannelRef = \case
   GotoJoin ->
     io_ $ pushURI joinBareURI
 
+  GotoLesson lid ->
+    io_ $ pushURI (learnLessonURI lid)
+
   GotoLearn -> do
     modify $ \m -> m { mNavMenuOpen = False }
     io_ $ pushURI learnURI
+
+  GotoTips -> do
+    modify $ \m -> m { mTipFilter = Nothing }
+    io_ $ pushURI tipsURI
+
+  GotoTip tid ->
+    io_ $ pushURI (tipURI tid)
+
+  GotoBoards ->
+    io_ $ pushURI boardsURI
+
+  GotoBoard v ->
+    io_ $ pushURI (boardURI v)
+
+  GotoHistory ->
+    io_ $ pushURI historyURI
+
+  GotoLadder -> do
+    modify $ \m -> m { mNavMenuOpen = False }
+    io_ $ pushURI ladderURI
+
+  SetTipFilter v ->
+    modify $ \m -> m { mTipFilter = v }
+
+  SetToday now ->
+    modify $ \m -> m { mToday = now }
+
+  -- Tip playback ---------------------------------------------------------
+
+  -- Plays on from where the line stands, or from the start once it is over.
+  PlayTip tid total -> do
+    modify $ \m ->
+      let demo = mTipDemo m
+          step = if tdTip demo == tid && tdStep demo < total then tdStep demo + 1 else 1
+      in m { mTipDemo = TipDemo tid step (tdRun demo + 1) (step < total) }
+    scheduleTipMove total
+
+  PauseTip ->
+    modify $ \m -> m { mTipDemo = (mTipDemo m) { tdPlaying = False, tdRun = tdRun (mTipDemo m) + 1 } }
+
+  -- Back to the start; a line that is playing keeps playing.
+  RestartTip tid total -> do
+    modify $ \m ->
+      let demo = mTipDemo m
+      in m { mTipDemo = TipDemo tid 0 (tdRun demo + 1) (tdTip demo == tid && tdPlaying demo) }
+    scheduleTipMove total
+
+  ShowTipStep tid step ->
+    modify $ \m -> m { mTipDemo = TipDemo tid step (tdRun (mTipDemo m) + 1) False }
+
+  AdvanceTip run total -> do
+    m <- get
+    let demo = mTipDemo m
+        step = tdStep demo + 1
+    when (tdRun demo == run && tdPlaying demo) $ do
+      modify $ \x -> x { mTipDemo = demo { tdStep = step, tdPlaying = step < total } }
+      scheduleTipMove total
+
+  -- The game on the home page ----------------------------------------------
+
+  PlayHero playing -> do
+    modify $ \m -> m { mHeroDemo = (mHeroDemo m) { hdPlaying = playing, hdRun = hdRun (mHeroDemo m) + 1 } }
+    when playing scheduleHeroMove
+
+  RestartHero -> do
+    modify $ \m -> m { mHeroDemo = (mHeroDemo m) { hdStep = 0, hdRun = hdRun (mHeroDemo m) + 1 } }
+    playing <- hdPlaying . mHeroDemo <$> get
+    when playing scheduleHeroMove
+
+  AdvanceHero run -> do
+    m <- get
+    let demo = mHeroDemo m
+    when (hdRun demo == run && hdPlaying demo && mScreen m == HomeScreen) $ do
+      let next = (hdStep demo + 1) `mod` length showcaseFrames
+      modify $ \x -> x { mHeroDemo = demo { hdStep = next } }
+      scheduleHeroMove
 
   ToggleConfigExpand ->
     modify $ \m -> m { mConfigExpanded = not (mConfigExpanded m), mConfigModeChosen = False }
@@ -108,7 +191,9 @@ updateModel loungeChannelRef = \case
     io_ $ pushURI homeURI
 
   HandleURI uri -> do
-    modify $ \x -> x { mToast = Nothing }
+    modify $ \x -> x { mToast = Nothing, mTipDemo = TipDemo "" 0 (tdRun (mTipDemo x) + 1) False }
+    withSink $ \sink -> js_nowISO >>= sink . SetToday
+    io_ js_scrollToTop
     m <- get
     -- Clean up lounge channel when leaving home screen (lounge)
     when (mScreen m == HomeScreen && not (isHomeRoute (parseRoute uri))) $
@@ -149,10 +234,12 @@ updateModel loungeChannelRef = \case
           , mLoungeFilter = Nothing
           , mLoungeOpen = []
           , mLoungeLive = []
-          , mRankings = []
+          , mHeroDemo = HeroDemo 0 False (hdRun (mHeroDemo x) + 1)
           }
+        withSink $ \sink -> do
+          still <- js_reducedMotion
+          when (not still) $ sink (PlayHero True)
         loadLoungeGames
-        loadRankings
         subscribeToTable "lounge" "games" ""
           LoungeRealtimeChange LoungeRealtimeSubscribed LoungeRealtimeError
       PlayerRoute uname -> do
@@ -174,8 +261,8 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mScreen = SignUpScreen }
         assign (mAuth . authError) Nothing
         assign (mAuth . authMessage) Nothing
-      ConfigRoute ->
-        modify $ \x -> x { mScreen = ConfigScreen, mConfigModeChosen = False
+      ConfigRoute board ->
+        modify $ \x -> x { mScreen = ConfigScreen, mVariant = fromMaybe (mVariant x) board, mConfigModeChosen = False
                          , mTimeControl = NoTimeControl }
       ConfigureRoute mSlug ->
         modify $ \x -> x
@@ -200,6 +287,19 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mScreen = LearnScreen, mTutorialLessonId = Nothing }
       LearnLessonRoute lid ->
         modify $ \x -> x { mScreen = LearnScreen, mTutorialLessonId = Just lid }
+      TipsRoute ->
+        modify $ \x -> x { mScreen = TipsScreen }
+      TipRoute tid ->
+        modify $ \x -> x { mScreen = TipScreen tid }
+      BoardsRoute ->
+        modify $ \x -> x { mScreen = BoardsScreen }
+      BoardRoute v ->
+        modify $ \x -> x { mScreen = BoardScreen v }
+      HistoryRoute ->
+        modify $ \x -> x { mScreen = HistoryScreen }
+      LadderRoute -> do
+        modify $ \x -> x { mScreen = LadderScreen, mRankingsLoading = True }
+        loadRankings
       TournamentsRoute -> do
         modify $ \x -> x
           { mScreen = TournamentsScreen
@@ -296,10 +396,14 @@ updateModel loungeChannelRef = \case
 
   ChooseTheme mode -> do
     io_ (js_setTheme mode)
-    modify $ \m -> m { mThemeMode = mode }
+    modify $ \m -> m { mThemeMode = mode, mThemeTip = False }
 
-  SetThemeMode mode ->
-    modify $ \m -> m { mThemeMode = mode }
+  SetThemeMode mode tip ->
+    modify $ \m -> m { mThemeMode = mode, mThemeTip = tip }
+
+  DismissThemeTip -> do
+    io_ js_dismissThemeTip
+    modify $ \m -> m { mThemeTip = False }
 
   -- Toast ----------------------------------------------------------------
 
@@ -388,9 +492,14 @@ updateModel loungeChannelRef = \case
         modify $ \m -> m
           { mSession    = Just sess
           , mLocalGames = []
+          -- Nothing from a guest session carries over to the account.
+          , mPastGames  = []
+          , mGuestName  = Nothing
+          , mJoinNameInput = if mGuestName m == Nothing then mJoinNameInput m else ""
           }
         assign mAuth initAuthState
         migrateLocalGames sess
+        loadPastGames
         loadProfile sess
         m <- get
         case mDeferredMpAction m of
@@ -416,6 +525,7 @@ updateModel loungeChannelRef = \case
                                               then mJoinNameInput m else gName)
                          , mJoinNameInput = if mJoinNameInput m /= ""
                                               then mJoinNameInput m else gName }
+        rememberGuestName
         m <- get
         case mDeferredMpAction m of
           Just DeferCreate         -> withSink $ \sink -> sink CreateMultiplayerGame
@@ -445,11 +555,14 @@ updateModel loungeChannelRef = \case
       Nothing -> pure ()
     io_ $ js_setLocalStorage "taflhouse_ready" "false"
     signOut defaultSignOutOptions SignOutSuccess AuthError
+    io_ $ js_setLocalStorage guestNameKey ""
     assign (mAuth . authError) Nothing
     modify $ \x -> x
       { mSession         = Nothing
       , mScreen          = HomeScreen
       , mPastGames       = []
+      , mGamesLoading    = False
+      , mGamesLoad       = cancelLoad (mGamesLoad x)
       , mLocalGames      = []
       , mProfile         = Nothing
       , mNeedsUsername    = False
@@ -478,7 +591,10 @@ updateModel loungeChannelRef = \case
         Nothing -> DoSignOut)
       (\_ -> DoSignOut)
 
-  SessionRestored mSess -> do
+  SessionRestored mSess ->
+    withSink $ \sink -> js_getLocalStorage guestNameKey >>= sink . SessionNamed mSess
+
+  SessionNamed mSess savedName -> do
     modify $ \m -> m { mSession = mSess, mSessionChecked = True }
     -- If a game was fetched while session was being restored, show it now.
     pendingM <- get
@@ -493,7 +609,7 @@ updateModel loungeChannelRef = \case
       Just sess
         | amProvider (userAppMetadata (sessionUser sess)) == "anonymous" -> do
             let uid = userId (sessionUser sess)
-                gName = guestNameFromId uid
+                gName = if savedName /= "" then savedName else guestNameFromId uid
             modify $ \m' -> m' { mGuestName = Just gName
                                , mJoinNameInput = if mJoinNameInput m' == ""
                                                     then gName else mJoinNameInput m' }
@@ -530,23 +646,31 @@ updateModel loungeChannelRef = \case
     -- Sync the theme mode chosen by the pre-paint script in index.html
     withSink $ \sink -> do
       mode <- js_getThemeMode
-      sink (SetThemeMode mode)
+      tip  <- js_themeTipDue
+      sink (SetThemeMode mode tip)
+    -- Decides whether anything links to the ladder (see ladderOpen)
+    loadRankings
 
   -- Games / migration ----------------------------------------------------
 
-  GamesLoaded val ->
+  GamesLoaded run val ->
     case fromJSON val of
-      Success games -> modify $ \m -> m { mPastGames = games, mGamesLoading = False }
-      Error _       -> modify $ \m -> m { mPastGames = [], mGamesLoading = False }
+      Success games -> gamesAnswered run (Just games)
+      Error _       -> gamesAnswered run Nothing
 
-  GamesLoadError _ ->
-    modify $ \m -> m { mGamesLoading = False }
+  GamesLoadError run ->
+    gamesAnswered run Nothing
+
+  ReloadPastGames ->
+    loadPastGames
 
   LocalGamesLoaded games ->
     modify $ \m -> m { mLocalGames = games }
 
   DoMigrateGames uid games -> do
-    mapM_ (\gr -> do
+    -- The last insert to be sent reloads the list, whether it worked or not.
+    let done = replicate (length games - 1) NoOp ++ [ReloadPastGames]
+    mapM_ (\(gr, next) -> do
       let gameData = object
             [ "user_id"     .= uid
             , "variant"     .= grVariant gr
@@ -558,11 +682,11 @@ updateModel loungeChannelRef = \case
             , "ai_depth"    .= grAiDepth gr
             , "played_at"   .= grPlayedAt gr
             , "moves"       .= grMoves gr
+            , "rules_version" .= grRulesVersion gr
             ]
-      insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> NoOp) (\_ -> NoOp)
-      ) games
+      insert "games" gameData (InsertOptions Nothing Nothing) (\_ -> next) (\_ -> next)
+      ) (zip games done)
     io_ js_clearLocalGames
-    loadPastGames
 
   -- Profile --------------------------------------------------------------
 
@@ -680,8 +804,9 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mDeferredMpAction = Just DeferCreate }
         signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
       Just _ -> do
-        when (mJoinNameInput m /= "") $
+        when (mJoinNameInput m /= "") $ do
           modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+          rememberGuestName
         io $ do
           invCode <- generateInviteCode
           uuid    <- js_generateUUID
@@ -729,8 +854,9 @@ updateModel loungeChannelRef = \case
             modify $ \x -> x { mDeferredMpAction = Just DeferJoin }
             signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
           Just _ -> do
-            when (mJoinNameInput m' /= "") $
+            when (mJoinNameInput m' /= "") $ do
               modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+              rememberGuestName
             let code = mJoinCodeInput m'
             when (code /= "") $
               selectWithFilters "games" "*"
@@ -862,8 +988,9 @@ updateModel loungeChannelRef = \case
         modify $ \x -> x { mDeferredMpAction = Just DeferFindMatch }
         signInAnonymously defaultSignInAnonymouslyOptions AnonAuthSuccess AnonAuthError
       Just _ -> do
-        when (mJoinNameInput m /= "") $
+        when (mJoinNameInput m /= "") $ do
           modify $ \x -> x { mGuestName = Just (mJoinNameInput x) }
+          rememberGuestName
         let isAnon = case mSession m of
               Just sess -> amProvider (userAppMetadata (sessionUser sess)) == "anonymous"
             rated = mIsRated m && not isAnon
@@ -1012,11 +1139,11 @@ updateModel loungeChannelRef = \case
 
   RankingsLoaded val ->
     case fromJSON val of
-      Success profiles -> modify $ \x -> x { mRankings = profiles }
-      Error _          -> modify $ \x -> x { mRankings = [] }
+      Success profiles -> modify $ \x -> x { mRankings = profiles, mRankingsLoading = False }
+      Error _          -> modify $ \x -> x { mRankings = [], mRankingsLoading = False }
 
   RankingsLoadError _ ->
-    modify $ \x -> x { mRankings = [] }
+    modify $ \x -> x { mRankings = [], mRankingsLoading = False }
 
   GotoPlayer uname ->
     io_ $ pushURI (playerURI uname)
@@ -1090,6 +1217,23 @@ updateModel loungeChannelRef = \case
 
   JoinFromLounge code ->
     io_ $ pushURI (joinURI code)
+
+  -- Home -----------------------------------------------------------------
+
+  SetHomeCodeInput s ->
+    modify $ \x -> x { mHomeCodeInput = s }
+
+  -- An empty code falls through to the bare join screen, which asks for one.
+  SubmitHomeCode -> do
+    m <- get
+    let code = map toLower (filter (not . isSpace) (fromMisoString (mHomeCodeInput m) :: String))
+    modify $ \x -> x { mHomeCodeInput = "" }
+    io_ $ pushURI (if null code then joinBareURI else joinURI (ms code))
+
+  -- "Play" on a board or tip page: preselect the board, then open setup.
+  PlayVariant v -> do
+    modify $ \x -> x { mVariant = v }
+    io_ $ pushURI configURI
 
   -- Replay ---------------------------------------------------------------
 
@@ -1442,7 +1586,9 @@ updateModel loungeChannelRef = \case
       -- rest of the app sees the identity that was just created.
       Just "guest_identity" -> do
         case parseMaybe (withObject "Mailbox" (\o -> o .: "name")) val of
-          Just name -> modify $ \m -> m { mGuestName = Just name }
+          Just name -> do
+            modify $ \m -> m { mGuestName = Just name }
+            rememberGuestName
           Nothing   -> pure ()
         updateModel loungeChannelRef CheckSession
       Just "game_finished" -> loadPastGames
@@ -1452,11 +1598,18 @@ updateModel loungeChannelRef = \case
           Just sess -> loadProfile sess
           Nothing   -> pure ()
       Just "rated_downgraded" ->
-        updateModel loungeChannelRef (ShowToast "Your opponent joined as a guest \x2014 this game is now casual.")
-      Just "game_unmounted" ->
+        updateModel loungeChannelRef (ShowToast "Your opponent joined as a guest. The game is now casual.")
+      Just "game_unmounted" -> do
+        let closed = parseMaybe (withObject "Mailbox" (\o -> o .: "id")) val :: Maybe MisoString
         -- Zen is per-component, so clear the root's copy on the way out or the
         -- next game screen mounts with the navbar already hidden.
-        modify $ \m -> m { mGameInitData = Nothing, mViewMode = NormalView }
+        modify $ \m -> m
+          { mViewMode = NormalView
+          -- A rematch has loaded by the time the game before it closes. Keep it.
+          , mGameInitData = case mGameInitData m of
+              Just next | Just gid <- closed, gameInitUuid next /= gid -> Just next
+              _ -> Nothing
+          }
       Just "toggle_zen" -> updateModel loungeChannelRef ToggleZenMode
       Just "toggle_fullscreen" -> updateModel loungeChannelRef ToggleFullscreen
       Just "replay_unmounted" ->
@@ -1467,19 +1620,23 @@ updateModel loungeChannelRef = \case
 -- Helpers
 -- ---------------------------------------------------------------------------
 
+guestNameKey :: MisoString
+guestNameKey = "taflhouse_guest_name"
+
+-- | Keep a guest's name in the browser, to greet them with on the next visit.
+rememberGuestName :: Effect ROOT () Model Action
+rememberGuestName = do
+  m <- get
+  case mGuestName m of
+    Just name -> io_ $ js_setLocalStorage guestNameKey name
+    Nothing   -> pure ()
+
 -- | Is the user a participant (attacker or defender) in this game?
 isParticipant :: Maybe Session -> GameRow -> Bool
 isParticipant Nothing _ = False
 isParticipant (Just sess) gr =
   let uid = userId (sessionUser sess)
   in grwAttackerId gr == Just uid || grwDefenderId gr == Just uid
-
--- | Extract the UUID from any GameInitData variant.
-gameInitUuid :: GameInitData -> MisoString
-gameInitUuid (NewLocalGame uuid _ _ _ _ _)                  = uuid
-gameInitUuid (NewMultiplayerGame _ _ _ _ uuid _ _ _ _ _ _)  = uuid
-gameInitUuid (JoinGame gr)                                  = grwId gr
-gameInitUuid (ResumeGame gr)                                = grwId gr
 
 -- | Load past games (Supabase if authenticated, localStorage if guest).
 loadPastGames :: Effect ROOT () Model Action
@@ -1494,12 +1651,34 @@ loadPastGames = do
         errCb <- errorCallback sink
           (\_ -> LocalGamesLoaded [])
         js_loadLocalGames okCb errCb
-    Just _ -> do
-      modify $ \x -> x { mGamesLoading = True }
-      selectWithFilters "games" "*"
-        [neq "status" ("cancelled" :: MisoString)]
-        (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
-        GamesLoaded GamesLoadError
+    -- Every game is publicly readable, so ask for this user's by column. The
+    -- filters can't express OR; gamesAnswered merges the results.
+    Just sess -> do
+      let uid = userId (sessionUser sess)
+          columns = ["user_id", "attacker_id", "defender_id"]
+          load = beginLoad (length columns) (mGamesLoad m)
+          run = loadRun load
+      modify $ \x -> x { mGamesLoading = True, mGamesLoad = load }
+      forM_ columns $ \column ->
+        selectWithFilters "games" "*"
+          [eq column uid, neq "status" ("cancelled" :: MisoString)]
+          (FetchOptions Nothing Nothing (Just ("played_at", False)) Nothing)
+          (GamesLoaded run) (\_ -> GamesLoadError run)
+
+-- | Take in one query's answer, or its failure (see 'answerLoad').
+gamesAnswered :: Int -> Maybe [GameRecord] -> Effect ROOT () Model Action
+gamesAnswered run answer = do
+  m <- get
+  case answerLoad grId grPlayedAt run answer (mPastGames m) (mGamesLoad m) of
+    Ignored -> pure ()
+    Waiting load -> modify $ \x -> x { mGamesLoad = load }
+    Loaded load complete games -> modify $ \x -> x
+      { mGamesLoad    = load
+      , mGamesLoading = False
+      , mPastGames    = games
+      , mToast        = if complete then mToast x
+                        else Just "Some of your games didn't load. Reload the page to try again."
+      }
 
 -- | Migrate local games to Supabase on auth success.
 migrateLocalGames :: Session -> Effect ROOT () Model Action
@@ -1635,7 +1814,7 @@ loadRankings :: Effect ROOT () Model Action
 loadRankings =
   selectWithFilters "profiles" "*"
     [gt "games_rated" (0 :: Int)]
-    (FetchOptions Nothing Nothing (Just ("rating", False)) (Just 20))
+    (FetchOptions Nothing Nothing (Just ("rating", False)) (Just ladderSize))
     RankingsLoaded RankingsLoadError
 
 -- | Deduplicate game rows by ID.
@@ -1692,3 +1871,28 @@ reloadTournament tid = do
     [eq "tournament_id" tid]
     (FetchOptions Nothing Nothing (Just ("score", False)) Nothing)
     TournamentPlayersLoaded TournamentLoadError
+
+-- | Queue the next move of the tip being played, leaving time to read the note.
+scheduleTipMove :: Int -> Effect ROOT () Model Action
+scheduleTipMove total = do
+  demo <- mTipDemo <$> get
+  when (tdPlaying demo) $
+    withSink $ \sink -> do
+      threadDelay 2400000
+      sink (AdvanceTip (tdRun demo) total)
+
+-- | Queue the next move of the home page game: longer when an arrow has just
+-- appeared, and longest on the final position.
+scheduleHeroMove :: Effect ROOT () Model Action
+scheduleHeroMove = do
+  demo <- mHeroDemo <$> get
+  let step = hdStep demo
+      arrows = concatMap frArrows (take 1 (drop step showcaseFrames))
+      pause
+        | step == 0                          = 1500000
+        | step == length showcaseFrames - 1  = 4000000
+        | not (null arrows)                  = 1400000
+        | otherwise                          = 950000
+  withSink $ \sink -> do
+    threadDelay pause
+    sink (AdvanceHero (hdRun demo))

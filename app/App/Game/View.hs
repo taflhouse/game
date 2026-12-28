@@ -12,15 +12,16 @@ import qualified Miso.Svg.Property as SP
 
 import Tafl.Board
 import Tafl.Game.State
+import Tafl.Game.Symmetry (repetitionWarning)
 
 import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 
 import App.JSON (Profile(..), ChatMessage(..))
 import App.Model (GameMode(..), TimeControl(..), ViewMode(..))
-import App.Board (sqSize, normalBoardWidthCss, coordStr, svgDefs, renderSquareBg,
-                  renderSpecialSquares, renderPiece, renderLastMove, renderCapturePoofs,
-                  renderSpectatorArrows,
-                  viewBoardContainer, viewEvalBar, viewClocks)
+import App.Board (normalBoardWidthCss, coordStr, viewPlayBoard, renderPiece, renderLastMove,
+                  renderSelected, renderMoveDot, renderClickSquare, renderCapturePoofs, renderConfetti,
+                  renderSpectatorArrows, viewBoardContainer, viewEvalBar, viewClocks)
+import Miso.Property (textProp)
 import App.Game.Model
 import App.Game.Action
 
@@ -142,7 +143,6 @@ viewGame props gm
         showClocks = not zen && gmTimeControl gm /= NoTimeControl && gmGameMode gm == MultiplayerMode
         showBanner = not zen && not showClocks && gmGameMode gm == MultiplayerMode
                   && isJust (gmPlayerSide gm) && isJust (gmOpponentName gm)
-                  && null (gmHistory gm)
         n = boardSize (gsBoard (gmGameState gm))
         myName = case gpGuestName props of
           Just gn -> gn
@@ -174,19 +174,26 @@ viewGame props gm
     -- Built by concatenation rather than a fixed list of `if zen then text ""`
     -- placeholders, so zen renders the three nodes it actually needs instead of
     -- sixteen mostly-empty ones.
-    in H.div_ [HP.class_ "w-full flex flex-col items-center"]
+    --
+    -- "club-game" puts the head and body beside the board on a wide window, so
+    -- the whole board and the turn message fit without scrolling.
+    in H.div_ [HP.class_ (if zen || gmIsFullscreen gm then "w-full" else "w-full club-game" <> if gmChatOpen gm && gmGameMode gm == MultiplayerMode then " club-game-chat" else "")]
+      [ H.div_ [HP.class_ "club-game-head flex flex-col items-center"]
       (  [ viewZenBackdrop | zen ]
       ++ [ viewTournamentBadge gm n | not zen ]
       ++ [ if showClocks
              then viewClocks n leftSide leftName leftMs leftActive rightSide rightName rightMs rightActive (gmTimeControl gm) (gmMoveDeadline gm)
              else viewOpponentBanner n (fromMaybe "Opponent" (gmOpponentName gm))
          | showClocks || showBanner ]
-      ++ [ boardRow ]
-      ++ (if zen then [] else
+      )
+      , H.div_ [HP.class_ "club-game-board flex flex-col items-center"] [ boardRow ]
+      , H.div_ [HP.class_ "club-game-body flex flex-col items-center"]
+      (  (if zen then [] else
            [ if gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
                then viewSpectatorBadge n (gmSpectatorCount gm) (not (null (gmArrows gm)))
                else text ""
            , viewStatus gm
+           , viewDrawOffer gm
            , viewOpponentNotice gm
            , viewMoveHistory gm
            , if gmGameMode gm == MultiplayerMode && isJust (gmPlayerSide gm)
@@ -203,6 +210,7 @@ viewGame props gm
            , viewVideoPiP gm
            ])
       )
+      ]
 
 -- | Board panel with container
 viewBoardPanel :: GameModel -> View GameModel GameAction
@@ -220,32 +228,24 @@ viewSVGBoard gm =
   let gs    = gmGameState gm
       board = gsBoard gs
       n     = boardSize board
-      total = sqSize * n
-      mAnim = gmAnimateMove gm
-  in SVG.svg_
-    [ SP.viewBox_ ("0 0 " <> ms total <> " " <> ms total)
-    , HP.width_ "100%"
-    , HP.class_ "block aspect-square"
+      squares = [ Coords r c | r <- [0..n-1], c <- [0..n-1] ]
+      cursor = clickCursor gm
+  -- Each layer is its own <g>, so one growing or shrinking never shifts the
+  -- others.  Every (r,c) position is rendered (empty squares get a keyed
+  -- placeholder <g>) so the piece list stays stable across moves.  When
+  -- animating, the moved piece is rendered at its FROM index (preserving DOM
+  -- element identity) with the TO transform, so the CSS transition fires
+  -- reliably.
+  in viewPlayBoard gs
+    [ SVG.g_ [] (renderLastMove gs)
+    , SVG.g_ [] [ renderSelected sq | Just sq <- [gmSelected gm] ]
+    , SVG.g_ [] (renderSpectatorArrows board (gmArrowStart gm) (gmArrows gm))
+    , SVG.g_ [] [ renderBoardSlot (gmAnimateMove gm) board n r c | Coords r c <- squares ]
+    , SVG.g_ [] (map renderMoveDot (gmValidMoves gm))
+    , SVG.g_ [] (renderCapturePoofs (gmCapturePoofs gm))
+    , SVG.g_ [] [ renderConfetti n sq | Just sq <- [gmConfetti gm], isNothing (gmBrowseIndex gm) ]
+    , SVG.g_ [] [ renderClickSquare cursor (GCellClicked sq) sq | sq <- squares ]
     ]
-    -- Every (r,c) position is rendered (empty squares get a keyed placeholder
-    -- <g>) so the child list stays stable across moves.  When animating, the
-    -- moved piece is rendered at its FROM index (preserving DOM element
-    -- identity) with the TO transform, so the CSS transition fires reliably.
-    ( svgDefs
-    : [ renderSquareBg n r c | r <- [0..n-1], c <- [0..n-1] ]
-    ++ renderSpecialSquares gs n
-    ++ [ SVG.g_ [] (renderHighlights gm n) ]
-    ++ [ SVG.g_ [] (renderValidDots gm n) ]
-    ++ [ SVG.g_ []
-         [ renderBoardSlot mAnim board n r c
-         | r <- [0..n-1], c <- [0..n-1]
-         ]
-       ]
-    ++ renderLastMove gs n
-    ++ renderCapturePoofs (gmCapturePoofs gm)
-    ++ renderSpectatorArrows (gmArrowStart gm) (gmArrows gm)
-    ++ [ renderClickTarget gm n r c | r <- [0..n-1], c <- [0..n-1] ]
-    )
 
 -- | Render a single board slot.  Keeps the child list stable at n*n elements
 -- so Miso always patches in place (same index, same key).  When animating,
@@ -273,63 +273,20 @@ renderBoardSlot mAnim board _n r c =
          then renderPiece k False r c p
          else SVG.g_ [key_ k] []
 
--- | Render selected square highlight
-renderHighlights :: GameModel -> Int -> [View GameModel GameAction]
-renderHighlights gm _n = case gmSelected gm of
-  Nothing -> []
-  Just sc@(Coords r c) ->
-    let hlColor = case pieceAt (gsBoard (gmGameState gm)) sc of
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 45%, transparent)"
-          Defender -> "color-mix(in oklch, var(--piece-defender) 45%, transparent)"
-          King     -> "color-mix(in oklch, var(--piece-king) 45%, transparent)"
-          _        -> "rgba(80,200,120,0.45)"
-    in [ SVG.rect_
-        [ SP.x_ (ms (c * sqSize))
-        , SP.y_ (ms (r * sqSize))
-        , HP.width_ (ms sqSize)
-        , HP.height_ (ms sqSize)
-        , SP.fill_ hlColor
-        ] ]
-
--- | Render valid move indicators
-renderValidDots :: GameModel -> Int -> [View GameModel GameAction]
-renderValidDots gm _n =
-  let dotColor = case gmSelected gm of
-        Nothing -> "rgba(80,200,120,0.6)"
-        Just sc -> case pieceAt (gsBoard (gmGameState gm)) sc of
-          Attacker -> "color-mix(in oklch, var(--piece-attacker) 60%, transparent)"
-          Defender -> "color-mix(in oklch, var(--piece-defender) 60%, transparent)"
-          King     -> "color-mix(in oklch, var(--piece-king) 60%, transparent)"
-          _        -> "rgba(80,200,120,0.6)"
-  in [ SVG.circle_
-      [ SP.cx_ (ms (col coord * sqSize + sqSize `div` 2))
-      , SP.cy_ (ms (row coord * sqSize + sqSize `div` 2))
-      , SP.r_ (ms (sqSize `div` 5))
-      , SP.fill_ dotColor
-      ]
-  | coord <- gmValidMoves gm ]
-
--- | Render click targets for each square
-renderClickTarget :: GameModel -> Int -> Int -> Int -> View GameModel GameAction
-renderClickTarget gm _n r c =
-  let gs = gmGameState gm
-      side = turnSide gs
-      aiBlocked = (gmGameMode gm == AiMode && gmAiSide gm == side)
-               || gmAiOpponent gm == Just side
-      mpBlocked = gmGameMode gm == MultiplayerMode && gmPlayerSide gm /= Just side
-      isSpectator = gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
-      blocked = gmAiThinking gm || aiBlocked || mpBlocked || finished (gsResult gs)
-      cur = if isSpectator then "crosshair"
-            else if blocked then "default" else "pointer"
-  in SVG.rect_
-    [ SP.x_ (ms (c * sqSize))
-    , SP.y_ (ms (r * sqSize))
-    , HP.width_ (ms sqSize)
-    , HP.height_ (ms sqSize)
-    , SP.fill_ "transparent"
-    , style_ [("cursor", cur), ("touch-action", "manipulation")]
-    , SVG.onClick (GCellClicked (Coords r c))
-    ]
+-- | Cursor over the board: whether a click plays, draws an arrow or does nothing.
+clickCursor :: GameModel -> MisoString
+clickCursor gm
+  | isSpectator = "crosshair"
+  | blocked     = "default"
+  | otherwise   = "pointer"
+  where
+    gs = gmGameState gm
+    side = turnSide gs
+    aiBlocked = (gmGameMode gm == AiMode && gmAiSide gm == side)
+             || gmAiOpponent gm == Just side
+    mpBlocked = gmGameMode gm == MultiplayerMode && gmPlayerSide gm /= Just side
+    isSpectator = gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
+    blocked = gmAiThinking gm || aiBlocked || mpBlocked || finished (gsResult gs)
 
 -- | Get the game state to display based on browse index
 displayedGameState :: GameModel -> GameState
@@ -340,8 +297,8 @@ displayedGameState gm = case gmBrowseIndex gm of
                 then allStates !! i
                 else gmGameState gm
 
--- | Brief "vs Opponent" banner shown above the board before the first move,
--- occupying the same slot as the clocks.  Disappears once move history exists.
+-- | "vs Opponent" banner in the clocks' place, for a game without clocks. It
+-- stays up all game: taking it away would move the board under the players.
 viewOpponentBanner :: Int -> MisoString -> View GameModel GameAction
 viewOpponentBanner n oppName =
   H.div_
@@ -391,23 +348,26 @@ viewStatus gm =
             Just AttackerSide -> (baseCls <> " text-destructive", "Attackers Win!", ms (desc result))
             Just DefenderSide -> (baseCls, "Defenders Win!", ms (desc result))
             Nothing           -> (baseCls, "Draw!", ms (desc result))
-        | gmAiThinking gm = (baseCls <> " text-muted-foreground animate-pulse", "AI thinking...", "")
+        | Just loser <- repetitionWarning gs = (baseCls, turnMsg,
+            "This position has come up twice. The " <> (if loser == DefenderSide then "defenders" else "attackers") <> " lose if it returns.")
+        | otherwise = (turnCls, turnMsg, "")
+      (turnCls, turnMsg)
+        | gmAiThinking gm = (baseCls <> " text-muted-foreground animate-pulse", "AI thinking...")
         | isAi && gmAiSide gm == side = (baseCls,
-            (if side == AttackerSide then "Attacker's turn" else "Defender's turn") <> " (AI)", "")
-        | isAi = (baseCls, "Your turn", "")
-        | isMp && myTurn = (baseCls, "Your turn", "")
+            (if side == AttackerSide then "Attacker's turn" else "Defender's turn") <> " (AI)")
+        | isAi = (baseCls, "Your turn")
+        | isMp && myTurn = (baseCls, "Your turn")
         | isMp && gmPlayerSide gm == Nothing = (baseCls,
-            (if side == AttackerSide then "Attacker" else "Defender") <> "'s turn", "")
+            (if side == AttackerSide then "Attacker" else "Defender") <> "'s turn")
         | isMp = (baseCls <> " text-muted-foreground",
-            fromMaybe "Opponent" (gmOpponentName gm) <> "'s turn", "")
-        | side == AttackerSide = (baseCls, "Attacker's turn", "")
-        | otherwise            = (baseCls, "Defender's turn", "")
+            fromMaybe "Opponent" (gmOpponentName gm) <> "'s turn")
+        | side == AttackerSide = (baseCls, "Attacker's turn")
+        | otherwise            = (baseCls, "Defender's turn")
       borderColor
         | not (finished result) = "transparent"
         | otherwise = case winner result of
-            Just AttackerSide -> "var(--piece-attacker)"
-            Just DefenderSide -> "var(--piece-defender)"
-            _                 -> "var(--muted-foreground)"
+            Just _  -> "var(--club-brass)"
+            Nothing -> "var(--muted-foreground)"
       capSuffix
         | finished result || null caps = ""
         | otherwise = let c = length caps
@@ -484,6 +444,35 @@ viewShareSection gm gid =
         [ text "Copy Link" ]
     ]
 
+-- | The opponent's draw offer, under the turn message so it is seen at once.
+viewDrawOffer :: GameModel -> View GameModel GameAction
+viewDrawOffer gm
+  | not (gmDrawOffered gm) || finished (gsResult (gmGameState gm)) = text ""
+  | otherwise =
+    H.div_
+      [ HP.class_ "card club-draw-offer"
+      , textProp "role" "status"
+      , style_ [("max-width", normalBoardWidthCss)]
+      ]
+      [ H.span_ [ HP.class_ "font-bold" ]
+          [ text (fromMaybe "Your opponent" (gmOpponentName gm) <> " offers a draw") ]
+      , H.div_
+          [ HP.class_ "flex gap-2" ]
+          [ H.button_
+              [ HP.class_ "btn btn-sm bg-green-600 hover:bg-green-700 text-white border-green-500"
+              , style_ [("touch-action", "manipulation")]
+              , SVG.onClick GAcceptDraw
+              ]
+              [ text "Accept Draw" ]
+          , H.button_
+              [ HP.class_ "btn btn-outline btn-sm text-foreground"
+              , style_ [("touch-action", "manipulation")]
+              , SVG.onClick GDeclineDraw
+              ]
+              [ text "Decline" ]
+          ]
+      ]
+
 -- | Multiplayer controls (zen, resign, draw offer/accept/decline)
 viewMultiplayerControls :: GameModel -> View GameModel GameAction
 viewMultiplayerControls gm =
@@ -505,28 +494,15 @@ viewMultiplayerControls gm =
             , SVG.onClick GResign
             ]
             [ text "Resign" ]
-        , if gmDrawOffered gm
-            then H.div_
-              [ HP.class_ "flex gap-1" ]
-              [ H.button_
-                  [ HP.class_ "btn btn-sm bg-green-600 hover:bg-green-700 text-white border-green-500"
-                  , style_ [("touch-action", "manipulation")]
-                  , SVG.onClick GAcceptDraw
-                  ]
-                  [ text "Accept Draw" ]
-              , H.button_
-                  [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                  , style_ [("touch-action", "manipulation")]
-                  , SVG.onClick GDeclineDraw
-                  ]
-                  [ text "Decline" ]
-              ]
-            else H.button_
+        ] ++
+        -- An offer from the opponent is answered above, in viewDrawOffer.
+        [ H.button_
               [ HP.class_ "btn btn-outline btn-sm text-foreground"
               , style_ [("touch-action", "manipulation")]
               , SVG.onClick GOfferDraw
               ]
               [ text "Offer Draw" ]
+        | not (gmDrawOffered gm)
         ])
 
 -- | Opponent disconnect/reconnect notice banner.
@@ -553,6 +529,13 @@ viewPostGamePanel gm
   | gmGameMode gm /= MultiplayerMode = text ""
   | isNothing (gmPlayerSide gm) = text ""
   | not (finished (gsResult (gmGameState gm))) = text ""
+  | isJust (gmRematchGameId gm) =
+    H.div_
+      [ HP.class_ "flex items-center justify-center mt-4" ]
+      [ H.span_
+          [ HP.class_ "text-sm text-muted-foreground animate-pulse" ]
+          [ text "Starting the rematch..." ]
+      ]
   | gmRematchOffered gm =
     let n = boardSize (gsBoard (gmGameState gm))
     in H.div_
@@ -644,6 +627,7 @@ viewMoveHistory gm
                    ++ [ ctrlBtn GUndo "Undo"
                       | gmGameMode gm /= MultiplayerMode
                         || finished (gsResult (gmGameState gm))
+                      , isJust (undoTarget gm)
                       ]
                    )
                ]
@@ -654,7 +638,7 @@ viewMoveHistory gm
            | finished (gsResult (gmGameState gm))
            ]
         ++ [ H.div_
-               [ HP.class_ "flex gap-0.5 overflow-y-auto p-2 w-full rounded border border-border"
+               [ HP.class_ "club-move-list flex gap-0.5 overflow-y-auto p-2 w-full rounded border border-border"
                , style_ [("max-height", "10rem"), ("flex-direction", "column-reverse")]
                ]
                [ moveBtn gm i gs n (i == viewIdx)
@@ -712,13 +696,13 @@ moveBtn gm idx gs n isCurrent =
           in ms (show idx) <> ". " <> sideChar <> " "
                <> ms (coordStr n f) <> "-" <> ms (coordStr n t)
       label = pointer <> moveLabel
-      (textColor, borderLeftColor) = case movedPiece of
-        Attacker -> ("var(--piece-attacker)", "var(--piece-attacker)")
-        King     -> ("var(--piece-king)", "var(--piece-king)")
-        Defender -> ("var(--piece-defender)", "var(--piece-defender)")
-        Empty    -> ("var(--foreground)", "transparent")
+      pieceColor = case movedPiece of
+        Attacker -> "var(--piece-attacker)"
+        King     -> "var(--piece-king)"
+        Defender -> "var(--piece-defender)"
+        Empty    -> "transparent"
       activeCls = " border-l-2"
-      moveStyle = [("color", textColor), ("border-left-color", borderLeftColor)]
+      moveStyle = [("border-left-color", pieceColor)]
       boldCls = if isHuman || isCurrent then " font-bold" else ""
   in H.button_
     [ HP.class_ ("text-xs font-mono text-left w-full py-1 px-2 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground" <> activeCls <> boldCls)
@@ -807,22 +791,15 @@ viewChatToggle gm
         else text ""
       ]
 
--- | Chat panel (slides up from bottom when open)
+-- | Chat panel. It covers a phone's screen, and takes a place beside the board
+-- on anything wider (see "club-chat" in the styles).
 viewChatPanel :: GameModel -> View GameModel GameAction
 viewChatPanel gm
   | not (gmChatOpen gm) = text ""
   | gmGameMode gm /= MultiplayerMode = text ""
   | otherwise =
     H.div_
-      [ HP.class_ "card"
-      , style_ [ ("position", "fixed"), ("bottom", "0"), ("left", "50%")
-               , ("transform", "translateX(-50%)")
-               , ("width", "22rem"), ("max-width", "100vw")
-               , ("z-index", "50"), ("display", "flex")
-               , ("flex-direction", "column"), ("border-radius", "0.5rem 0.5rem 0 0")
-               , ("box-shadow", "0 -2px 12px rgba(0,0,0,0.15)")
-               ]
-      ]
+      [ HP.class_ "card club-chat" ]
       [ -- Header
         H.div_
           [ HP.class_ "flex items-center justify-between px-3 py-2 border-b border-border" ]
@@ -849,9 +826,11 @@ viewChatPanel gm
                      [ HP.class_ "text-muted-foreground hover:text-foreground"
                      , style_ [ ("background", "transparent"), ("border", "0")
                               , ("cursor", "pointer"), ("font-size", "1.2rem")
-                              , ("line-height", "1"), ("padding", "0 0.25rem")
+                              , ("line-height", "1"), ("padding", "0.5rem 0.75rem")
                               , ("touch-action", "manipulation")
                               ]
+                     , HP.title_ "Close chat"
+                     , textProp "aria-label" "Close chat"
                      , SVG.onClick GToggleChat
                      ]
                      [ text "\xd7" ]
@@ -860,12 +839,12 @@ viewChatPanel gm
           ]
       , -- Messages
         H.div_
-          [ HP.class_ "overflow-y-auto px-3 py-2"
-          , style_ [("max-height", "12rem"), ("min-height", "4rem")]
+          [ HP.class_ "club-chat-messages px-3 py-2" ]
+          [ H.div_ []
+              (if null visible
+               then [ H.span_ [HP.class_ "text-xs text-muted-foreground"] [text "No messages yet"] ]
+               else map viewChatMessage visible)
           ]
-          (if null visible
-           then [ H.span_ [HP.class_ "text-xs text-muted-foreground"] [text "No messages yet"] ]
-           else map viewChatMessage visible)
       , -- Input, or the name prompt when a message is waiting on an identity
         case gmChatPending gm of
           Just _ ->
@@ -961,9 +940,9 @@ viewVideoPiP gm =
      then -- Small floating pill for Calling.../Connecting... states
        H.div_
          [ HP.id_ "video-overlay"
-         , HP.class_ "shadow-lg"
+         , HP.class_ "club-call shadow-lg"
          , style_ ([ ("position", "fixed"), ("bottom", "1rem"), ("right", "1rem")
-                   , ("z-index", "52"), ("border-radius", "9999px")
+                   , ("z-index", "62"), ("border-radius", "9999px")
                    , ("display", "flex"), ("align-items", "center"), ("gap", "0.5rem")
                    , ("padding", "0.25rem 0.75rem 0.25rem 1rem")
                    , ("background", "var(--card)"), ("border", "1px solid var(--border)")
@@ -977,9 +956,9 @@ viewVideoPiP gm =
      then -- Compact pill-shaped widget for voice-only calls (~160x40)
        H.div_
          [ HP.id_ "video-overlay"
-         , HP.class_ "shadow-lg"
+         , HP.class_ "club-call shadow-lg"
          , style_ ([ ("position", "fixed"), ("bottom", "1rem"), ("right", "1rem")
-                   , ("z-index", "52"), ("border-radius", "9999px")
+                   , ("z-index", "62"), ("border-radius", "9999px")
                    , ("display", "flex"), ("align-items", "center"), ("gap", "0.5rem")
                    , ("padding", "0.25rem 0.5rem")
                    , ("background", "var(--card)"), ("border", "1px solid var(--border)")
@@ -996,12 +975,12 @@ viewVideoPiP gm =
      else -- Video mode: full PiP / theater
        let containerStyles = if isTheater
              then [ ("position", "fixed"), ("inset", "0")
-                  , ("z-index", "52"), ("overflow", "hidden")
+                  , ("z-index", "62"), ("overflow", "hidden")
                   , ("background", "#000"), ("display", "flex")
                   , ("flex-direction", "column")
                   ] ++ if showPiP then [] else [("display", "none")]
              else [ ("position", "fixed"), ("bottom", "3.5rem"), ("right", "1rem")
-                  , ("z-index", "52"), ("width", "192px"), ("height", "144px")
+                  , ("z-index", "62"), ("width", "192px"), ("height", "144px")
                   , ("border-radius", "0.5rem"), ("overflow", "hidden")
                   , ("cursor", "grab"), ("touch-action", "none"), ("will-change", "transform")
                   ] ++ if showPiP then [] else [("display", "none")]
@@ -1026,7 +1005,7 @@ viewVideoPiP gm =
        in H.div_
          [ HP.id_ "video-overlay"
          , style_ containerStyles
-         , HP.class_ "shadow-lg"
+         , HP.class_ (if isTheater then "shadow-lg" else "club-call shadow-lg")
          ]
          [ -- Video area (always 3 children: remote, local, expand/placeholder)
            H.div_
@@ -1334,9 +1313,9 @@ viewVoiceInviteBanner gm
   | otherwise =
     let oppName = fromMaybe "Opponent" (gmOpponentName gm)
     in H.div_
-      [ HP.class_ "card px-4 py-3 shadow-lg"
+      [ HP.class_ "card club-call px-4 py-3 shadow-lg"
       , style_ [ ("position", "fixed"), ("bottom", "4rem"), ("left", "1rem")
-               , ("z-index", "51"), ("min-width", "14rem")
+               , ("z-index", "61"), ("min-width", "14rem")
                ]
       ]
       [ H.div_ [ HP.class_ "text-sm font-bold mb-2" ]

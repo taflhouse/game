@@ -7,23 +7,58 @@ on:
       - '**.md'
       - 'LICENSE'
       - '.gitignore'
+  # Tips come out on Tuesdays (UTC). This saves the new one as a page and adds it
+  # to the sitemap. Scheduled runs use main, and only refresh the site.
+  schedule:
+    - cron: '20 0 * * 2'
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      # Built and tested by the test job.
+      - name: Download the site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: public
+
+      - name: Point the site at Supabase
+        run: |
+          for name in SUPABASE_URL SUPABASE_KEY VAPID_PUBLIC_KEY; do
+            [ -n "${!name}" ] || { echo "::error::$name is empty"; exit 1; }
+            sed -i "s|__${name}__|${!name}|g" public/index.js
+          done
+        env:
+          SUPABASE_URL: ${{ github.ref_name == 'main' && secrets.PROD_SUPABASE_URL || secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ github.ref_name == 'main' && secrets.PROD_SUPABASE_KEY || secrets.STAGING_SUPABASE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ github.ref_name == 'main' && secrets.PROD_VAPID_PUBLIC_KEY || secrets.STAGING_VAPID_PUBLIC_KEY }}
+
+      # Pages must stay crawlable for search engines to see this.
+      - name: Keep staging out of search results
+        if: github.ref_name != 'main'
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex\n' > public/_headers
+
       - uses: supabase/setup-cli@v1
+        if: github.event_name != 'schedule'
         with:
           version: 2.109.1
 
       - name: Push database migrations
+        if: github.event_name != 'schedule'
         run: supabase db push --db-url "$DATABASE_URL"
         env:
           DATABASE_URL: ${{ github.ref_name == 'main' && secrets.PROD_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
 
       - name: Push auth config (Brevo SMTP, site URL)
+        if: github.event_name != 'schedule'
         run: supabase config push --yes --project-ref "$PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -33,47 +68,8 @@ jobs:
           SITE_URL: ${{ github.ref_name == 'main' && 'https://taflhouse.com' || 'https://qa.taflhouse.com' }}
           SITE_URL_WILDCARD: ${{ github.ref_name == 'main' && 'https://taflhouse.com/**' || 'https://qa.taflhouse.com/**' }}
 
-      - uses: cachix/install-nix-action@v27
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
-
-      - name: Cache nix store
-        uses: actions/cache@v4
-        with:
-          path: /nix/store
-          key: nix-${{ hashFiles('flake.lock') }}
-          restore-keys: nix-
-
-      - name: Cache cabal store
-        uses: actions/cache@v4
-        with:
-          path: ~/.cabal/store
-          key: cabal-${{ hashFiles('cabal.project', '*.cabal') }}
-          restore-keys: cabal-
-
-      - name: Build
-        run: |
-          nix develop .#wasm --command bash -c '
-            wasm32-wasi-cabal update
-            wasm32-wasi-cabal build
-            rm -rf public
-            cp -r static public
-            sed -i "s|__SUPABASE_URL__|$SUPABASE_URL|g" public/index.js
-            sed -i "s|__SUPABASE_KEY__|$SUPABASE_KEY|g" public/index.js
-            sed -i "s|__VAPID_PUBLIC_KEY__|$VAPID_PUBLIC_KEY|g" public/index.js
-            MY_WASM=$(wasm32-wasi-cabal list-bin app | tail -n 1)
-            $(wasm32-wasi-ghc --print-libdir)/post-link.mjs --input "$MY_WASM" --output public/ghc_wasm_jsffi.js
-            cp "$MY_WASM" public/
-            wasm-opt -all -O2 public/app.wasm -o public/app.wasm
-            wasm-tools strip -o public/app.wasm public/app.wasm
-          '
-        env:
-          SUPABASE_URL: ${{ github.ref_name == 'main' && secrets.PROD_SUPABASE_URL || secrets.STAGING_SUPABASE_URL }}
-          SUPABASE_KEY: ${{ github.ref_name == 'main' && secrets.PROD_SUPABASE_KEY || secrets.STAGING_SUPABASE_KEY }}
-          VAPID_PUBLIC_KEY: ${{ github.ref_name == 'main' && secrets.PROD_VAPID_PUBLIC_KEY || secrets.STAGING_VAPID_PUBLIC_KEY }}
-
       - name: Deploy Edge Functions
+        if: github.event_name != 'schedule'
         run: supabase functions deploy --use-api --project-ref "$PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -82,6 +78,7 @@ jobs:
       # DB triggers read these from Vault to call the edge functions; without
       # them, push notifications and tournament round advancement silently no-op.
       - name: Sync Vault secrets for DB-triggered edge functions
+        if: github.event_name != 'schedule'
         run: |
           SERVICE_KEY=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json \
             | jq -r '.[] | select(.name == "service_role") | .api_key')

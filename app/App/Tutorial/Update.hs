@@ -8,17 +8,17 @@ import Miso hiding ((!!))
 import Miso.String (MisoString, ms, fromMisoString)
 
 import Tafl.Board
-import Tafl.Game (act, initialState)
+import Tafl.Game (act)
 import Tafl.Game.State (GameState(..), turnSide)
 import Tafl.Game.Move (getPossibleMovesFrom)
 import Tafl.AI (evaluate)
+import Tafl.Lessons
 
 import App.FFI (js_playMoveSound, js_playCaptureSound, js_getLocalStorage, js_setLocalStorage)
 import App.Model (Model)
-import App.Route (learnURI, learnLessonURI)
+import App.Route (learnURI, learnLessonURI, playBoardURI)
 import App.Tutorial.Model
 import App.Tutorial.Action
-import App.Tutorial.Lessons
 
 -- ---------------------------------------------------------------------------
 -- Update
@@ -35,7 +35,7 @@ updateTutorial = \case
     -- If props specify a lesson, select it
     props <- getProps
     case tpLessonId props of
-      Just lid -> updateTutorial (TSelectLesson lid)
+      Just lid -> openLesson lid
       Nothing  -> pure ()
 
   TutorialUnmount -> pure ()
@@ -43,41 +43,16 @@ updateTutorial = \case
   TLoadProgress ids ->
     modify $ \m -> m { tmCompletedLessons = ids }
 
-  TSelectLesson lid -> do
-    case lookupLesson lid of
-      Nothing -> modify $ \m -> m { tmLessonNotFound = True }
-      Just lesson -> do
-        let gs0 = buildGameState lesson
-        modify $ \m -> m
-          { tmLesson        = Just lesson
-          , tmStepIndex     = 0
-          , tmGameState     = gs0
-          , tmSelected      = Nothing
-          , tmValidMoves    = []
-          , tmAnimateMove   = Nothing
-          , tmCapturePoofs  = []
-          , tmEvalScore     = evaluate gs0
-          , tmShowCongrats  = False
-          , tmStepComplete  = False
-          , tmFailureCount  = 0
-          , tmShowHint      = False
-          , tmLessonNotFound = False
-          , tmStateHistory  = [gs0]
-          }
-        io_ $ pushURI (learnLessonURI lid)
-        startInfoStepTimer lesson 0
+  -- The URL decides which lesson is open: each one mounts this component
+  -- afresh (see viewLearnScreen), and TutorialMount opens it.
+  TSelectLesson lid ->
+    io_ $ pushURI (learnLessonURI lid)
 
-  TBackToLessons -> do
-    modify $ \m -> m
-      { tmLesson       = Nothing
-      , tmStepIndex    = 0
-      , tmSelected     = Nothing
-      , tmValidMoves   = []
-      , tmShowCongrats = False
-      , tmStepComplete = False
-      , tmLessonNotFound = False
-      }
+  TBackToLessons ->
     io_ $ pushURI learnURI
+
+  TPlayBoard v ->
+    io_ $ pushURI (playBoardURI v)
 
   TNextStep -> do
     m <- get
@@ -89,7 +64,7 @@ updateTutorial = \case
         in if nextIdx >= totalSteps
           then do
             -- Lesson complete
-            let lid = tlId lesson
+            let lid = ms (tlId lesson)
                 completed = if lid `elem` tmCompletedLessons m
                             then tmCompletedLessons m
                             else lid : tmCompletedLessons m
@@ -100,7 +75,7 @@ updateTutorial = \case
             saveProgress completed
           else do
             let step = tlSteps lesson !! nextIdx
-                gs = syncTurn (tsPlayerSide step) (tmGameState m)
+                gs = maybe (syncTurn (tsSide step) (tmGameState m)) id (tsPosition step)
                 history = take nextIdx (tmStateHistory m) ++ [gs]
             modify $ \x -> x
               { tmStepIndex    = nextIdx
@@ -149,11 +124,11 @@ updateTutorial = \case
           case tsKind step of
             InfoStep -> pure ()
 
-            MoveStep mAllowedPieces mAllowedTargets mAutoResp ->
-              handleMoveStepClick coords gs step mAllowedPieces mAllowedTargets mAutoResp
+            MoveStep m' mAutoResp ->
+              handleMoveStepClick coords gs step m' mAutoResp
 
-            ChallengeStep predicate mAutoResp ->
-              handleChallengeClick coords gs step predicate mAutoResp
+            ChallengeStep goal ->
+              handleChallengeClick coords gs step goal
 
   TAdvanceAfterDelay -> do
     m <- get
@@ -195,7 +170,7 @@ updateTutorial = \case
     m <- get
     case tmLesson m of
       Just lesson
-        | tlId lesson == lid
+        | ms (tlId lesson) == lid
         , tmStepIndex m == idx
         , not (tmShowCongrats m)
         , InfoStep <- tsKind (tlSteps lesson !! idx) ->
@@ -210,29 +185,39 @@ updateTutorial = \case
                     scheduleTick lid idx
       _ -> pure ()
 
+openLesson :: MisoString -> Effect Model TutorialProps TutorialModel TutorialAction
+openLesson lid = case lookupLesson (fromMisoString lid) of
+  Nothing -> modify $ \m -> m { tmLessonNotFound = True }
+  Just lesson -> do
+    let gs0 = tlStart lesson
+    modify $ \m -> m
+      { tmLesson       = Just lesson
+      , tmGameState    = gs0
+      , tmEvalScore    = evaluate gs0
+      , tmStateHistory = [gs0]
+      }
+    startInfoStepTimer lesson 0
+
 -- ---------------------------------------------------------------------------
 -- Move step click handler
 -- ---------------------------------------------------------------------------
 
 handleMoveStepClick
   :: Coords -> GameState -> TutorialStep
-  -> Maybe [Coords] -> Maybe [Coords] -> Maybe MoveAction
+  -> MoveAction -> Maybe MoveAction
   -> Effect Model TutorialProps TutorialModel TutorialAction
-handleMoveStepClick coords gs step mAllowedPieces mAllowedTargets mAutoResp = do
+handleMoveStepClick coords gs step (MoveAction piece0 target) mAutoResp = do
   m <- get
   let board = gsBoard gs
       piece = pieceAt board coords
-      side  = tsPlayerSide step
+      side  = tsSide step
 
   case tmSelected m of
     Nothing ->
       -- Trying to select a piece
-      if canControl side piece && pieceAllowed coords mAllowedPieces
+      if canControl side piece && coords == piece0
         then do
-          let allMoves = getPossibleMovesFrom gs coords
-              validMoves = case mAllowedTargets of
-                Nothing      -> allMoves
-                Just targets -> filter (`elem` targets) allMoves
+          let validMoves = filter (== target) (getPossibleMovesFrom gs coords)
           modify $ \x -> x
             { tmSelected  = Just coords
             , tmValidMoves = validMoves
@@ -276,12 +261,9 @@ handleMoveStepClick coords gs step mAllowedPieces mAllowedTargets mAutoResp = do
               Nothing -> withSink $ \sink -> do
                 threadDelay 800000
                 sink TAdvanceAfterDelay
-          else if canControl side (pieceAt board coords) && pieceAllowed coords mAllowedPieces
+          else if canControl side (pieceAt board coords) && coords == piece0
             then do
-              let allMoves = getPossibleMovesFrom gs coords
-                  validMoves = case mAllowedTargets of
-                    Nothing      -> allMoves
-                    Just targets -> filter (`elem` targets) allMoves
+              let validMoves = filter (== target) (getPossibleMovesFrom gs coords)
               modify $ \x -> x
                 { tmSelected  = Just coords
                 , tmValidMoves = validMoves
@@ -300,13 +282,13 @@ handleMoveStepClick coords gs step mAllowedPieces mAllowedTargets mAutoResp = do
 
 handleChallengeClick
   :: Coords -> GameState -> TutorialStep
-  -> (GameState -> Bool) -> Maybe MoveAction
+  -> Goal
   -> Effect Model TutorialProps TutorialModel TutorialAction
-handleChallengeClick coords gs step predicate mAutoResp = do
+handleChallengeClick coords gs step goal = do
   m <- get
   let board = gsBoard gs
       piece = pieceAt board coords
-      side  = tsPlayerSide step
+      side  = tsSide step
 
   case tmSelected m of
     Nothing ->
@@ -324,7 +306,7 @@ handleChallengeClick coords gs step predicate mAutoResp = do
           then do
             let moveAction = MoveAction sel coords
                 gs' = act gs moveAction
-            if predicate gs'
+            if meetsGoal side goal gs'
               then do
                 let poofs = [(c, pieceAt (gsBoard gs) c) | c <- gsCaptures gs']
                 io_ (if null poofs then js_playMoveSound else js_playCaptureSound True)
@@ -343,13 +325,9 @@ handleChallengeClick coords gs step predicate mAutoResp = do
                   withSink $ \sink -> do
                     threadDelay 400000
                     sink TPoofsDone
-                case mAutoResp of
-                  Just autoMove -> withSink $ \sink -> do
-                    threadDelay 600000
-                    sink (TAutoResponseExec autoMove)
-                  Nothing -> withSink $ \sink -> do
-                    threadDelay 800000
-                    sink TAdvanceAfterDelay
+                withSink $ \sink -> do
+                  threadDelay 800000
+                  sink TAdvanceAfterDelay
               else
                 -- Failed: don't apply move, show hint immediately
                 modify $ \x -> x
@@ -396,24 +374,13 @@ startInfoStepTimer lesson idx =
         { tmAutoAdvanceRemaining = infoStepDurationSeconds
         , tmAutoAdvancePaused    = False
         }
-      scheduleTick (tlId lesson) idx
+      scheduleTick (ms (tlId lesson)) idx
     _ -> pure ()
-
-buildGameState :: TutorialLesson -> GameState
-buildGameState lesson =
-  let gs = initialState (tlVariant lesson)
-  in gs { gsBoard = tlInitialBoard lesson
-        , gsTurn  = tlInitialTurn lesson
-        }
 
 syncTurn :: Side -> GameState -> GameState
 syncTurn side gs
   | turnSide gs == side = gs
   | otherwise           = gs { gsTurn = gsTurn gs + 1 }
-
-pieceAllowed :: Coords -> Maybe [Coords] -> Bool
-pieceAllowed _ Nothing          = True
-pieceAllowed c (Just allowList) = c `elem` allowList
 
 parseProgressList :: MisoString -> [MisoString]
 parseProgressList s

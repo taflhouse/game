@@ -7,14 +7,26 @@ import Hedgehog
 import qualified Hedgehog.Gen as Gen
 import qualified Hedgehog.Range as Range
 import qualified Data.Vector as V
-import Data.List (sort)
+import Control.Monad (forM_)
+import Data.List (nub, sort)
+import qualified Data.Map.Strict as Map
+import qualified Data.Text as T
+import Data.Text (Text)
 
 import Tafl.Board
-import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, variantDefaultRules)
-import Tafl.Game (act, initialState, GameState(..), GameResult(..))
+import Tafl.AI (AiConfig(..), bestMove)
+import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, currentRulesVersion, rulesFor)
+import Tafl.Game (act, initialState, initialStateFor, stepBack, GameState(..), GameResult(..))
 import Tafl.Game.Fort (kingEscapedThroughFort)
-import Tafl.Game.Move (getPossibleActions, isActionPossible)
-import Tafl.Game.Symmetry (canonicalBoardKey, rotate90, mirrorBoard, symmetryVariants)
+import Tafl.Game.Move (getPossibleActions, getPossibleMovesFrom, isActionPossible)
+import Tafl.Game.State (turnSide)
+import Tafl.PastGames
+import Tafl.Guide
+import Tafl.Lessons hiding (Goal(..))
+import Tafl.Lessons (Goal(WinsGame, OpensTwoWays))
+import Tafl.Showcase
+import Tafl.Tips
+import Tafl.Game.Symmetry (canonicalBoardKey, repetitionWarning, rotate90, mirrorBoard, symmetryVariants)
 
 -- ---------------------------------------------------------------------------
 -- Minimal model simulation (mirrors app/Main.hs update logic)
@@ -190,6 +202,20 @@ main = hspec $ do
     it "undo all moves" $
       checkInvariant (undo . undo . undo . undo . undo $ applyNMoves 5 m0)
 
+    it "undo against the computer always gives the person the turn" $ do
+      let states n = simHistory (applyNMoves n m0)
+          turnsAfter computer n = fmap (\(before, s) -> (length before, turnSide s)) (stepBack (Just computer) (states n))
+      -- The person attacks: one click takes back the reply and their own move.
+      turnsAfter DefenderSide 4 `shouldBe` Just (2, AttackerSide)
+      -- The computer has yet to reply, so only the person's move goes.
+      turnsAfter DefenderSide 3 `shouldBe` Just (2, AttackerSide)
+      turnsAfter AttackerSide 5 `shouldBe` Just (3, DefenderSide)
+      -- The computer opened, and there is no move of the person's to take back.
+      turnsAfter AttackerSide 1 `shouldBe` Nothing
+
+    it "undo without a computer takes back one move" $
+      fmap (length . fst) (stepBack Nothing (simHistory (applyNMoves 3 m0))) `shouldBe` Just 2
+
     it "undo on empty history" $
       checkInvariant (undo m0)
 
@@ -320,7 +346,7 @@ main = hspec $ do
   describe "Shield wall captures" $ do
     let n = 9
 
-    it "captures a wall when the completing move is the inward support square" $ do
+    it "closes from in front only in games under the old rules" $ do
       let wallBoard = mkBoard n
             [ (Coords 2 8, Attacker)
             , (Coords 3 7, Attacker)
@@ -329,8 +355,9 @@ main = hspec $ do
             , (Coords 5 8, Attacker)
             , (Coords 4 6, Attacker)
             ]
-          gs = mkGameState wallBoard
+          gs = (mkGameState wallBoard) { gsRules = copenhagen { shieldWallsFromFront = True } }
           gs' = act gs (MoveAction (Coords 4 6) (Coords 4 7))
+      gsCaptures (act (mkGameState wallBoard) (MoveAction (Coords 4 6) (Coords 4 7))) `shouldBe` []
       sort (gsCaptures gs') `shouldBe` sort [Coords 3 8, Coords 4 8]
       pieceAt (gsBoard gs') (Coords 3 8) `shouldBe` Empty
       pieceAt (gsBoard gs') (Coords 4 8) `shouldBe` Empty
@@ -386,6 +413,178 @@ main = hspec $ do
           gs' = act gs (MoveAction (Coords 2 5) (Coords 2 8))
       gsCaptures gs' `shouldBe` [Coords 1 8]
 
+  -- -------------------------------------------------------------------------
+  -- Tips: every published line must be true of the engine
+  -- -------------------------------------------------------------------------
+  describe "Tips" $ do
+    it "have unique ids and real dates" $ do
+      nub (map tipId allTips) `shouldBe` map tipId allTips
+      map tipDate allTips `shouldSatisfy` all validDate
+
+    it "stay hidden until their date" $ do
+      map tipId (publishedTips "") `shouldBe` []
+      let d = maximum (map tipDate allTips)
+      length (publishedTips (d <> "T00:00:00Z")) `shouldBe` length allTips
+      filter ((== d) . tipDate) (publishedTips "2026-12-27T09:00:00Z") `shouldBe'` []
+
+    it "blocking beside the corner fails, as leave-a-gap-by-the-corner says" $ do
+      let t  = head [ x | x <- allTips, tipId x == "leave-a-gap-by-the-corner" ]
+          mv a b = MoveAction (squareAt 11 a) (squareAt 11 b)
+          gs = foldl act (tipState t) [mv "b6" "b1", mv "e1" "c1"]
+      gsCaptures gs `shouldBe` [squareAt 11 "b1"]
+
+    mapM_ tipSpec allTips
+
+  -- -------------------------------------------------------------------------
+  -- The rules pages
+  -- -------------------------------------------------------------------------
+  describe "Rules pages" $
+    mapM_ (\(v, d) -> it (show v ++ ": " ++ T.unpack (dgCaption d)) $ do
+        let gs = diagramState v d
+            mv = diagramMove v d
+            after = act gs mv
+            n = V.length (gsBoard gs)
+        finished (gsResult gs) `shouldBe` False
+        isActionPossible gs mv `shouldBe` True
+        case dgShows d of
+          Wins -> winner (gsResult after) `shouldBe` Just (dgSide d)
+          Removes sqs -> do
+            sort (map (squareName n) (gsCaptures after)) `shouldBe` sort sqs
+            finished (gsResult after) `shouldBe` False)
+      [ (v, d) | v <- [minBound .. maxBound], s <- rulesGuide v, Just d <- [secDiagram s] ]
+
+  -- -------------------------------------------------------------------------
+  -- The game on the home page
+  -- -------------------------------------------------------------------------
+  describe "Lessons" $ do
+    it "have their own ids, and every board has a tutorial" $ do
+      let ids = map tlId allLessons
+      ids `shouldBe` nub ids
+      map tlId (concatMap tutorialLessons tutorials) `shouldBe` ids
+      [ v | v <- [minBound .. maxBound]
+          , (gsRules (initialState v)) { cornerBaseWidth = 0 }
+              /= (gsRules (initialState (tutorialFor v))) { cornerBaseWidth = 0 } ] `shouldBe` []
+
+    forM_ allLessons $ \l ->
+      it (T.unpack (tlId l) ++ " can be finished by every answer it accepts") $
+        playLesson (tlStart l) (tlSteps l)
+
+  describe "Home page game" $ do
+    let states = map frState showcaseFrames
+        over = finished . gsResult
+        escapes gs = winner (gsResult gs) == Just DefenderSide
+
+    it "is legal, and ends with the king's escape" $ do
+      [ isActionPossible gs m | (gs, m) <- zip states showcaseMoves ] `shouldSatisfy` and
+      map over (init states) `shouldSatisfy` all not
+      desc (gsResult (last states)) `shouldBe` "King escaped!"
+
+    it "takes the pieces its script says, and never passes up a win" $ do
+      map (map (squareName 9) . gsCaptures) (tail states)
+        `shouldBe` [[], [], ["g1"], [], ["f8"], [], [], []]
+      -- The king leaves as soon as the edge is open.
+      let canEscape gs = turnSide gs == DefenderSide && any (escapes . act gs) (getPossibleActions gs)
+      map canEscape states `shouldBe` [ i == length states - 2 | i <- [0 .. length states - 1] ]
+
+    it "shows the king two ways out once he leaves the throne" $ do
+      let run = showcaseFrames !! (length showcaseFrames - 3)
+          -- the same position with the king to move
+          free = (frState run) { gsTurn = 1 }
+      length (frArrows run) `shouldBe` 2
+      [ escapes (act free (MoveAction a b)) | (a, b) <- frArrows run ] `shouldBe` [True, True]
+
+    it "leaves the attackers no answer to the king's run" $ do
+      let run = states !! (length states - 3)
+          replies = map (act run) (getPossibleActions run)
+      replies `shouldSatisfy` all (\gs ->
+        not (over gs) && any (escapes . act gs) (getPossibleActions gs))
+
+    it "keeps every piece where the engine has it" $
+      mapM_ (\fr -> do
+        let start = gsBoard (frState (head showcaseFrames))
+            shown = sort [ (now, pieceAt start c) | (c, (now, True)) <- Map.toList (frPieces fr) ]
+            board = gsBoard (frState fr)
+            n = boardSize board
+        map (\(Coords r c, p) -> (r, c, show p)) shown `shouldBe`
+          [ (r, c, show p) | r <- [0 .. n - 1], c <- [0 .. n - 1], let p = pieceAt board (Coords r c), p /= Empty ])
+        showcaseFrames
+
+  -- -------------------------------------------------------------------------
+  -- Past games: whose win it was, and putting the list together
+  -- -------------------------------------------------------------------------
+  describe "Past games" $ do
+    let me = "me" :: String
+        blank = PastGame Nothing Nothing Nothing False False Nothing
+        attacking = blank { pgAttacker = Just me, pgDefender = Just "you" }
+        defending = blank { pgAttacker = Just "you", pgDefender = Just me }
+        won s g = g { pgWinner = Just s }
+
+    it "a loss is not a win" $ do
+      winRate me [won DefenderSide attacking] `shouldBe` Just 0
+      winRate me [won AttackerSide defending] `shouldBe` Just 0
+      winRate me [won AttackerSide attacking] `shouldBe` Just 100
+
+    it "a draw counts as a game" $
+      winRate me [attacking, won DefenderSide defending] `shouldBe` Just 50
+
+    it "the player has the side the engine doesn't" $ do
+      playerSide me blank { pgAiSide = Just AttackerSide } `shouldBe` Just DefenderSide
+      playerSide me blank { pgAiSide = Just DefenderSide } `shouldBe` Just AttackerSide
+
+    it "an engine standing in under the player's id is told apart" $ do
+      let both = blank { pgAttacker = Just me, pgDefender = Just me }
+      playerSide me both { pgAiAttacks = True } `shouldBe` Just DefenderSide
+      playerSide me both `shouldBe` Just AttackerSide
+
+    it "practice, unfinished and other people's games are left out" $
+      winRate me [ won AttackerSide blank
+                 , attacking { pgInProgress = True }
+                 , won AttackerSide attacking { pgAttacker = Just "them" }
+                 ] `shouldBe` Nothing
+
+  describe "Loading past games" $ do
+    -- A game is its id and when it was played.
+    let answer run got listed l = answerLoad fst snd run got (listed :: [(Int, Int)]) l
+        step (Waiting l) f = f l
+        step other _       = other
+        new = beginLoad 3 noLoad
+        run1 = loadRun new
+
+    it "replaces the list after the last answer, newest first and without repeats" $
+      case answer run1 (Just [(1, 10)]) [] new
+             `step` answer run1 (Just [(2, 30), (1, 10)]) []
+             `step` answer run1 (Just [(3, 20)]) [] of
+        Loaded _ complete games -> (complete, games) `shouldBe` (True, [(2, 30), (3, 20), (1, 10)])
+        other -> expectationFailure (show other)
+
+    it "drops a game that is no longer returned, such as a cancelled one" $
+      case answer run1 (Just []) [(9, 90)] new
+             `step` answer run1 (Just [(1, 10)]) [(9, 90)]
+             `step` answer run1 (Just []) [(9, 90)] of
+        Loaded _ _ games -> games `shouldBe` [(1, 10)]
+        other -> expectationFailure (show other)
+
+    it "keeps what was listed and reports it when a query fails" $
+      case answer run1 (Just [(1, 10)]) [(9, 90)] new
+             `step` answer run1 Nothing [(9, 90)]
+             `step` answer run1 (Just []) [(9, 90)] of
+        Loaded _ complete games -> (complete, games) `shouldBe` (False, [(9, 90), (1, 10)])
+        other -> expectationFailure (show other)
+
+    it "ignores answers to an earlier load or after a sign-out" $ do
+      answer run1 (Just [(1, 10)]) [] (beginLoad 3 new) `shouldBe` Ignored
+      answer run1 (Just [(1, 10)]) [] (cancelLoad new) `shouldBe` Ignored
+      answer (loadRun (cancelLoad new)) (Just [(1, 10)]) [] (cancelLoad new) `shouldBe` Ignored
+
+    it "gives the same list whatever order the answers arrive in" $ hedgehog $ do
+      -- Ids and times are the same number, so equal ids are the same game.
+      batches <- forAll $ Gen.list (Range.linear 1 5)
+        (Gen.list (Range.linear 0 6) ((\i -> (i, i)) <$> Gen.int (Range.linear 0 12)))
+      shuffled <- forAll $ Gen.shuffle batches
+      let l0 = beginLoad (length batches) noLoad
+          runAll bs = foldl (\acc b -> acc `step` answer (loadRun l0) (Just (nub b)) []) (Waiting l0) bs
+      runAll batches === runAll shuffled
+
   describe "Exit forts" $ do
     -- A king in an edge pocket walled in on all three open sides: sealed
     -- against attackers, but with nowhere to go.
@@ -422,10 +621,104 @@ main = hspec $ do
       let gs = withRules copenhagen (mkBoard 11 (withRoom 11))
       kingEscapedThroughFort gs `shouldBe` True
 
-    it "demands a mobile king on 11x11 and above but not below" $ do
-      map (exitFortRequiresMobileKing . variantDefaultRules)
-          [Brandubh, Tablut, Classic, Parlett, AleaEvangelii]
+    it "belong to the Copenhagen boards" $ do
+      map (exitForts . rulesFor currentRulesVersion) [Brandubh, Tablut, Classic, Parlett, AleaEvangelii]
         `shouldBe` [False, False, True, True, True]
+
+  -- -----------------------------------------------------------------------
+  -- The published rules, and the ones earlier games were played under
+  -- -----------------------------------------------------------------------
+  describe "Rules" $ do
+    let at v ps side = let gs = initialState v
+                           n = V.length (gsBoard gs)
+                       in gs { gsBoard = mkBoard n [ (squareAt n q, p) | (q, p) <- ps ]
+                             , gsBoardHistory = mempty
+                             , gsTurn = if side == AttackerSide then 0 else 1 }
+        go gs a b = let n = V.length (gsBoard gs) in act gs (MoveAction (squareAt n a) (squareAt n b))
+        won gs = winner (gsResult gs)
+        reach gs a = let n = V.length (gsBoard gs) in map (squareName n) (getPossibleMovesFrom gs (squareAt n a))
+        old gs v = gs { gsRules = rulesFor 1 v }
+        shuffleOf [a, b, c, d] = [(a, b), (c, d), (b, a), (d, c)]
+        shuffleOf _ = []
+
+    it "soldiers cross the empty throne without stopping on it" $ do
+      let gs = at Classic [("f3", Attacker), ("b2", King)] AttackerSide
+          n = V.length (gsBoard gs)
+      reach gs "f3" `shouldSatisfy` elem "f9"
+      reach gs "f3" `shouldSatisfy` notElem "f6"
+      isActionPossible gs (MoveAction (squareAt n "f3") (squareAt n "f9")) `shouldBe` True
+      isActionPossible gs (MoveAction (squareAt n "f3") (squareAt n "f6")) `shouldBe` False
+      reach (old gs Classic) "f3" `shouldSatisfy` notElem "f9"
+
+    it "nobody crosses the throne while the king is on it" $
+      reach (at Classic [("f3", Attacker), ("f6", King)] AttackerSide) "f3" `shouldSatisfy` notElem "f9"
+
+    it "a third repetition loses for the defenders, and drew before" $ do
+      let moves = concat (replicate 2 (shuffleOf ["d1", "c1", "f8", "g8"]))
+          play gs = scanl (\g (a, b) -> go g a b) gs moves
+          new = play (initialState Classic)
+          before = play (initialStateFor 1 Classic)
+      map (finished . gsResult) (init new) `shouldSatisfy` all not
+      won (last new) `shouldBe` Just AttackerSide
+      map repetitionWarning (take 5 new) `shouldBe` [Nothing, Nothing, Nothing, Nothing, Just DefenderSide]
+      any (\g -> finished (gsResult g) && won g == Nothing) before `shouldBe` True
+
+    it "a mirrored position is not a repetition" $ do
+      let gs = foldl (\g (a, b) -> go g a b) (initialState Classic)
+                 [("d1", "c1"), ("f8", "g8"), ("h1", "i1"), ("g8", "f8"), ("c1", "d1"), ("f8", "g8")]
+      finished (gsResult gs) `shouldBe` False
+
+    it "the computer defends without repeating itself into a loss" $ do
+      let once = shuffleOf ["d1", "c1", "f8", "g8"]
+          gs = foldl (\g (a, b) -> go g a b) (initialState Classic) (once ++ take 3 once)
+          Just mv = bestMove (AiConfig 1 200) gs
+      finished (gsResult (go gs "g8" "f8")) `shouldBe` True
+      finished (gsResult (act gs mv)) `shouldBe` False
+
+    it "the computer defends against an attacker who only moves back and forth" $ do
+      let play :: Int -> (Text, Text) -> GameState -> GameState
+          play k (a, b) gs
+            | k == 0 || finished (gsResult gs) = gs
+            | even (gsTurn gs) = play (k - 1) (b, a) (go gs a b)
+            | otherwise = maybe gs (play (k - 1) (a, b) . act gs) (bestMove (AiConfig 2 3000) gs)
+          end v move = desc (gsResult (play 60 move (initialState v)))
+      [ end v move | v <- [Tablut, Brandubh, Classic], move <- [("d1", "c1"), ("a4", "a3")] ]
+        `shouldSatisfy` notElem "Position repeated three times"
+
+    it "two attackers capture the king in the open on Brandubh and Tablut" $ do
+      won (go (at Brandubh [("b5", King), ("a5", Attacker), ("c1", Attacker), ("f2", Defender)] AttackerSide) "c1" "c5") `shouldBe` Just AttackerSide
+      won (go (at Tablut [("c6", King), ("b6", Attacker), ("d1", Attacker), ("g3", Defender)] AttackerSide) "d1" "d6") `shouldBe` Just AttackerSide
+      won (go (at Classic [("c8", King), ("b8", Attacker), ("d1", Attacker), ("g3", Defender)] AttackerSide) "d1" "d8") `shouldBe` Nothing
+
+    it "the king is safe when he steps between two attackers" $
+      won (go (at Brandubh [("b2", King), ("a5", Attacker), ("c5", Attacker), ("f2", Defender)] DefenderSide) "b2" "b5") `shouldBe` Nothing
+
+    it "beside the throne he falls to three attackers, and on it to four" $ do
+      won (go (at Brandubh [("d3", King), ("c3", Attacker), ("e1", Attacker), ("f6", Defender)] AttackerSide) "e1" "e3") `shouldBe` Nothing
+      won (go (at Brandubh [("d3", King), ("c3", Attacker), ("e3", Attacker), ("a2", Attacker), ("f6", Defender)] AttackerSide) "a2" "d2") `shouldBe` Just AttackerSide
+      let onThrone extra = at Brandubh ([("d4", King), ("c4", Attacker), ("d5", Attacker), ("e1", Attacker), ("f6", Defender)] ++ extra) AttackerSide
+      won (go (onThrone []) "e1" "e4") `shouldBe` Nothing
+      won (go (onThrone [("d3", Attacker)]) "e1" "e4") `shouldBe` Just AttackerSide
+
+    it "Brandubh corners help to capture the king" $
+      won (go (at Brandubh [("b1", King), ("c5", Attacker), ("f6", Defender)] AttackerSide) "c5" "c1") `shouldBe` Just AttackerSide
+
+    it "the king escapes at the edge on Tablut and at a corner elsewhere" $ do
+      let run v = won (go (at v [("c3", King), ("f7", Attacker)] DefenderSide) "c3" "c1")
+      map run [Tablut, Brandubh, Classic] `shouldBe` [Just DefenderSide, Nothing, Nothing]
+
+    it "Tablut corners are ordinary squares" $ do
+      reach (at Tablut [("a4", Attacker), ("e5", King)] AttackerSide) "a4" `shouldSatisfy` elem "a1"
+      gsCaptures (go (at Tablut [("b1", Attacker), ("c5", Defender), ("e5", King)] DefenderSide) "c5" "c1") `shouldBe` []
+
+    it "a shield wall takes the defenders beside the king and leaves him" $ do
+      let gs = at Classic [("c1", Attacker), ("d2", Attacker), ("e2", Attacker), ("f5", Attacker), ("d1", Defender), ("e1", King), ("b5", Defender)] AttackerSide
+      map (squareName 11) (gsCaptures (go gs "f5" "f1")) `shouldBe` ["d1"]
+      gsCaptures (go (old gs Classic) "f5" "f1") `shouldBe` []
+
+    it "shield walls belong to the Copenhagen boards" $ do
+      let wall v = length (gsCaptures (go (at v [("c1", Attacker), ("d2", Attacker), ("e2", Attacker), ("f5", Attacker), ("d1", Defender), ("e1", Defender), ("b5", King)] AttackerSide) "f5" "f1"))
+      map wall [Tablut, Classic] `shouldBe` [0, 2]
 
   -- -----------------------------------------------------------------------
   -- Property-based tests: Board symmetry
@@ -495,6 +788,58 @@ main = hspec $ do
       assert $ all (\a -> from a /= to a) actions
 
 -- ---------------------------------------------------------------------------
+-- Tips
+-- ---------------------------------------------------------------------------
+
+validDate :: T.Text -> Bool
+validDate d = case map T.unpack (T.splitOn "-" d) of
+  [y, m, dd] -> length y == 4 && length m == 2 && length dd == 2
+             && m >= "01" && m <= "12" && dd >= "01" && dd <= "31"
+  _ -> False
+
+shouldBe' :: [Tip] -> [Tip] -> Expectation
+shouldBe' a b = map tipId a `shouldBe` map tipId b
+
+tipSpec :: Tip -> Spec
+tipSpec t = it (T.unpack (tipId t)) $ do
+  let gs0    = tipState t
+      moves  = tipMoves t
+      states = scanl act gs0 moves
+      first  = states !! 1
+      wins s gs = finished (gsResult gs) && winner (gsResult gs) == Just s
+      winning gs = any (wins (turnSide gs) . act gs) (getPossibleActions gs)
+      replies = map (act first) (getPossibleActions first)
+      capturing gs = any (not . null . gsCaptures . act gs) (getPossibleActions gs)
+      landing = to (head moves)
+  turnSide gs0 `shouldBe` tipSide t
+  -- The line is legal and nothing ends it early.
+  [ isActionPossible gs m | (gs, m) <- zip states moves ] `shouldSatisfy` and
+  map (finished . gsResult) (init states) `shouldSatisfy` all not
+  case tipClaim t of
+    WinsNow     -> first `shouldSatisfy` wins (tipSide t)
+    ForcesWin   -> do
+      replies `shouldSatisfy` (not . null)
+      replies `shouldSatisfy` all (\gs -> not (finished (gsResult gs)) && winning gs)
+      last states `shouldSatisfy` wins (tipSide t)
+    StopsEscape -> do
+      gs0 { gsTurn = gsTurn gs0 + 1 } `shouldSatisfy` winning
+      first `shouldSatisfy` (not . winning)
+      concatMap gsCaptures replies `shouldSatisfy` notElem landing
+    Forks       -> do
+      gsCaptures first `shouldBe` []
+      replies `shouldSatisfy` all capturing
+      replies `shouldSatisfy` all (null . gsCaptures)
+      gsCaptures (last states) `shouldSatisfy` (not . null)
+    StopsCapture -> do
+      gs0 { gsTurn = gsTurn gs0 + 1 } `shouldSatisfy` capturing
+      concatMap gsCaptures replies `shouldBe` []
+    Takes n     -> length (nub (gsCaptures first)) `shouldBe` n
+    StandsSafe  -> do
+      gsCaptures first `shouldBe` []
+      pieceAt (gsBoard first) landing `shouldSatisfy` (/= Empty)
+      concatMap gsCaptures replies `shouldSatisfy` notElem landing
+
+-- ---------------------------------------------------------------------------
 -- Generators
 -- ---------------------------------------------------------------------------
 
@@ -512,7 +857,8 @@ genBoard = do
 genGameState :: Gen GameState
 genGameState = do
   variant <- Gen.element [minBound .. maxBound]
-  let gs0 = initialState variant
+  version <- Gen.int (Range.constant 1 currentRulesVersion)
+  let gs0 = initialStateFor version variant
   numMoves <- Gen.int (Range.linear 0 30)
   playRandomMoves numMoves gs0
 
@@ -526,3 +872,38 @@ playRandomMoves n gs
       actions -> do
         move <- Gen.element actions
         playRandomMoves (n - 1) (act gs move)
+
+-- | Plays a lesson from a step on, down every line that it accepts.
+playLesson :: GameState -> [TutorialStep] -> Expectation
+playLesson _ [] = pure ()
+playLesson before (s : rest) = case tsKind s of
+  InfoStep -> playLesson gs rest
+  MoveStep m reply -> do
+    getPossibleActions gs `shouldSatisfy` (m `elem`)
+    sound (act gs m)
+    case reply of
+      Nothing -> playLesson (act gs m) rest
+      Just r -> do
+        let gs' = act gs m
+        finished (gsResult gs') `shouldBe` False
+        getPossibleActions gs' `shouldSatisfy` (r `elem`)
+        -- The reply is there to be shown that it can't stop the king.
+        meetsGoal (tsSide s) OpensTwoWays gs' `shouldBe` True
+        playLesson (act gs' r) rest
+  ChallengeStep goal -> do
+    let answers = [ g | m <- getPossibleActions gs, let g = act gs m, meetsGoal (tsSide s) goal g ]
+    length answers `shouldSatisfy` (> 0)
+    -- A challenge has something to find.
+    length answers `shouldSatisfy` (<= 5)
+    forM_ answers $ \g -> sound g >> playLesson g rest
+  where
+    gs = maybe carried id (tsPosition s)
+    carried | turnSide before == tsSide s = before
+            | otherwise = before { gsTurn = gsTurn before + 1 }
+    wins side g = [ m | m <- getPossibleActions g, meetsGoal side WinsGame (act g m) ]
+    -- A move that doesn't win passes up no win, and leaves none to the other side.
+    sound g
+      | finished (gsResult g) = pure ()
+      | otherwise = do
+          wins (tsSide s) gs `shouldBe` []
+          wins (turnSide g) g `shouldBe` []

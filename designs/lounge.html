@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lounge · Taflhouse</title>
+<meta name="description" content="The members' lounge at Taflhouse: your games, open tables waiting for an opponent, and live boards to watch.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/board.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Masthead ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="lounge.html" class="menu-active" aria-current="page">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+
+      <!-- Member: account dropdown -->
+      <div data-member>
+        <button class="btn btn-sm btn-ghost gap-2 px-1.5 sm:px-2" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Your account, Signe Holmqvist">
+          <span class="avatar avatar-placeholder">
+            <span class="w-7 rounded-full bg-base-300 text-base-content"><span class="text-xs font-semibold">SH</span></span>
+          </span>
+          <span class="hidden text-sm tabular-nums text-base-content/80 sm:inline">2,148</span>
+        </button>
+        <ul class="dropdown dropdown-end menu z-20 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+          <li class="menu-title">
+            <span class="font-display text-lg font-semibold normal-case text-base-content">Signe Holmqvist</span>
+            <span class="text-xs font-normal tabular-nums text-base-content/70">Rating 2,148 &middot; Copenhagen</span>
+          </li>
+          <li><a href="#your-games"><i data-lucide="history" class="size-4" aria-hidden="true"></i>Your games</a></li>
+          <li><a href="#ladder"><i data-lucide="user" class="size-4" aria-hidden="true"></i>Profile</a></li>
+          <li><a href="settings.html"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+          <li><button type="button" id="sign-out"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</button></li>
+        </ul>
+      </div>
+      <!-- Guest: sign in -->
+      <button type="button" class="btn btn-sm btn-ghost" data-guest hidden onclick="signInModal.showModal()">Sign in</button>
+
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu"><i data-lucide="menu" class="size-4" aria-hidden="true"></i>Menu</button>
+      <ul class="dropdown dropdown-end menu z-20 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html" class="menu-active" aria-current="page">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ Preview state (mockup only) ============ -->
+<div class="border-b border-base-300 bg-base-200">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
+    <span id="preview-label" class="text-xs font-medium uppercase tracking-[0.14em] text-base-content/70">Preview state</span>
+    <div class="join" role="radiogroup" aria-labelledby="preview-label">
+      <input class="join-item btn btn-xs" type="radio" name="preview" value="busy" aria-label="Busy evening" checked>
+      <input class="join-item btn btn-xs" type="radio" name="preview" value="quiet" aria-label="Quiet">
+      <input class="join-item btn btn-xs" type="radio" name="preview" value="guest" aria-label="Guest">
+    </div>
+    <button type="button" id="show-toast" class="btn btn-xs btn-ghost"><i data-lucide="bell-ring" class="size-3.5" aria-hidden="true"></i>Show match toast</button>
+  </div>
+</div>
+
+<!-- ============ f6 / Welcome (member) ============ -->
+<section id="welcome" data-member aria-labelledby="welcome-title" class="border-b border-base-300">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12 lg:px-8">
+    <div class="min-w-0 lg:col-span-7">
+      <div class="flex items-start gap-4">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+        <div class="min-w-0">
+          <h1 id="welcome-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Good evening, Signe.</h1>
+          <p class="mt-1 text-base-content/70"><span class="tabular-nums">2,148</span> &middot; first on the Copenhagen ladder &middot; Tuesday 10 November</p>
+        </div>
+      </div>
+
+      <div class="mt-10">
+        <h2 id="your-move-title" class="font-display text-2xl font-semibold">Your move in 2 games</h2>
+        <ul id="your-move-list" class="mt-3 border-t border-base-content/20" aria-labelledby="your-move-title"></ul>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-5 lg:border-l lg:border-(--color-base-300) lg:pl-12">
+      <a href="new-game.html" class="btn btn-primary btn-lg w-full sm:w-auto sm:px-10"><i data-lucide="plus" class="size-5" aria-hidden="true"></i>New game</a>
+      <div class="divider my-5 text-xs uppercase tracking-[0.2em] text-base-content/60">or join a table</div>
+      <form id="join-form" class="flex flex-col gap-1" novalidate>
+        <label for="invite-code" class="text-sm font-medium">Invite code</label>
+        <div class="join w-full">
+          <input id="invite-code" name="code" type="text" autocomplete="off" spellcheck="false"
+            class="input validator join-item w-full font-mono uppercase tracking-[0.3em]"
+            placeholder="3f9a1c7e" required pattern="[0-9A-Fa-f]{8}" minlength="8" maxlength="8"
+            title="Eight characters, 0–9 and a–f" aria-describedby="invite-hint">
+          <button type="submit" class="btn btn-outline join-item">Join</button>
+        </div>
+        <p id="invite-hint" class="validator-hint mt-1 text-xs">Eight characters (0–9, a–f), as sent by your opponent.</p>
+      </form>
+
+      <div class="mt-6 flex items-start justify-between gap-4 border-t border-base-300 pt-5">
+        <div class="min-w-0">
+          <p id="look-title" class="text-sm font-medium">Look for games</p>
+          <p class="text-xs leading-relaxed text-base-content/70">Be offered a seat when a member opens a table on your boards.</p>
+        </div>
+        <button type="button" id="look-btn" role="switch" aria-checked="false" aria-labelledby="look-title look-label"
+          class="btn btn-sm btn-outline shrink-0" style="anchor-name:--look">
+          <span id="look-dot" class="status status-neutral" aria-hidden="true"></span>
+          <span id="look-label">Not looking</span>
+        </button>
+        <div id="notify-pop" popover class="dropdown dropdown-end card card-sm z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] border border-base-300 bg-base-100 shadow-md" style="position-anchor:--look" role="dialog" aria-labelledby="notify-title">
+          <div class="card-body">
+            <h3 id="notify-title" class="card-title font-display text-xl"><i data-lucide="bell" class="size-4" aria-hidden="true"></i>Get notified of matches</h3>
+            <p class="text-sm leading-relaxed text-base-content/80">While you are looking, the house can tap you on the shoulder when a table opens on your boards, even with this tab in the background. Your browser will ask first.</p>
+            <div class="card-actions mt-1 justify-end">
+              <button type="button" class="btn btn-sm btn-ghost" id="notify-later">Not now</button>
+              <button type="button" class="btn btn-sm btn-outline" id="notify-enable">Enable</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Guest intro (replaces the welcome strip) ============ -->
+<section id="guest-intro" data-guest hidden aria-labelledby="guest-title" class="border-b border-base-300">
+  <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+    <div class="flex items-start gap-4">
+      <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">f6</span>
+      <div>
+        <h1 id="guest-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">The lounge</h1>
+        <p class="mt-1 max-w-md text-base-content/70">Tables open and in play tonight. Watch any board, or take a seat; no account needed.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="new-game.html" class="btn btn-primary"><i data-lucide="plus" class="size-4" aria-hidden="true"></i>New game</a>
+      <button type="button" class="btn btn-outline" onclick="signInModal.showModal()"><i data-lucide="log-in" class="size-4" aria-hidden="true"></i>Sign in</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Club register (stats) ============ -->
+<section aria-labelledby="register-title" class="border-b border-base-300 bg-base-200">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-10 lg:px-8">
+    <div class="lg:w-56 lg:shrink-0">
+      <h2 id="register-title" class="font-display text-2xl font-semibold">The club register</h2>
+      <p class="text-xs text-base-content/70">Sample figures for this mockup</p>
+    </div>
+    <div class="stats stats-vertical w-full bg-transparent sm:stats-horizontal">
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">At the tables now</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums" id="reg-players">0</div>
+        <div class="stat-desc" id="reg-live">No live games just now</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">Open tables</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums" id="reg-open">0</div>
+        <div class="stat-desc" id="reg-open-desc">None waiting just now</div>
+      </div>
+      <div class="stat px-0 sm:px-6">
+        <div class="stat-title">Ladder leader</div>
+        <div class="stat-value font-display text-4xl font-semibold lining-nums tabular-nums">2,148</div>
+        <div class="stat-desc">Signe Holmqvist, Copenhagen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8">
+  <div class="flex min-w-0 flex-col gap-20 lg:col-span-8">
+
+    <!-- ============ a11 / At the tables ============ -->
+    <section id="tables" aria-labelledby="tables-title" class="scroll-mt-4">
+      <div class="flex items-start gap-4">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">a11</span>
+        <div>
+          <h2 id="tables-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">At the tables</h2>
+          <p class="mt-1 text-base-content/70">Open seats and boards in play &middot; sample tables</p>
+        </div>
+      </div>
+
+      <div id="filter-row" class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span id="filter-label" class="inline-flex items-center gap-1.5 text-sm font-medium"><i data-lucide="castle" class="size-4" aria-hidden="true"></i>Board</span>
+        <form id="variant-filter" class="filter" aria-labelledby="filter-label"></form>
+        <p id="filter-status" class="text-sm text-base-content/70" aria-live="polite">Showing all boards</p>
+      </div>
+
+      <!-- Open tables -->
+      <div class="mt-10">
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 id="open-title" class="font-display text-2xl font-semibold">Open tables</h3>
+          <span id="open-count" class="text-sm tabular-nums text-base-content/70"></span>
+        </div>
+        <ul id="open-list" class="mt-3 border-t border-base-content/20" aria-labelledby="open-title"></ul>
+        <div id="open-empty" hidden class="border-y border-base-content/20 py-10">
+          <div class="flex max-w-lg items-start gap-4">
+            <i data-lucide="armchair" class="mt-1 size-6 shrink-0 text-accent" aria-hidden="true"></i>
+            <div>
+              <p id="open-empty-title" class="font-display text-xl font-semibold">None waiting just now.</p>
+              <p id="open-empty-body" class="mt-1 text-sm leading-relaxed text-base-content/80">Nobody has opened a table in the last few minutes. Set one yourself and it waits here for an opponent, or turn on Look for games and the house will offer you the next seat.</p>
+              <div class="mt-4 flex flex-wrap gap-3">
+                <a href="new-game.html" class="btn btn-sm btn-outline">Open a table</a>
+                <button type="button" class="btn btn-sm btn-ghost" data-member id="empty-look"><i data-lucide="radio" class="size-4" aria-hidden="true"></i>Look for games</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live games -->
+      <div class="mt-16">
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 id="live-title" class="font-display text-2xl font-semibold">Live games</h3>
+          <span id="live-count" class="text-sm tabular-nums text-base-content/70"></span>
+        </div>
+        <ul id="live-list" class="mt-5 grid grid-cols-1 gap-x-6 gap-y-8 border-t border-base-content/20 pt-6 sm:grid-cols-2 xl:grid-cols-3" aria-labelledby="live-title"></ul>
+        <div id="live-empty" hidden class="mt-3 border-y border-base-content/20 py-10">
+          <div class="flex max-w-lg items-start gap-4">
+            <i data-lucide="eye" class="mt-1 size-6 shrink-0 text-accent" aria-hidden="true"></i>
+            <div>
+              <p id="live-empty-title" class="font-display text-xl font-semibold">No games in play.</p>
+              <p id="live-empty-body" class="mt-1 text-sm leading-relaxed text-base-content/80">When members sit down, their boards appear here and anyone may watch. Evenings after seven are usually busiest.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ k1 / Your games ============ -->
+    <section id="your-games" aria-labelledby="yg-title" class="scroll-mt-4">
+      <div class="flex items-start gap-4">
+        <span class="mt-2 inline-flex h-9 min-w-11 items-center justify-center border border-accent px-2 font-mono text-sm" aria-hidden="true">k1</span>
+        <div>
+          <h2 id="yg-title" class="font-display text-4xl font-semibold leading-tight sm:text-5xl">Your games</h2>
+          <p class="mt-1 text-base-content/70" data-member>In progress, and the last few results</p>
+        </div>
+      </div>
+
+      <div data-member>
+        <h3 class="mt-10 font-display text-2xl font-semibold">In progress</h3>
+        <div id="progress-wrap" class="mt-3 max-w-full overflow-x-auto border-t border-base-content/20">
+          <table class="table table-sm">
+            <caption class="sr-only">Your games in progress</caption>
+            <thead><tr class="text-xs text-base-content/70"><th scope="col" class="pl-0">Variant</th><th scope="col">Opponent</th><th scope="col">Status</th><th scope="col" class="text-right">Moves</th><th scope="col" class="pr-0 text-right">Started</th></tr></thead>
+            <tbody id="progress-body" class="[&>tr]:border-(--color-base-300)"></tbody>
+          </table>
+        </div>
+        <p id="progress-empty" hidden class="mt-3 border-y border-base-content/20 py-5 text-sm text-base-content/80">No games in progress. <a href="new-game.html" class="link">Start one</a>, or join an open table above.</p>
+
+        <h3 class="mt-12 font-display text-2xl font-semibold">Recent results</h3>
+        <div class="mt-3 max-w-full overflow-x-auto border-t border-base-content/20">
+          <table class="table table-sm">
+            <caption class="sr-only">Your recent results</caption>
+            <thead><tr class="text-xs text-base-content/70"><th scope="col" class="pl-0">Variant</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col" class="text-right">Moves</th><th scope="col" class="pr-0 text-right">Date</th></tr></thead>
+            <tbody id="results-body" class="[&>tr]:border-(--color-base-300)"></tbody>
+          </table>
+        </div>
+        <a href="#your-games" id="all-games" class="link link-hover mt-4 inline-flex items-center gap-1 text-sm">All your games<i data-lucide="arrow-right" class="size-3.5" aria-hidden="true"></i></a>
+      </div>
+
+      <div data-guest hidden class="mt-10 grid grid-cols-1 gap-6 border-y border-base-content/20 py-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div>
+          <p class="font-display text-2xl font-semibold">Sign in to keep a record</p>
+          <p class="mt-1 max-w-md text-sm leading-relaxed text-base-content/80">Members see their games in progress here, with every finished game kept for replay and a rating on the ladder. Guests can still play; the game simply isn&rsquo;t remembered.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" onclick="signInModal.showModal()"><i data-lucide="log-in" class="size-4" aria-hidden="true"></i>Sign in or create an account</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ Side column ============ -->
+  <aside class="flex min-w-0 flex-col gap-12 lg:col-span-4 lg:border-l lg:border-(--color-base-300) lg:pl-10" aria-label="Ladder, fixtures and the position of the day">
+    <div id="ladder" class="scroll-mt-4">
+      <h3 class="flex items-center gap-2 font-display text-2xl font-semibold"><i data-lucide="crown" class="size-5 text-accent" aria-hidden="true"></i>The ladder</h3>
+      <p class="text-xs text-base-content/70">Copenhagen 11&times;11 &middot; sample ratings</p>
+      <div class="mt-4 max-w-full overflow-x-auto">
+        <table class="table table-sm">
+          <caption class="sr-only">Top five players by rating</caption>
+          <thead><tr class="text-xs text-base-content/70"><th scope="col" class="pl-0">#</th><th scope="col">Player</th><th scope="col" class="pr-0 text-right">Rating</th></tr></thead>
+          <tbody class="[&>tr]:border-(--color-base-300)">
+            <tr id="ladder-you">
+              <td class="pl-0 tabular-nums text-base-content/70">1</td>
+              <th scope="row" class="font-medium">Signe Holmqvist <span class="badge badge-xs badge-outline ml-1 align-middle" data-member>You</span></th>
+              <td class="pr-0 text-right tabular-nums">2,148</td>
+            </tr>
+            <tr><td class="pl-0 tabular-nums text-base-content/70">2</td><th scope="row" class="font-medium">Ciar&aacute;n Mac Giolla</th><td class="pr-0 text-right tabular-nums">2,091</td></tr>
+            <tr><td class="pl-0 tabular-nums text-base-content/70">3</td><th scope="row" class="font-medium">Aleksander Berg</th><td class="pr-0 text-right tabular-nums">2,036</td></tr>
+            <tr><td class="pl-0 tabular-nums text-base-content/70">4</td><th scope="row" class="font-medium">Ingrid Sol&aacute;s</th><td class="pr-0 text-right tabular-nums">1,987</td></tr>
+            <tr><td class="pl-0 tabular-nums text-base-content/70">5</td><th scope="row" class="font-medium">Tom&aacute;s Ruane</th><td class="pr-0 text-right tabular-nums">1,962</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a href="index.html#fixtures" class="link link-hover mt-3 inline-block text-sm">See the full ladder</a>
+    </div>
+
+    <div>
+      <h3 class="flex items-center gap-2 font-display text-2xl font-semibold"><i data-lucide="calendar-days" class="size-5 text-accent" aria-hidden="true"></i>Upcoming fixtures</h3>
+      <p class="text-xs text-base-content/70">All times UTC &middot; sample fixtures</p>
+      <ul class="mt-4 border-t border-base-content/20">
+        <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-b border-base-300 py-4">
+          <div>
+            <div class="font-display text-3xl font-semibold leading-none lining-nums tabular-nums">17</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/70">Nov &middot; Tue</div>
+          </div>
+          <div class="min-w-0">
+            <p class="font-display text-lg font-semibold leading-snug">Club Championship, Round 4</p>
+            <p class="text-sm text-base-content/80">Copenhagen &middot; 19:30 &middot; <span data-member>your board: vs Ingrid Sol&aacute;s</span><span data-guest hidden>8 players</span></p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-b border-base-300 py-4">
+          <div>
+            <div class="font-display text-3xl font-semibold leading-none lining-nums tabular-nums">22</div>
+            <div class="text-xs uppercase tracking-[0.14em] text-base-content/70">Nov &middot; Sun</div>
+          </div>
+          <div class="min-w-0">
+            <p class="font-display text-lg font-semibold leading-snug">Brandubh Ladder Night</p>
+            <p class="text-sm text-base-content/80">Brandubh &middot; 16:00 &middot; <span class="tabular-nums">40 of 64</span> seats <span class="badge badge-sm badge-soft badge-success ml-1" data-member>Entered</span></p>
+          </div>
+        </li>
+      </ul>
+      <a href="index.html#fixtures" class="link link-hover mt-3 inline-block text-sm">All tournaments</a>
+    </div>
+
+    <figure>
+      <h3 class="flex items-center gap-2 font-display text-2xl font-semibold"><i data-lucide="puzzle" class="size-5 text-accent" aria-hidden="true"></i>Position of the day</h3>
+      <div class="mt-4 w-full max-w-[16rem] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]" id="potd-board"></div>
+      <figcaption class="mt-3 text-sm text-base-content/70"><span class="font-display text-base italic text-base-content">Fig. 1</span> Brandubh, defenders to move and win in two.</figcaption>
+      <a href="index.html#position" class="link mt-3 inline-flex items-center gap-1 text-sm">Find the move<i data-lucide="arrow-right" class="size-3.5" aria-hidden="true"></i></a>
+    </figure>
+  </aside>
+</div>
+
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">Tafl games, played in the browser. Nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="#join-form" class="link link-hover">Join by code</a>
+    <a href="#tables" class="link link-hover">Open tables</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="settings.html" class="link link-hover">Settings</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<!-- ============ Match toast ============ -->
+<div class="toast toast-end z-40 max-w-[calc(100vw-1rem)]" id="match-toast" hidden>
+  <div role="status" aria-live="polite" class="alert alert-vertical w-80 max-w-full items-start justify-items-start border-base-300 bg-base-100 text-left shadow-md">
+    <i data-lucide="bell-ring" class="size-5 text-accent" aria-hidden="true"></i>
+    <div class="min-w-0">
+      <p class="font-display text-lg font-semibold leading-snug">Copenhagen match available</p>
+      <p class="text-xs text-base-content/70">Blitz 5 min &middot; Rated &middot; Eoin Cassidy, 1,720</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="invite.html" class="btn btn-sm btn-outline">View details</a>
+      <button type="button" class="btn btn-sm btn-ghost" id="toast-dismiss">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Feedback toast ============ -->
+<div class="toast toast-center toast-top z-50" id="feedback" aria-live="polite"></div>
+
+<!-- ============ Sign in dialog ============ -->
+<dialog id="signInModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="signin-title">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Close"><i data-lucide="x" class="size-4" aria-hidden="true"></i></button>
+    </form>
+    <h3 id="signin-title" class="font-display text-3xl font-semibold">Sign in</h3>
+    <form id="signin-form" class="mt-4 flex flex-col gap-4" novalidate>
+      <fieldset class="fieldset">
+        <label class="label" for="si-email">Email</label>
+        <input id="si-email" name="email" type="email" class="input validator w-full" autocomplete="email" required placeholder="you@example.com">
+        <p class="validator-hint hidden">Enter the email you registered with.</p>
+        <label class="label mt-2" for="si-password">Password</label>
+        <input id="si-password" name="password" type="password" class="input validator w-full" autocomplete="current-password" required minlength="8">
+        <p class="validator-hint hidden">At least eight characters.</p>
+      </fieldset>
+      <p id="signin-status" class="text-sm text-base-content/70" role="status" aria-live="polite">New here? The same form creates your account.</p>
+      <div class="modal-action mt-0">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="signInModal.close()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Continue</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+(function () {
+  Tafl.initTheme();
+
+  /* ---------- Sample data ---------- */
+  var V = {};
+  Tafl.variants.forEach(function (v) { V[v.id] = v; });
+  function vname(id) { return V[id].name; }
+  function vfull(id) { return V[id].name + ' ' + V[id].size + '×' + V[id].size; }
+
+  var busy = {
+    yourMove: [
+      { opp: 'Aleksander Berg', rating: '2,036', variant: 'copenhagen', side: 'defenders', move: 31, ago: '12 min' },
+      { opp: 'Freya Lindqvist', rating: '1,874', variant: 'brandubh', side: 'attackers', move: 17, ago: '40 min' }
+    ],
+    open: [
+      { host: 'Ingrid Solás', rating: '1,987', variant: 'copenhagen', side: 'defenders', rated: true, tc: 'Blitz 5 min', waiting: '5 min' },
+      { host: 'Tomás Ruane', rating: '1,962', variant: 'brandubh', side: 'attackers', rated: false, tc: 'Rapid 10 min', waiting: '2 min' },
+      { host: 'Maren Østby', rating: '1,811', variant: 'tablut', side: 'defenders', rated: true, tc: 'Rapid 15 min', waiting: '11 min' },
+      { host: 'Eoin Cassidy', rating: '1,720', variant: 'copenhagen', side: 'attackers', rated: true, tc: 'Daily, 1 day a move', waiting: '38 min' }
+    ],
+    live: [
+      { att: 'Ciarán Mac Giolla', def: 'Signe Holmqvist', first: 'def', variant: 'copenhagen', toMove: 'attackers', moves: 23, tc: '5 min', seed: 11 },
+      { att: 'Hallvard Dahl', def: 'Aleksander Berg', first: 'def', variant: 'brandubh', toMove: 'defenders', moves: 14, tc: '10 min', seed: 4 },
+      { att: 'Saoirse Kenny', def: 'Lars Eklund', first: 'att', variant: 'tawlbwrdd', toMove: 'attackers', moves: 40, tc: '15 min', seed: 27 },
+      { att: 'Oskar Ruud', def: 'Niamh Byrne', first: 'att', variant: 'copenhagen', toMove: 'defenders', moves: 57, tc: '1 day', seed: 8 },
+      { att: 'Astrid Venn', def: 'Pádraig Ó Sé', first: 'att', variant: 'alea', toMove: 'attackers', moves: 88, tc: '1 day', seed: 19 }
+    ],
+    progress: [
+      { variant: 'copenhagen', opp: 'Aleksander Berg', status: 'Your move', mine: true, moves: 31, date: '9 Nov' },
+      { variant: 'brandubh', opp: 'Freya Lindqvist', status: 'Your move', mine: true, moves: 17, date: '10 Nov' },
+      { variant: 'copenhagen', opp: 'Ciarán Mac Giolla', status: 'Their move', mine: false, moves: 23, date: '10 Nov' }
+    ]
+  };
+  var results = [
+    { variant: 'copenhagen', opp: 'Ingrid Solás', result: 'Won', how: 'king escaped to k11', moves: 46, date: '9 Nov' },
+    { variant: 'tablut', opp: 'Maren Østby', result: 'Lost', how: 'king captured', moves: 38, date: '8 Nov' },
+    { variant: 'brandubh', opp: 'Tomás Ruane', result: 'Won', how: 'king captured', moves: 21, date: '6 Nov' },
+    { variant: 'copenhagen', opp: 'Ciarán Mac Giolla', result: 'Drawn', how: 'repetition', moves: 72, date: '3 Nov' }
+  ];
+  var quiet = { yourMove: [], open: [], live: [], progress: [] };
+
+  var state = 'busy';
+  var filter = null;
+  function data() { return state === 'quiet' ? quiet : busy; }
+
+  /* ---------- Helpers ---------- */
+  var SWATCH = {
+    attackers: 'inline-block size-3.5 shrink-0 rounded-full bg-[radial-gradient(circle_at_36%_32%,#6a5442,#2e221a_55%,#140e0a)] ring-1 ring-base-content/40',
+    defenders: 'inline-block size-3.5 shrink-0 rounded-full bg-[radial-gradient(circle_at_36%_32%,#fffaf0,#eee3c8_60%,#c9b88f)] ring-1 ring-[#7a6136]/50'
+  };
+  function swatch(side) { return '<span class="' + SWATCH[side] + '" aria-hidden="true"></span>'; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function paintIcons(root) {
+    root.querySelectorAll('[data-lucide]').forEach(function (el) {
+      var name = el.getAttribute('data-lucide').split('-').map(cap).join('');
+      var node = lucide.icons[name];
+      if (!node) return;
+      var svg = lucide.createElement(node);
+      svg.setAttribute('class', 'lucide ' + (el.getAttribute('class') || ''));
+      svg.setAttribute('aria-hidden', 'true');
+      el.replaceWith(svg);
+    });
+  }
+
+  // Deterministic pseudo-random so each board looks the same every visit.
+  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  // A plausible mid-game: play legal rook moves from the opening, attackers first.
+  // The king stays home so nobody has escaped yet. Plies played match whose turn it is.
+  function midgame(variant, toMove, seed) {
+    var L = Tafl.layouts[variant].slice();
+    var n = L.length, rand = rng(seed * 7919 + 1), last = null;
+    var plies = n <= 7 ? 8 : 12;
+    if (toMove === 'defenders') plies += 1;
+    for (var i = 0; i < plies; i++) {
+      var mover = i % 2 === 0 ? 'a' : 'd', options = [];
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        if (L[r].charAt(c) !== mover) continue;
+        var t = Tafl.legalTargets(L, r, c);
+        if (t.length) options.push({ from: [r, c], targets: t });
+      }
+      if (!options.length) break;
+      var pick = options[Math.floor(rand() * options.length)];
+      var to = pick.targets[Math.floor(rand() * Math.min(pick.targets.length, 3))];
+      L = Tafl.move(L, pick.from, to);
+      last = [pick.from, to];
+    }
+    return { layout: L, lastMove: last };
+  }
+
+  var FRAME = 'w-full rounded-[10px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_16px_32px_-14px_color-mix(in_oklab,var(--color-neutral)_55%,transparent)]';
+
+  /* ---------- Renderers ---------- */
+  function renderYourMove(d) {
+    var list = document.getElementById('your-move-list');
+    var title = document.getElementById('your-move-title');
+    var n = d.yourMove.length;
+    title.textContent = n === 0 ? 'Nothing waiting on you' : n === 1 ? 'Your move in 1 game' : 'Your move in ' + n + ' games';
+    if (!n) {
+      list.innerHTML = '<li class="border-b border-base-300 py-5 text-sm text-base-content/80">Your opponents are all thinking. Open tables and live boards are below.</li>';
+      return;
+    }
+    list.innerHTML = d.yourMove.map(function (g) {
+      return '<li class="border-b border-base-300">' +
+        '<a href="play.html" class="group flex items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)" aria-label="Play your move against ' + g.opp + ', ' + vname(g.variant) + '">' +
+          '<span class="flex size-9 shrink-0 items-center justify-center border border-base-300 bg-base-200">' + swatch(g.side) + '</span>' +
+          '<span class="min-w-0 flex-1">' +
+            '<span class="flex flex-wrap items-baseline gap-x-2"><span class="font-display text-xl font-semibold group-hover:underline">' + g.opp + '</span><span class="text-sm tabular-nums text-base-content/70">' + g.rating + '</span></span>' +
+            '<span class="block text-sm text-base-content/70">' + vfull(g.variant) + ' &middot; you play ' + g.side + ' &middot; move ' + g.move + ' &middot; their reply came ' + g.ago + ' ago</span>' +
+          '</span>' +
+          '<span class="inline-flex shrink-0 items-center gap-1 text-sm font-medium underline-offset-4 group-hover:underline">Play<i data-lucide="chevron-right" class="size-4"></i></span>' +
+        '</a></li>';
+    }).join('');
+    paintIcons(list);
+  }
+
+  function renderRegister(d) {
+    var live = d.live.length, open = d.open.length;
+    document.getElementById('reg-players').textContent = String(live * 2 + open);
+    document.getElementById('reg-live').textContent = live === 0 ? 'No live games just now' : live === 1 ? '1 live game in progress' : live + ' live games in progress';
+    document.getElementById('reg-open').textContent = String(open);
+    document.getElementById('reg-open-desc').textContent = open === 0 ? 'None waiting just now' : open === 1 ? '1 waiting for an opponent' : open + ' waiting for an opponent';
+  }
+
+  function variantsPresent(d) {
+    var seen = [];
+    d.open.concat(d.live).forEach(function (g) { if (seen.indexOf(g.variant) < 0) seen.push(g.variant); });
+    return Tafl.variants.map(function (v) { return v.id; }).filter(function (id) { return seen.indexOf(id) >= 0; });
+  }
+
+  function renderFilter(d) {
+    var row = document.getElementById('filter-row');
+    var form = document.getElementById('variant-filter');
+    var present = variantsPresent(d);
+    if (filter && present.indexOf(filter) < 0) filter = null;
+    row.hidden = present.length < 2;
+    if (present.length < 2) { filter = null; form.innerHTML = ''; return; }
+    form.innerHTML = '<input class="btn btn-sm btn-square" type="reset" value="×" aria-label="Show all boards">' +
+      present.map(function (id) {
+        return '<input class="btn btn-sm" type="radio" name="board-filter" value="' + id + '" aria-label="' + vname(id) + '"' + (filter === id ? ' checked' : '') + '>';
+      }).join('');
+    updateFilterStatus();
+  }
+
+  function updateFilterStatus() {
+    document.getElementById('filter-status').textContent = filter ? 'Showing ' + vname(filter) + ' only' : 'Showing all boards';
+  }
+
+  function matches(g) { return !filter || g.variant === filter; }
+
+  function renderOpen(d) {
+    var rows = d.open.filter(matches);
+    var list = document.getElementById('open-list'), empty = document.getElementById('open-empty');
+    document.getElementById('open-count').textContent = rows.length ? rows.length + (rows.length === 1 ? ' waiting' : ' waiting') : '';
+    list.hidden = !rows.length;
+    empty.hidden = !!rows.length;
+    if (!rows.length) {
+      var filtered = d.open.length > 0 && filter;
+      document.getElementById('open-empty-title').textContent = filtered ? 'No open ' + vname(filter) + ' tables.' : 'None waiting just now.';
+      document.getElementById('open-empty-body').textContent = filtered
+        ? 'Every waiting table is on another board. Clear the filter to see them, or open a ' + vname(filter) + ' table yourself.'
+        : 'Nobody has opened a table in the last few minutes. Set one yourself and it waits here for an opponent, or turn on Look for games and the house will offer you the next seat.';
+      return;
+    }
+    list.innerHTML = rows.map(function (g) {
+      return '<li class="grid grid-cols-1 gap-3 border-b border-base-300 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">' +
+        '<div class="min-w-0">' +
+          '<p class="flex flex-wrap items-baseline gap-x-2"><span class="font-display text-xl font-semibold">' + g.host + '</span><span class="text-sm tabular-nums text-base-content/70">' + g.rating + '</span></p>' +
+          '<p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-base-content/80">' +
+            '<span class="inline-flex items-center gap-1.5">' + swatch(g.side) + 'You play ' + g.side + '</span>' +
+            '<span class="badge badge-sm badge-ghost">' + vfull(g.variant) + '</span>' +
+            '<span class="badge badge-sm ' + (g.rated ? 'badge-outline' : 'badge-ghost') + '">' + (g.rated ? 'Rated' : 'Casual') + '</span>' +
+            '<span class="inline-flex items-center gap-1"><i data-lucide="timer" class="size-3.5"></i>' + g.tc + '</span>' +
+          '</p>' +
+        '</div>' +
+        '<div class="flex items-center justify-between gap-4 sm:justify-end">' +
+          '<span class="inline-flex items-center gap-1.5 text-sm text-base-content/70"><i data-lucide="hourglass" class="size-3.5"></i>Waiting &middot; ' + g.waiting + '</span>' +
+          '<a href="invite.html#guest-link" class="btn btn-sm btn-outline" aria-label="Join ' + g.host + '’s ' + vname(g.variant) + ' table">Join</a>' +
+        '</div></li>';
+    }).join('');
+    paintIcons(list);
+  }
+
+  function renderLive(d) {
+    var rows = d.live.filter(matches);
+    var list = document.getElementById('live-list'), empty = document.getElementById('live-empty');
+    document.getElementById('live-count').textContent = rows.length ? rows.length + ' in play' : '';
+    list.hidden = !rows.length;
+    empty.hidden = !!rows.length;
+    if (!rows.length) {
+      var filtered = d.live.length > 0 && filter;
+      document.getElementById('live-empty-title').textContent = filtered ? 'No ' + vname(filter) + ' games in play.' : 'No games in play.';
+      document.getElementById('live-empty-body').textContent = filtered
+        ? 'Nobody is playing ' + vname(filter) + ' just now. Clear the filter to watch another board.'
+        : 'When members sit down, their boards appear here and anyone may watch. Evenings after seven are usually busiest.';
+      list.innerHTML = '';
+      return;
+    }
+    list.innerHTML = rows.map(function (g, i) {
+      var p1 = g.first === 'def' ? { name: g.def, side: 'defenders' } : { name: g.att, side: 'attackers' };
+      var p2 = g.first === 'def' ? { name: g.att, side: 'attackers' } : { name: g.def, side: 'defenders' };
+      var label = 'Watch ' + p1.name + ' versus ' + p2.name + ', ' + vname(g.variant) + ', ' + g.toMove + ' to move, ' + g.moves + ' moves';
+      return '<li class="min-w-0">' +
+        '<a href="play.html" class="group grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-4 rounded-box focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary) sm:grid-cols-1" aria-label="' + label + '">' +
+          '<div class="' + FRAME + '" data-live-board="' + i + '"></div>' +
+          '<div class="min-w-0">' +
+            '<div class="flex flex-wrap items-center gap-x-3 gap-y-1">' +
+              '<span class="inline-flex items-center gap-1.5 text-xs font-medium"><span class="inline-grid *:[grid-area:1/1]"><span class="status status-success animate-ping motion-reduce:animate-none"></span><span class="status status-success"></span></span>Live</span>' +
+              '<span class="badge badge-sm badge-ghost">' + vfull(g.variant) + '</span>' +
+            '</div>' +
+            '<p class="mt-2 font-display text-lg font-semibold leading-snug group-hover:underline">' +
+              '<span class="inline-flex items-center gap-1.5">' + swatch(p1.side) + p1.name + '</span> <span class="font-normal italic text-base-content/70">vs</span> ' +
+              '<span class="inline-flex items-center gap-1.5">' + swatch(p2.side) + p2.name + '</span></p>' +
+            '<p class="mt-1 text-xs text-base-content/70">' + cap(g.toMove) + ' to move &middot; <span class="tabular-nums">' + g.moves + '</span> moves &middot; <i data-lucide="clock" class="inline size-3 align-[-2px]"></i> ' + g.tc + '</p>' +
+          '</div>' +
+        '</a></li>';
+    }).join('');
+    rows.forEach(function (g, i) {
+      var pos = midgame(g.variant, g.toMove, g.seed);
+      Tafl.render(list.querySelector('[data-live-board="' + i + '"]'), {
+        layout: pos.layout, lastMove: pos.lastMove, coords: false,
+        title: vname(g.variant) + ' in play, ' + g.toMove + ' to move'
+      });
+    });
+    paintIcons(list);
+  }
+
+  function renderProgress(d) {
+    var body = document.getElementById('progress-body');
+    var has = d.progress.length > 0;
+    document.getElementById('progress-wrap').hidden = !has;
+    document.getElementById('progress-empty').hidden = has;
+    body.innerHTML = d.progress.map(function (g) {
+      return '<tr class="hover:bg-base-200">' +
+        '<td class="pl-0 whitespace-nowrap">' + vname(g.variant) + '</td>' +
+        '<th scope="row" class="whitespace-nowrap font-medium"><a href="play.html" class="link link-hover">' + g.opp + '</a></th>' +
+        '<td class="whitespace-nowrap">' + (g.mine
+          ? '<span class="badge badge-sm badge-soft badge-success"><i data-lucide="swords" class="size-3"></i>Your move</span>'
+          : '<span class="badge badge-sm badge-ghost">Their move</span>') + '</td>' +
+        '<td class="text-right tabular-nums">' + g.moves + '</td>' +
+        '<td class="pr-0 text-right whitespace-nowrap tabular-nums">' + g.date + '</td></tr>';
+    }).join('');
+    paintIcons(body);
+  }
+
+  function renderResults() {
+    var body = document.getElementById('results-body');
+    body.innerHTML = results.map(function (g) {
+      return '<tr>' +
+        '<td class="pl-0 whitespace-nowrap">' + vname(g.variant) + '</td>' +
+        '<th scope="row" class="whitespace-nowrap font-medium">' + g.opp + '</th>' +
+        '<td class="whitespace-nowrap"><span class="font-medium">' + g.result + '</span> <span class="text-base-content/70">&middot; ' + g.how + '</span></td>' +
+        '<td class="text-right tabular-nums">' + g.moves + '</td>' +
+        '<td class="pr-0 text-right whitespace-nowrap tabular-nums">' + g.date + '</td></tr>';
+    }).join('');
+  }
+
+  function applyRole() {
+    var guest = state === 'guest';
+    document.querySelectorAll('[data-member]').forEach(function (el) { el.hidden = guest; });
+    document.querySelectorAll('[data-guest]').forEach(function (el) { el.hidden = !guest; });
+    var you = document.getElementById('ladder-you');
+    you.classList.toggle('bg-base-200', !guest);
+    hideToast();
+  }
+
+  function render() {
+    var d = data();
+    applyRole();
+    renderYourMove(d);
+    renderRegister(d);
+    renderFilter(d);
+    renderOpen(d);
+    renderLive(d);
+    renderProgress(d);
+  }
+
+  /* ---------- Feedback ---------- */
+  var fb = document.getElementById('feedback');
+  function say(msg) {
+    var el = document.createElement('div');
+    el.className = 'alert border-base-300 bg-base-100 text-sm shadow-md';
+    el.setAttribute('role', 'status');
+    el.textContent = msg;
+    fb.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+  }
+
+  /* ---------- Variant filter ---------- */
+  var filterForm = document.getElementById('variant-filter');
+  filterForm.addEventListener('change', function (e) {
+    if (e.target.name !== 'board-filter') return;
+    filter = e.target.value;
+    updateFilterStatus(); renderOpen(data()); renderLive(data());
+  });
+  filterForm.addEventListener('reset', function () {
+    filter = null;
+    setTimeout(function () { updateFilterStatus(); renderOpen(data()); renderLive(data()); }, 0);
+  });
+
+  /* ---------- Preview state ---------- */
+  document.querySelectorAll('input[name="preview"]').forEach(function (r) {
+    r.addEventListener('change', function () { state = r.value; filter = null; render(); });
+  });
+  function setState(s) {
+    state = s; filter = null;
+    document.querySelector('input[name="preview"][value="' + s + '"]').checked = true;
+    render();
+  }
+
+  /* ---------- Join by code ---------- */
+  var joinForm = document.getElementById('join-form');
+  var code = document.getElementById('invite-code');
+  joinForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!code.checkValidity()) { code.reportValidity(); code.focus(); return; }
+    window.location.href = 'invite.html?code=' + encodeURIComponent(code.value.toLowerCase());
+  });
+
+  /* ---------- Look for games ---------- */
+  var looking = false, notifyAsked = false;
+  var lookBtn = document.getElementById('look-btn');
+  var pop = document.getElementById('notify-pop');
+  function setLooking(on) {
+    looking = on;
+    lookBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+    document.getElementById('look-label').textContent = on ? 'Looking for games' : 'Not looking';
+    document.getElementById('look-dot').className = 'status ' + (on ? 'status-success' : 'status-neutral');
+    lookBtn.classList.toggle('btn-outline', !on);
+    lookBtn.classList.toggle('btn-soft', on);
+  }
+  lookBtn.addEventListener('click', function () {
+    setLooking(!looking);
+    if (looking && !notifyAsked) { try { pop.showPopover(); } catch (e) {} document.getElementById('notify-enable').focus(); }
+    else say(looking ? 'You are looking for games.' : 'No longer looking for games.');
+  });
+  document.getElementById('notify-later').addEventListener('click', function () {
+    notifyAsked = true; pop.hidePopover(); lookBtn.focus();
+    say('Looking for games. Offers will appear in the lounge only.');
+  });
+  document.getElementById('notify-enable').addEventListener('click', function () {
+    notifyAsked = true; pop.hidePopover(); lookBtn.focus();
+    say('Notifications on. (Mockup: the browser asks for permission here.)');
+  });
+  document.getElementById('empty-look').addEventListener('click', function () {
+    if (!looking) lookBtn.click();
+    lookBtn.scrollIntoView({ block: 'center' });
+  });
+
+  /* ---------- Match toast ---------- */
+  var toast = document.getElementById('match-toast');
+  function showToast() { if (state !== 'guest') toast.hidden = false; else say('Guests are not offered matches. Sign in to look for games.'); }
+  function hideToast() { toast.hidden = true; }
+  document.getElementById('show-toast').addEventListener('click', showToast);
+  document.getElementById('toast-dismiss').addEventListener('click', function () { hideToast(); say('Match dismissed.'); });
+
+  /* ---------- Account ---------- */
+  document.getElementById('sign-out').addEventListener('click', function () {
+    document.getElementById('account-menu').hidePopover();
+    setState('guest'); say('Signed out. You are browsing as a guest.');
+  });
+  document.getElementById('all-games').addEventListener('click', function (e) {
+    e.preventDefault(); say('Mockup: your full game history opens here.');
+  });
+
+  var siForm = document.getElementById('signin-form');
+  siForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Array.prototype.find.call(siForm.elements, function (el) { return el.willValidate && !el.checkValidity(); });
+    if (bad) { bad.reportValidity(); bad.focus(); return; }
+    signInModal.close();
+    setState('busy'); say('Welcome back, Signe.');
+  });
+
+  /* ---------- Position of the day ---------- */
+  function sq7(s) { return [7 - parseInt(s.slice(1), 10), s.charCodeAt(0) - 97]; }
+  var potd = ['.......', '.......', '.......', '.......', '.......', '.......', '.......'];
+  function place(s, ch) { var p = sq7(s); var row = potd[p[0]].split(''); row[p[1]] = ch; potd[p[0]] = row.join(''); }
+  ['a3', 'b6', 'c7', 'e6', 'f4', 'g3'].forEach(function (s) { place(s, 'a'); });
+  ['c3', 'e5'].forEach(function (s) { place(s, 'd'); });
+  place('d3', 'k');
+  Tafl.render(document.getElementById('potd-board'), {
+    layout: potd, coords: true,
+    title: 'Brandubh 7 by 7, defenders to move',
+    desc: 'King on d3 with defenders on c3 and e5. Attackers on a3, b6, c7, e6, f4 and g3. The first rank is empty.',
+    marks: [{ at: sq7('a1'), kind: 'hint' }, { at: sq7('g1'), kind: 'hint' }]
+  });
+
+  renderResults();
+  render();
+  lucide.createIcons();
+  // Preview the match offer shortly after arrival on a busy evening.
+  setTimeout(function () { if (state === 'busy') showToast(); }, 1200);
+})();
+</script>
+</body>
+</html>

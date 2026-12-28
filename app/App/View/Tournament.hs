@@ -24,61 +24,67 @@ import App.Model
 import App.Action
 import App.Route (variantName, lookupVariant, playURI, gamePermalinkURI)
 import App.FFI (js_formatDeadline)
+import App.View.Club (pageHead)
 
 -- ---------------------------------------------------------------------------
 -- Tournament List (/tournaments)
 -- ---------------------------------------------------------------------------
 
+-- | The page has to stand on its own when nothing is running: it says how
+-- tournaments work and how to host one, and lists them only when there are any.
 viewTournaments :: Model -> View Model Action
 viewTournaments m =
   H.div_
-    [ HP.class_ "w-full max-w-2xl"
-    , style_ [("margin-top", "3em")]
-    ]
-    [ H.div_
-        [ HP.class_ "flex items-center justify-between mb-6" ]
-        [ H.h1_ [ HP.class_ "text-xl font-bold" ] [ text "Tournaments" ]
-        , case mSession m of
-            Just _ | isJust (mProfile m) ->
-              H.button_
-                [ HP.class_ "btn bg-green-600 hover:bg-green-700 text-white border-green-500"
-                , style_ [("touch-action", "manipulation")]
-                , SVG.onClick GotoCreateTournament
-                ]
-                [ text "New Tournament" ]
-            _ -> text ""
-        ]
-    -- Join by code
-    , H.div_
-        [ HP.class_ "flex gap-2 mb-6" ]
-        [ H.input_
-            [ HP.class_ "input flex-1"
-            , HP.type_ "text"
-            , HP.placeholder_ "Enter invite code"
-            , HP.value_ (mTournamentCodeInput m)
-            , H.onInput SetTournamentCodeInput
-            ]
-        , H.button_
-            [ HP.class_ "btn btn-outline text-foreground"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick LookupTournamentByCode
-            ]
-            [ text "Join" ]
-        ]
-    , if mTournamentsLoading m
-        then H.div_
-          [ HP.class_ "text-center text-muted-foreground animate-pulse"
-          , style_ [("margin-top", "4em")]
-          ]
-          [ text "Loading..." ]
-        else if null (mTournaments m)
-          then H.div_
-            [ HP.class_ "text-center text-muted-foreground"
-            , style_ [("margin-top", "4em")]
-            ]
-            [ text "No tournaments yet. Create one to get started!" ]
-          else viewTournamentsList (mTournaments m)
-    ]
+    [ HP.class_ "club-home club-page club-page-narrow" ]
+    (  [ pageHead "tournaments-title" "Tournaments" [] ]
+    ++ [ H.div_ [ HP.class_ "club-page-body" ] [ viewTournamentsList (mTournaments m) ]
+       | not (null (mTournaments m)) ]
+    -- Joining and hosting are separate jobs, so each gets its own section.
+    ++ [ H.section_ [ HP.class_ "club-lesson-group", HP.aria_ "labelledby" "join-title" ]
+           [ H.h3_ [ HP.class_ "club-h3", HP.id_ "join-title" ]
+               [ H.label_ [ HP.for_ "tournament-code" ] [ text "Join with an invite code" ] ]
+           , H.div_ [ HP.class_ "club-join-row club-tournament-code" ]
+               [ H.input_
+                   [ HP.class_ "club-input"
+                   , HP.id_ "tournament-code"
+                   , HP.type_ "text"
+                   , HP.value_ (mTournamentCodeInput m)
+                   , H.onInput SetTournamentCodeInput
+                   ]
+               , H.button_
+                   [ HP.class_ "club-btn club-btn-outline"
+                   , SVG.onClick LookupTournamentByCode
+                   ]
+                   [ text "Join" ]
+               ]
+           ]
+       , H.section_ [ HP.class_ "club-lesson-group", HP.aria_ "labelledby" "host-title" ]
+           (  [ H.h3_ [ HP.class_ "club-h3", HP.id_ "host-title" ] [ text "Host a tournament" ]
+              , H.dl_ [ HP.class_ "club-formats" ] (concatMap format formats)
+              ]
+           ++ hostButton
+           )
+       ]
+    )
+  where
+    hostButton
+      | isJust (mProfile m) =
+          [ H.button_
+              [ HP.class_ "club-btn club-btn-primary club-tournament-host", SVG.onClick GotoCreateTournament ]
+              [ text "Set up a tournament" ] ]
+      | isNothing (mSession m) || isJust (mGuestName m) =
+          [ H.button_
+              [ HP.class_ "club-btn club-btn-primary club-tournament-host", SVG.onClick GotoSignUp ]
+              [ text "Create an account to host" ] ]
+      | otherwise = []
+    format (name, how) = [ H.dt_ [] [ text name ], H.dd_ [] [ text how ] ]
+    -- Round counts and draws are explained where a host picks the format.
+    formats :: [(MisoString, MisoString)]
+    formats =
+      [ ("Swiss", "Every round pairs you with someone on a similar score.")
+      , ("Round robin", "You meet every other player once.")
+      , ("Elimination", "A single loss knocks you out.")
+      ]
 
 viewTournamentsList :: [TournamentRow] -> View Model Action
 viewTournamentsList ts =
@@ -458,13 +464,14 @@ viewCreateTournament m =
             , formBtn (SetTFormFormat "round_robin") "Round Robin" (mTFormFormat m == "round_robin")
             , formBtn (SetTFormFormat "single_elimination") "Elimination" (mTFormFormat m == "single_elimination")
             ]
+        , H.p_ [ HP.class_ "text-xs text-muted-foreground text-center", style_ [("margin-top", "0.75rem")] ] [ text formatNote ]
         -- Variant
         , formSection "Board"
             [ formBtn (SetTFormVariant Brandubh) "Brandubh 7x7" (mTFormVariant m == Brandubh)
             , formBtn (SetTFormVariant Tablut) "Tablut 9x9" (mTFormVariant m == Tablut)
             , formBtn (SetTFormVariant Classic) "Copenhagen 11x11" (mTFormVariant m == Classic)
             , formBtn (SetTFormVariant Parlett) "Parlett 13x13" (mTFormVariant m == Parlett)
-            , formBtn (SetTFormVariant DamienWalker) "Damien Walker 15x15" (mTFormVariant m == DamienWalker)
+            , formBtn (SetTFormVariant DamienWalker) "Damian Walker 15x15" (mTFormVariant m == DamienWalker)
             ]
         -- Rated / Casual
         , formSection "Game Type"
@@ -524,6 +531,12 @@ viewCreateTournament m =
             ]
         ]
     ]
+  where
+    -- Matches supabase/functions/tournament-advance.
+    formatNote = case mTFormFormat m of
+      "round_robin"        -> "Eight players take seven rounds."
+      "single_elimination" -> "Eight players take three rounds. Drawn games are replayed with the sides swapped."
+      _                    -> "Eight players take three rounds."
 
 -- ---------------------------------------------------------------------------
 -- Form helpers

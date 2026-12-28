@@ -1,7 +1,7 @@
 {
   "name": "Taflhouse",
   "short_name": "Taflhouse",
-  "description": "Play hnefatafl and the other Norse tafl variants.",
+  "description": "Play tafl games online: hnefatafl, tablut, brandubh and more.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

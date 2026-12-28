@@ -3,6 +3,7 @@ module App.Tutorial.Action (TutorialAction(..)) where
 import Miso.String (MisoString)
 
 import Tafl.Board (Coords, MoveAction)
+import Tafl.Rules (BoardVariant)
 
 data TutorialAction
   = TutorialMount
@@ -15,6 +16,7 @@ data TutorialAction
   | TAutoResponseDone
   | TSelectLesson MisoString
   | TBackToLessons
+  | TPlayBoard BoardVariant
   | TDismissCongrats
   | TPoofsDone
   | TLoadProgress [MisoString]

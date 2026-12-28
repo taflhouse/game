@@ -4,6 +4,7 @@ module App.Route
   , parseRoute
   , variantSlugMs
   , variantName
+  , variantLabelFor
   , replayMoves
   , friendlyAuthError
   , friendlyProfileError
@@ -13,6 +14,7 @@ module App.Route
   , signInURI
   , signUpURI
   , configURI
+  , playBoardURI
   , configureURI
   , playURI
   , gamePermalinkURI
@@ -25,13 +27,21 @@ module App.Route
   , playerURI
   , learnURI
   , learnLessonURI
+  , tipsURI
+  , tipURI
+  , boardsURI
+  , boardURI
+  , historyURI
+  , ladderURI
   , tournamentsURI
   , tournamentURI
   , tournamentCodeURI
   , createTournamentURI
   ) where
 
+import Control.Monad (join)
 import Data.List (isInfixOf, isPrefixOf)
+import qualified Data.Map.Strict as Map
 import Miso (URI(..), emptyURI)
 import Miso.String (MisoString, ms, fromMisoString)
 
@@ -39,9 +49,9 @@ import Tafl.Board (MoveAction)
 import Tafl.Rules (BoardVariant(..), variantSlug)
 import Tafl.Game (act, GameState)
 
-import App.Tutorial.Lessons (TutorialLesson(..), moduleSlug, lookupLesson)
+import Tafl.Lessons (TutorialLesson(..), lookupLesson)
 
-data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRoute (Maybe MisoString) | ProfileRoute | ProfileEditRoute
+data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute (Maybe BoardVariant) | ConfigureRoute (Maybe MisoString) | ProfileRoute | ProfileEditRoute
            | PlayRoute MisoString      -- /play/<uuid> active game
            | GameRoute MisoString      -- /games/<uuid> replay/permalink
            | JoinRoute (Maybe MisoString) -- /join or /join/<invite_code>
@@ -50,6 +60,12 @@ data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRout
            | PlayerRoute MisoString    -- /player/<username>
            | LearnRoute                -- /learn lesson select
            | LearnLessonRoute MisoString -- /learn/<lesson-id>
+           | TipsRoute                 -- /learn/tips
+           | TipRoute MisoString       -- /learn/tips/<tip-id>
+           | BoardsRoute               -- /learn/boards
+           | BoardRoute BoardVariant   -- /learn/boards/<variant>
+           | HistoryRoute              -- /learn/history
+           | LadderRoute               -- /ladder
            | TournamentsRoute          -- /tournaments list
            | TournamentRoute MisoString -- /tournaments/<uuid> detail
            | TournamentCodeRoute MisoString -- /tournaments/join/<code> private invite
@@ -57,6 +73,10 @@ data Route = HomeRoute | SignInRoute | SignUpRoute | ConfigRoute | ConfigureRout
 
 variantSlugMs :: BoardVariant -> MisoString
 variantSlugMs v = ms (variantSlug v)
+
+-- | The name to show for a board, given how it is stored.
+variantLabelFor :: MisoString -> MisoString
+variantLabelFor slug = maybe slug variantName (lookupVariant slug)
 
 variantName :: BoardVariant -> MisoString
 variantName = \case
@@ -67,7 +87,7 @@ variantName = \case
   Tawlbwrdd     -> "Tawlbwrdd 11x11"
   Lewis         -> "Lewis 11x11"
   Parlett       -> "Parlett 13x13"
-  DamienWalker  -> "Damien Walker 15x15"
+  DamienWalker  -> "Damian Walker 15x15"
   AleaEvangelii -> "Alea Evangelii 19x19"
 
 parseRoute :: URI -> Route
@@ -76,7 +96,7 @@ parseRoute uri = case uriPath uri of
   "your-games" -> YourGamesRoute
   "sign-in"  -> SignInRoute
   "sign-up"  -> SignUpRoute
-  "new-game" -> ConfigRoute
+  "new-game" -> ConfigRoute (join (Map.lookup "board" (uriQueryString uri)) >>= lookupVariant)
   "new-game/practice"    -> ConfigureRoute (Just "practice")
   "new-game/ai"          -> ConfigureRoute (Just "ai")
   "new-game/multiplayer" -> ConfigureRoute (Just "multiplayer")
@@ -85,6 +105,10 @@ parseRoute uri = case uriPath uri of
   "profile"  -> ProfileRoute
   "join"     -> JoinRoute Nothing
   "learn"    -> LearnRoute
+  "learn/tips"   -> TipsRoute
+  "learn/boards" -> BoardsRoute
+  "learn/history" -> HistoryRoute
+  "ladder"   -> LadderRoute
   "tournaments"     -> TournamentsRoute
   "tournaments/new" -> CreateTournamentRoute
   path
@@ -100,6 +124,8 @@ parseRoute uri = case uriPath uri of
     , not (null (fromMisoString code :: String)) -> JoinRoute (Just code)
     | Just uname <- msStripPrefix "player/" path
     , not (null (fromMisoString uname :: String)) -> PlayerRoute uname
+    | Just tid <- msStripPrefix "learn/tips/" path -> TipRoute tid
+    | Just slug <- msStripPrefix "learn/boards/" path -> maybe BoardsRoute BoardRoute (lookupVariant slug)
     | Just rest <- msStripPrefix "learn/" path
     , not (null (fromMisoString rest :: String))
     -> case break' '/' (fromMisoString rest :: String) of
@@ -168,6 +194,10 @@ signUpURI = emptyURI { uriPath = "sign-up" }
 configURI :: URI
 configURI = emptyURI { uriPath = "new-game" }
 
+-- | The new game page with a board already chosen.
+playBoardURI :: BoardVariant -> URI
+playBoardURI v = configURI { uriQueryString = Map.singleton "board" (Just (variantSlugMs v)) }
+
 configureURI :: MisoString -> URI
 configureURI modeSlug = emptyURI { uriPath = "new-game/" <> modeSlug }
 
@@ -202,9 +232,27 @@ learnURI :: URI
 learnURI = emptyURI { uriPath = "learn" }
 
 learnLessonURI :: MisoString -> URI
-learnLessonURI lid = case lookupLesson lid of
-  Just lesson -> emptyURI { uriPath = "learn/" <> moduleSlug (tlModule lesson) <> "/" <> lid }
+learnLessonURI lid = case lookupLesson (fromMisoString lid) of
+  Just lesson -> emptyURI { uriPath = "learn/" <> ms (tlFolder lesson) <> "/" <> lid }
   Nothing     -> emptyURI { uriPath = "learn/" <> lid }
+
+tipsURI :: URI
+tipsURI = emptyURI { uriPath = "learn/tips" }
+
+tipURI :: MisoString -> URI
+tipURI tid = emptyURI { uriPath = "learn/tips/" <> tid }
+
+boardsURI :: URI
+boardsURI = emptyURI { uriPath = "learn/boards" }
+
+boardURI :: BoardVariant -> URI
+boardURI v = emptyURI { uriPath = "learn/boards/" <> variantSlugMs v }
+
+historyURI :: URI
+historyURI = emptyURI { uriPath = "learn/history" }
+
+ladderURI :: URI
+ladderURI = emptyURI { uriPath = "ladder" }
 
 tournamentsURI :: URI
 tournamentsURI = emptyURI { uriPath = "tournaments" }

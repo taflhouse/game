@@ -15,6 +15,11 @@ library
                       , Tafl.Game.Symmetry
                       , Tafl.Game
                       , Tafl.AI
+                      , Tafl.Tips
+                      , Tafl.Guide
+                      , Tafl.Lessons
+                      , Tafl.Showcase
+                      , Tafl.PastGames
   build-depends:        base
                       , containers
                       , vector
@@ -26,7 +31,7 @@ test-suite tests
   type:               exitcode-stdio-1.0
   hs-source-dirs:     test
   main-is:            Main.hs
-  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector
+  build-depends:      base, taflhouse, hspec, hedgehog, hspec-hedgehog, vector, text, containers
   default-language:   GHC2021
 
 executable app
@@ -44,6 +49,7 @@ executable app
                       , App.Model
                       , App.Action
                       , App.Route
+                      , App.PageMeta
                       , App.FFI
                       , App.Board
                       , App.Update
@@ -54,6 +60,11 @@ executable app
                       , App.View.Profile
                       , App.View.Join
                       , App.View.Lounge
+                      , App.View.Club
+                      , App.View.ClubBoard
+                      , App.View.Ladder
+                      , App.View.Learn
+                      , App.View.Tip
                       , App.View.Tournament
                       , App.Game.Model
                       , App.Game.Action
@@ -63,11 +74,6 @@ executable app
                       , App.Replay.Action
                       , App.Replay.Update
                       , App.Replay.View
-                      , App.Tutorial.Lessons
-                      , App.Tutorial.Lessons.Types
-                      , App.Tutorial.Lessons.Beginner
-                      , App.Tutorial.Lessons.Intermediate
-                      , App.Tutorial.Lessons.Advanced
                       , App.Tutorial.Model
                       , App.Tutorial.Action
                       , App.Tutorial.Update

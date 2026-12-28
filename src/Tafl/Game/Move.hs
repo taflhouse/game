@@ -27,8 +27,16 @@ canMovePieceHere gs piece coords =
       centerOk = kingCanReturnToCenter (gsRules gs)
   in (empty && not base) || (king && ((centerOk && center) || corner))
 
+-- | Whether a piece can pass over a square it can't stop on. That is the empty
+-- throne, where the rules allow it.
+canCross :: GameState -> Coords -> Bool
+canCross gs coords =
+  soldiersCrossThrone (gsRules gs)
+    && isCenter (gsBoard gs) coords && isEmpty (gsBoard gs) coords
+
 -- | All squares reachable from a position by ray-walking in 4 directions.
--- Stops at the first occupied or non-landable square in each direction.
+-- Stops at the first square in each direction that it can neither land on nor
+-- cross.
 getPossibleMovesFrom :: GameState -> Coords -> [Coords]
 getPossibleMovesFrom gs (Coords r c) = concatMap walk dir4
   where
@@ -42,6 +50,7 @@ getPossibleMovesFrom gs (Coords r c) = concatMap walk dir4
           | cr < 0 || cr >= n || cc < 0 || cc >= n = []
           | canMovePieceHere gs piece (Coords cr cc) =
               Coords cr cc : go (cr + dr) (cc + dc)
+          | canCross gs (Coords cr cc) = go (cr + dr) (cc + dc)
           | otherwise = []
 
 -- | All legal moves for the current side (or a specified side).
@@ -81,8 +90,8 @@ isActionPossible gs (MoveAction f t) =
   -- Path must be clear and destination must be landable
   && pathClear gs (pieceAt board f) f t
 
--- | Check that every square along the path (exclusive of from, inclusive of to)
--- is landable for the given piece.
+-- | Check that the piece can land on or cross every square between from and to,
+-- and land on the last.
 pathClear :: GameState -> Piece -> Coords -> Coords -> Bool
 pathClear gs piece f t =
   let rowMove = row f == row t
@@ -90,7 +99,7 @@ pathClear gs piece f t =
       dc = if rowMove then (if col t > col f then 1 else (-1)) else 0
       go cr cc
         | cr == row t && cc == col t = canMovePieceHere gs piece (Coords cr cc)
-        | not (canMovePieceHere gs piece (Coords cr cc)) = False
+        | not (canMovePieceHere gs piece (Coords cr cc) || canCross gs (Coords cr cc)) = False
         | otherwise = go (cr + dr) (cc + dc)
   in go (row f + dr) (col f + dc)
 

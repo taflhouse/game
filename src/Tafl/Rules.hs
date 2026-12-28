@@ -8,6 +8,8 @@ module Tafl.Rules
     -- * Board variants
   , BoardVariant(..)
   , variantDefaultRules
+  , currentRulesVersion
+  , rulesFor
   , variantSlug
   , slugToVariant
   ) where
@@ -19,27 +21,37 @@ import Tafl.Board (Side(..))
 data RuleSet = RuleSet
   { kingIsArmed            :: !Bool
   , kingCanReturnToCenter  :: !Bool
-  , attackerCountToCapture :: !Int
+  , soldiersCrossThrone    :: !Bool   -- ^ soldiers may pass over the empty throne
+  , attackerCountToCapture :: !Int    -- ^ 4, or 2 for a king who falls like a soldier away from the throne
   , repetitionTurnLimit    :: !Int
+  , repetitionLoser        :: !(Maybe Side)
+    -- ^ who loses when a position keeps returning. Nothing means a draw, and
+    -- then turned and mirrored positions count as the same.
   , shieldWalls            :: !Bool
+  , shieldWallsFromFront   :: !Bool   -- ^ a shield wall may also be closed from in front
+  , shieldWallsPastKing    :: !Bool   -- ^ a row with the king in it still loses its other pieces
   , exitForts              :: !Bool
   , exitFortRequiresMobileKing :: !Bool
-  , edgeEscape             :: !Bool
-  , cornerBaseWidth        :: !Int
+  , edgeEscape             :: !Bool   -- ^ the king escapes at any edge square
+  , cornerBaseWidth        :: !Int    -- ^ 0 when the corners are ordinary squares
   , startingSide           :: !Side
   , saveBoardHistory       :: !Bool
   , saveActions            :: !Bool
   , skipExpensiveChecks    :: !Bool
   } deriving (Eq, Show)
 
--- | Copenhagen tafl rules — the standard modern ruleset.
+-- | Copenhagen rules, as published at aagenielsen.dk/copenhagen_rules.php.
 copenhagen :: RuleSet
 copenhagen = RuleSet
   { kingIsArmed            = True
   , kingCanReturnToCenter  = True
+  , soldiersCrossThrone    = True
   , attackerCountToCapture = 4
   , repetitionTurnLimit    = 3
+  , repetitionLoser        = Just DefenderSide
   , shieldWalls            = True
+  , shieldWallsFromFront   = False
+  , shieldWallsPastKing    = True
   , exitFortRequiresMobileKing = True
   , exitForts              = True
   , edgeEscape             = False
@@ -63,21 +75,42 @@ data BoardVariant
   | AleaEvangelii     -- ^ 19x19 Historical manuscript
   deriving (Eq, Ord, Show, Enum, Bounded)
 
--- | Default rules for a given variant.
--- Alea Evangelii uses wider corners; all others use Copenhagen defaults.
---
--- Exit forts are a Copenhagen invention, tuned for 11x11's 24-against-12 force
--- ratio. The smallest legal fort is a king in an edge pocket: three defenders,
--- or four once the king must also be able to move. That extra piece is a
--- quarter of Brandubh's entire defending force -- a 7x7 fort would need all
--- four defenders placed exactly -- and an eighth of Tablut's. Below 11x11 the
--- mobility clause is therefore relaxed, so the rule stays reachable on boards
--- it was never designed for.
+-- | The version of the rules that new games are played under. Every game row
+-- records its version, since a game is rebuilt by replaying its moves. A change
+-- to any rule needs a new version here, with the old one kept in 'rulesFor'.
+currentRulesVersion :: Int
+currentRulesVersion = 2
+
+-- | Rules for a given variant, for new games.
 variantDefaultRules :: BoardVariant -> RuleSet
-variantDefaultRules AleaEvangelii = copenhagen { cornerBaseWidth = 2 }
-variantDefaultRules Brandubh      = copenhagen { exitFortRequiresMobileKing = False }
-variantDefaultRules Tablut        = copenhagen { exitFortRequiresMobileKing = False }
-variantDefaultRules _             = copenhagen
+variantDefaultRules = rulesFor currentRulesVersion
+
+-- | Rules for a given version and variant.
+rulesFor :: Int -> BoardVariant -> RuleSet
+rulesFor version variant
+  | version <= 1 = version1 variant
+  | otherwise    = case variant of
+      -- No rules for Brandubh survive, and Linnaeus left a few gaps in Tablut.
+      -- Both follow the historical rules at aagenielsen.dk/tablut_rules.php.
+      Brandubh      -> historical
+      Tablut        -> historical { edgeEscape = True, cornerBaseWidth = 0 }
+      AleaEvangelii -> copenhagen { cornerBaseWidth = 2 }
+      _             -> copenhagen
+  where
+    historical = copenhagen
+      { attackerCountToCapture = 2, shieldWalls = False, exitForts = False }
+
+-- | The rules of games made before versions were recorded.
+version1 :: BoardVariant -> RuleSet
+version1 variant = case variant of
+  AleaEvangelii -> house { cornerBaseWidth = 2 }
+  Brandubh      -> house { exitFortRequiresMobileKing = False }
+  Tablut        -> house { exitFortRequiresMobileKing = False }
+  _             -> house
+  where
+    house = copenhagen
+      { soldiersCrossThrone = False, repetitionLoser = Nothing, shieldWallsFromFront = True
+      , shieldWallsPastKing = False }
 
 -- | URL-safe slug for a variant.
 variantSlug :: BoardVariant -> Text

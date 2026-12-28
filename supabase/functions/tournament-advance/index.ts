@@ -624,6 +624,7 @@ async function createGamesForPairings(
       tournament_id: tournament.id,
       tournament_pairing_id: pairingId,
       total_moves: 0,
+      rules_version: 2, // currentRulesVersion in src/Tafl/Rules.hs
     };
 
     // Add time control fields

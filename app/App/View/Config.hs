@@ -16,6 +16,7 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 import App.JSON (Profile(..))
 import App.Model
 import App.Action (Action(..))
+import App.Route (variantName)
 
 -- ---------------------------------------------------------------------------
 -- Config Screen
@@ -51,6 +52,8 @@ viewConfigure m =
         PracticeMode    -> "Single Player vs Self"
         AiMode          -> "Single Player vs AI"
         MultiplayerMode -> "Multiplayer"
+      -- The rarer boards only appear once chosen, from their own pages.
+      listed = [Brandubh, Tablut, Classic, Parlett, DamienWalker]
   in H.div_
     [ HP.class_ "w-full flex flex-col items-center"
     ]
@@ -63,11 +66,8 @@ viewConfigure m =
             ]
             [ text modeText ]
         , setupSection "Board"
-            [ setupBtn (SetVariant Brandubh) "Brandubh 7x7" (mVariant m == Brandubh)
-            , setupBtn (SetVariant Tablut) "Tablut 9x9" (mVariant m == Tablut)
-            , setupBtn (SetVariant Classic) "Copenhagen 11x11" (mVariant m == Classic)
-            , setupBtn (SetVariant Parlett) "Parlett 13x13" (mVariant m == Parlett)
-            , setupBtn (SetVariant DamienWalker) "Damien Walker 15x15" (mVariant m == DamienWalker)
+            [ setupBtn (SetVariant v) (variantName v) (mVariant m == v)
+            | v <- listed ++ [ mVariant m | mVariant m `notElem` listed ]
             ]
         , if mGameMode m == AiMode then viewSetupAi m
           else if mGameMode m == MultiplayerMode then viewSetupMultiplayer m
@@ -187,7 +187,7 @@ viewSetupAi m =
                        , ("transform", "translateX(-50%)"), ("width", "16rem"), ("z-index", "50")
                        ]
               ]
-              [ text "How many moves ahead the AI looks. Higher = stronger but slower." ]
+              [ text "The number of moves the AI looks ahead. Higher settings play better and take longer." ]
             else text ""
         , H.div_
             [ HP.class_ "flex gap-1 flex-wrap justify-center" ]
@@ -214,7 +214,7 @@ viewSetupAi m =
                        , ("transform", "translateX(-50%)"), ("width", "16rem"), ("z-index", "50")
                        ]
               ]
-              [ text "Max positions the AI evaluates per move. Caps search time. 'None' = unlimited." ]
+              [ text "The most positions the AI checks per move. Lower it for faster replies, or choose None for no limit." ]
             else text ""
         , H.div_
             [ HP.class_ "flex gap-1 flex-wrap justify-center" ]

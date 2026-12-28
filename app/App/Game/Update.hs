@@ -8,7 +8,7 @@ import Data.IORef
 import Control.Concurrent (threadDelay)
 import Control.Monad (when)
 
-import Data.Maybe (fromMaybe, isJust, isNothing)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe)
 import Miso hiding ((!!))
 import Miso.String (MisoString, ms, fromMisoString)
 import Miso.JSON (Value, FromJSON(..), ToJSON(..), fromJSON, Result(..), object, (.=), (.:), parseMaybe, withObject)
@@ -21,8 +21,8 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..), AuthResponse(
                            AuthData(..), signInAnonymously, defaultSignInAnonymouslyOptions)
 
 import Tafl.Board
-import Tafl.Rules (BoardVariant(..), variantSlug)
-import Tafl.Game (act, initialState)
+import Tafl.Rules (BoardVariant(..), currentRulesVersion, variantSlug)
+import Tafl.Game (act, initialState, initialStateFor)
 import Tafl.Game.State
 import Tafl.Game.Move (getPossibleMovesFrom)
 import Tafl.AI (AiConfig(..), bestMove, evaluate)
@@ -41,6 +41,9 @@ updateGame GameRefs{..} = \case
 
   GPoofsDone ->
     modify $ \gm -> gm { gmCapturePoofs = [] }
+
+  GConfettiDone ->
+    modify $ \gm -> gm { gmConfetti = Nothing }
 
   GClearArrows ->
     modify $ \gm -> gm { gmArrowStart = Nothing, gmArrows = [] }
@@ -91,6 +94,7 @@ updateGame GameRefs{..} = \case
                   , "ai_side"     .= aiSideStr
                   , "ai_depth"    .= aiDepthVal
                   , "moves"       .= ([] :: [MoveAction])
+                  , "rules_version" .= currentRulesVersion
                   ]
             insert "games" gameData (InsertOptions Nothing Nothing) GGameCreated GGameCreateError
             io_ $ pushURI (playURI uuid)
@@ -140,6 +144,7 @@ updateGame GameRefs{..} = \case
                   , "total_moves"   .= (0 :: Int)
                   , "game_mode"     .= ("multiplayer" :: MisoString)
                   , "moves"         .= ([] :: [MoveAction])
+                  , "rules_version" .= currentRulesVersion
                   , "status"        .= ("waiting" :: MisoString)
                   , "invite_code"   .= invCode
                   , "current_turn"  .= ("attacker" :: MisoString)
@@ -186,7 +191,7 @@ updateGame GameRefs{..} = \case
 
       JoinGame gr -> do
         let variant = fromMaybe Tablut (lookupVariant (grwVariant gr))
-            gs0 = initialState variant
+            gs0 = initialStateFor (grwRulesVersion gr) variant
             (hist, gs) = replayMoves gs0 (grwMoves gr)
             gid = grwId gr
             tc = parseTimeControl gr
@@ -243,7 +248,7 @@ updateGame GameRefs{..} = \case
 
       ResumeGame gr -> do
         let variant = fromMaybe Tablut (lookupVariant (grwVariant gr))
-            gs0 = initialState variant
+            gs0 = initialStateFor (grwRulesVersion gr) variant
             (hist, gs) = replayMoves gs0 (grwMoves gr)
             gid = grwId gr
             gameMode = case grwGameMode gr of
@@ -397,7 +402,7 @@ updateGame GameRefs{..} = \case
         Just vs -> js_voiceStopVideoStream vs
         Nothing -> pure ()
       writeIORef grVideoStreamRef Nothing
-    mailParent $ object ["type" .= ("game_unmounted" :: MisoString)]
+    mailParent $ object ["type" .= ("game_unmounted" :: MisoString), "id" .= gmGameId gm]
 
   GCellClicked coords -> do
     gm <- get
@@ -536,14 +541,12 @@ updateGame GameRefs{..} = \case
 
   GUndo -> do
     gm <- get
-    case gmHistory gm of
+    case undoTarget gm of
       _ | gmGameMode gm == MultiplayerMode
           && not (finished (gsResult (gmGameState gm))) -> pure ()
-      [] -> pure ()
-      _ -> do
-        let prev = last (gmHistory gm)
-            newHistory = init (gmHistory gm)
-            canBrowse = finished (gsResult (gmGameState gm))
+      Nothing -> pure ()
+      Just (newHistory, prev) -> do
+        let canBrowse = finished (gsResult (gmGameState gm))
                        || gmGameMode gm `elem` [PracticeMode, AiMode]
             fh = case gmFullHistory gm of
               Just fs -> Just fs
@@ -1520,7 +1523,8 @@ updateGame GameRefs{..} = \case
         mNow    = parseMaybe (withObject "r" $ \o -> o .: "nowStr") val :: Maybe MisoString
         mOldGid = parseMaybe (withObject "r" $ \o -> o .: "oldGid") val :: Maybe MisoString
     case (mUuid, mNow, mOldGid, gpSession props) of
-      (Just newUuid, Just nowStr, Just oldGid, Just sess) -> do
+      -- A second click must not make a second game.
+      (Just newUuid, Just nowStr, Just oldGid, Just sess) | isNothing (gmRematchGameId gm) -> do
         let uid = userId (sessionUser sess)
             variant = gmVariant gm
             newAtkId = gmDefenderId gm
@@ -1549,6 +1553,7 @@ updateGame GameRefs{..} = \case
               , "total_moves"   .= (0 :: Int)
               , "game_mode"     .= ("multiplayer" :: MisoString)
               , "moves"         .= ([] :: [MoveAction])
+              , "rules_version" .= currentRulesVersion
               , "status"        .= ("active" :: MisoString)
               , "current_turn"  .= ("attacker" :: MisoString)
               , "attacker_id"   .= newAtkId
@@ -1558,14 +1563,18 @@ updateGame GameRefs{..} = \case
               , "is_rated"      .= gmIsRated gm
               ] ++ tcFields
         modify $ \x -> x { gmRematchGameId = Just newUuid }
-        insert "games" gameData (InsertOptions Nothing Nothing) GGameCreated GRematchInsertError
-        updateTable "games"
-          (object ["rematch_game_id" .= newUuid])
-          [eq "id" oldGid]
-          (UpdateOptions Nothing)
-          GMoveUpdated GMoveUpdateError
-        io_ $ pushURI (playURI newUuid)
+        insert "games" gameData (InsertOptions Nothing Nothing)
+          (\_ -> GRematchCreated oldGid newUuid) GRematchInsertError
       _ -> pure ()
+
+  -- Only now does the new game exist to be opened, by either player.
+  GRematchCreated oldGid newUuid -> do
+    updateTable "games"
+      (object ["rematch_game_id" .= newUuid])
+      [eq "id" oldGid]
+      (UpdateOptions Nothing)
+      GMoveUpdated GMoveUpdateError
+    io_ $ pushURI (playURI newUuid)
 
   GDeclineRematch -> do
     gm <- get
@@ -1580,7 +1589,8 @@ updateGame GameRefs{..} = \case
           modify $ \x -> x { gmRematchOffered = False }
         Nothing -> pure ()
 
-  GRematchInsertError msg ->
+  GRematchInsertError msg -> do
+    modify $ \x -> x { gmRematchGameId = Nothing }
     mailParent $ object ["type" .= ("toast" :: MisoString), "msg" .= ("Rematch failed: " <> msg)]
 
   -- Push notifications -------------------------------------------------------
@@ -1668,7 +1678,8 @@ capturedByYou gm ps = case playerSide gm of
     pieceSide Attacker = AttackerSide
     pieceSide _        = DefenderSide
 
--- | Play the outcome sound once the game has ended, exactly once.
+-- | Play the outcome sound once the game has ended, exactly once, with confetti
+-- if you won.
 --
 -- The result becomes final along several paths - a local move, your own
 -- multiplayer move, a row arriving over realtime (opponent move, resign, draw
@@ -1687,6 +1698,19 @@ announceOutcome = do
       (Just w, Just me) | w == me   -> js_playWinSound
                         | otherwise -> js_playLoseSound
       _                             -> js_playDrawSound
+    when (isJust mySide && winner result == mySide) $ do
+      modify $ \x -> x { gmConfetti = kingSquare gm }
+      withSink $ \sink -> do
+        threadDelay 3500000
+        sink GConfettiDone
+
+-- | Where the king stands, or where he was last seen if he has been taken.
+kingSquare :: GameModel -> Maybe Coords
+kingSquare gm = listToMaybe
+  [ sq | gs <- gmGameState gm : reverse (gmHistory gm)
+       , let board = gsBoard gs; n = boardSize board
+       , r <- [0 .. n - 1], c <- [0 .. n - 1]
+       , let sq = Coords r c, pieceAt board sq == King ]
 
 -- | Fold a @games@ row into the model: opponent joins, opponent moves,
 -- draw/rematch offers, cancellation and game end.
@@ -1747,7 +1771,7 @@ applyGameRow grChannelRef grClockRef gr = do
     io_ $ pushURI (configureURI "multiplayer")
 
   when (length remoteMoves > length localMoves) $ do
-    let gs0 = initialState variant
+    let gs0 = initialStateFor (grwRulesVersion gr) variant
         (hist, gs) = replayMoves gs0 remoteMoves
         oldBoard = if null hist then gsBoard gs else gsBoard (last hist)
         poofs = [(c, pieceAt oldBoard c) | c <- gsCaptures gs]
@@ -1980,6 +2004,7 @@ saveGame _channelRef _clockRef = do
             , "ai_side"     .= aiSideStr
             , "ai_depth"    .= aiDepthVal
             , "moves"       .= gmMoveList gm
+            , "rules_version" .= currentRulesVersion   -- games kept in the browser start and end in one visit
             ]
       io_ $ saveLocalGameIO gameData
   mailParent $ object ["type" .= ("game_finished" :: MisoString)]

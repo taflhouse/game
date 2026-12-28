@@ -5,6 +5,7 @@ import Data.Maybe (isNothing)
 import Miso
 import Miso.String (MisoString, ms)
 import Miso.CSS (style_)
+import Miso.Property (textProp)
 import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
@@ -14,6 +15,8 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 
 import App.JSON (Profile(..), GameRow(..))
 import App.Model
+import App.PageMeta (PageMeta(..), pageMeta)
+import App.Route (variantLabelFor)
 import App.Action
 import App.Game.Model (GameProps(..), GameModel)
 import App.Game.Action (GameAction)
@@ -26,6 +29,9 @@ import App.View.Home (viewYourGames, viewPlayerDetail)
 import App.View.Config (viewConfig, viewConfigure)
 import App.View.Profile (viewProfile, viewProfileEdit)
 import App.View.Join (viewJoin)
+import App.View.Club (brandLogo, goto, viewFooter)
+import App.View.Ladder (viewLadder)
+import App.View.Learn (viewLearnNav, viewTips, viewTip, viewBoards, viewBoard, viewHistory)
 import App.View.Lounge (viewLounge)
 import App.View.Tournament (viewTournaments, viewTournamentDetail, viewCreateTournament)
 
@@ -43,8 +49,11 @@ viewModel gameComp replayComp tutorialComp _ m =
   let zen = mViewMode m == ZenView
             && (mScreen m == ReplayScreen || mScreen m == GameScreen)
   in H.div_
-    [ HP.class_ "fixed inset-0 flex flex-col bg-background font-sans"
-    ]
+    (  [ HP.class_ "fixed inset-0 flex flex-col bg-background font-sans" ]
+    -- The public page drawn here, once the date has brought in its tips. The
+    -- title changes before the page is drawn, so e2e/prerender.mjs waits for this.
+    ++ [ textProp "data-drawn" path | mToday m /= "", Just path <- [pageMeta m >>= pmPath] ]
+    )
     [ if zen then text "" else viewNavbar m
     , H.div_
         [ HP.class_ "flex-1 overflow-y-auto overscroll-none"
@@ -81,11 +90,18 @@ viewModel gameComp replayComp tutorialComp _ m =
                   YourGamesScreen   -> viewYourGames m
                   PlayerScreen      -> viewPlayerDetail m
                   LearnScreen       -> viewLearnScreen tutorialComp m
+                  TipsScreen        -> viewTips m
+                  TipScreen tid     -> viewTip tid m
+                  BoardsScreen      -> viewBoards m
+                  BoardScreen v     -> viewBoard v m
+                  HistoryScreen     -> viewHistory m
+                  LadderScreen      -> viewLadder m
                   LoungeScreen      -> viewLounge m  -- legacy, redirects to home
                   TournamentsScreen      -> viewTournaments m
                   TournamentScreen       -> viewTournamentDetail m
                   CreateTournamentScreen -> viewCreateTournament m
                   LoadingScreen     -> text ""
+            , if hasFooter m then viewFooter (ladderOpen m) (not (null (mPastGames m))) (mSession m /= Nothing && isNothing (mGuestName m)) else text ""
             ]
         ]
     , viewToast m
@@ -97,7 +113,7 @@ viewModel gameComp replayComp tutorialComp _ m =
 viewGameScreen :: Component Model GameProps GameModel GameAction -> Model -> View Model Action
 viewGameScreen gameComp m = case mGameInitData m of
   Just initData ->
-    mountWithProps_ "game"
+    mountWithProps_ ("game-" <> gameInitUuid initData)
       (GameProps (mSession m) (mProfile m) (mGuestName m) initData (mIsRated m))
       gameComp
   Nothing ->
@@ -121,12 +137,36 @@ viewReplayScreen replayComp m = case mReplayGameId m of
       ]
       [ text "Loading..." ]
 
--- | Mount the tutorial component.
+-- | The browsing pages carry the site footer. Games, lessons in progress and
+-- forms don't.
+hasFooter :: Model -> Bool
+hasFooter m = case mScreen m of
+  HomeScreen        -> True
+  LoungeScreen      -> True
+  LearnScreen       -> isNothing (mTutorialLessonId m)
+  TipsScreen        -> True
+  TipScreen _       -> True
+  BoardsScreen      -> True
+  BoardScreen _     -> True
+  HistoryScreen     -> True
+  LadderScreen      -> True
+  TournamentsScreen -> True
+  _                 -> False
+
+-- | Mount the tutorial component, under the section's tabs while no lesson is
+-- open. The key carries the lesson, so moving between lessons by any route
+-- (links, Back, the navbar) starts the component fresh.
 viewLearnScreen :: Component Model TutorialProps TutorialModel TutorialAction -> Model -> View Model Action
 viewLearnScreen tutorialComp m =
-  mountWithProps_ "tutorial"
-    (TutorialProps (mTutorialLessonId m))
-    tutorialComp
+  H.div_
+    [ HP.class_ "w-full" ]
+    [ if isNothing (mTutorialLessonId m)
+        then H.div_ [ HP.class_ "club-home" ] [ viewLearnNav (mScreen m) ]
+        else text ""
+    , mountWithProps_ ("tutorial-" <> maybe "list" id (mTutorialLessonId m))
+        (TutorialProps (mTutorialLessonId m))
+        tutorialComp
+    ]
 
 viewToast :: Model -> View Model Action
 viewToast m = case mToast m of
@@ -159,88 +199,63 @@ viewNavbar m =
     [ H.div_
         [ HP.class_ "flex items-center justify-between px-4 py-3 mx-auto w-full max-w-7xl"
         ]
-        [ -- Left: brand
-          H.span_
-            [ HP.class_ "navbar-brand flex items-center gap-2 text-xl font-bold tracking-widest text-foreground/80 cursor-pointer select-none"
-            , style_ [("touch-action", "manipulation")]
-            , SVG.onClick GotoHome
-            ]
-            [ brandLogoLight, brandLogoDark, text "TAFLHOUSE" ]
-        , -- Right: controls
+        [ -- Left: brand, then the pages
           H.div_
-            [ HP.class_ "flex items-center gap-2"
+            [ HP.class_ "flex items-center" ]
+            [ H.a_
+                (  [ HP.class_ "navbar-brand flex items-center gap-2 cursor-pointer select-none"
+                   , style_ [("touch-action", "manipulation")]
+                   ]
+                ++ goto GotoHome )
+                [ brandLogo, text "Taflhouse" ]
+            , H.div_
+                [ HP.class_ "nav-pages" ]
+                ([ learnLink, tournamentsLink ] ++ [ ladderLink | ladderOpen m ])
             ]
-            (  viewLfgToggle m : viewPushBell m : viewThemeSwitch m
-            :  (tournamentsLink : learnLink : navAuthButtons m)
-            ++ [ viewNavMenu m ]
-            )
+        , -- Right: status and settings icons, then the account
+          H.div_
+            [ HP.class_ "flex items-center gap-2" ]
+            [ viewLfgToggle m
+            , viewPushBell m
+            , viewThemeSwitch m
+            , H.div_ [ HP.class_ "nav-account" ] (navAuthButtons m)
+            , viewNavMenu m
+            ]
         ]
     ]
 
--- | Logo mark for light mode. Mirrors static/assets/taflhouse-logo-light.svg
--- exactly; swapped for 'brandLogoDark' via the same @dark:@ class pattern
--- 'viewThemeSwitch' toggles.
-brandLogoLight :: View Model Action
-brandLogoLight = brandLogo "dark:hidden" "#E0E0F0"
-
--- | Logo mark for dark mode. Mirrors static/assets/taflhouse-logo-dark.svg.
-brandLogoDark :: View Model Action
-brandLogoDark = brandLogo "hidden dark:block" "#0F0F1A"
-
-brandLogo :: MisoString -> MisoString -> View Model Action
-brandLogo visibilityClass bgColor =
-  SVG.svg_
-    [ HP.class_ ("brand-mark " <> visibilityClass)
-    , SP.viewBox_ "0 0 1002 952"
-    , SP.fill_ "none"
-    ]
-    ( SVG.rect_
-        [ SP.x_ "13.5", SP.y_ "13.5", HP.width_ "974.766", HP.height_ "924.589"
-        , SP.fill_ bgColor, SP.stroke_ "#6E57CF", SP.strokeWidth_ "27"
-        ]
-    : [ SVG.rect_
-          [ SP.x_ x, SP.y_ y, HP.width_ "25.1698", HP.height_ "25.1698"
-          , SP.fill_ "#6E56CF", SP.stroke_ "#6E57CF", SP.strokeWidth_ "25.1698"
-          ]
-      | (x, y) <- pieceCoords
-      ]
-    )
-  where
-    pieceCoords :: [(MisoString, MisoString)]
-    pieceCoords =
-      [ ("488.107","237.585"), ("544.487","237.585"), ("431.726","237.585")
-      , ("262.585","406.726"), ("262.585","519.487")
-      , ("488.107","293.965"), ("488.107","350.346"), ("488.107","406.726"), ("488.107","463.107")
-      , ("544.487","463.107"), ("600.868","463.107"), ("431.726","463.107")
-      , ("375.346","463.107"), ("318.965","463.107")
-      , ("657.248","463.107"), ("713.628","463.107"), ("713.628","406.726"), ("713.628","519.487")
-      , ("262.585","463.107")
-      , ("488.107","519.487"), ("488.107","575.868"), ("488.107","632.248"), ("488.107","688.628")
-      , ("544.487","688.628"), ("431.726","688.628")
-      ]
-
--- | "Tournaments" link in the navbar. Hidden below 640px (see 'viewNavMenu'
+-- | "Tournaments" link in the navbar. Hidden below 768px (see 'viewNavMenu'
 -- and the @.nav-wide-only@ rule in static/assets/styles.css).
 tournamentsLink :: View Model Action
 tournamentsLink =
-  H.span_
-    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick GotoTournaments
-    ]
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoTournaments )
     [ text "Tournaments" ]
 
--- | "Learn" link in the navbar. Hidden below 640px (see 'viewNavMenu').
+-- | "Learn" link in the navbar. Hidden below 768px (see 'viewNavMenu').
 learnLink :: View Model Action
 learnLink =
-  H.span_
-    [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick GotoLearn
-    ]
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoLearn )
     [ text "Learn" ]
 
--- | Hamburger menu holding "Tournaments" and "Learn" below 640px, where
+-- | "Ladder" link in the navbar. Hidden below 768px (see 'viewNavMenu').
+ladderLink :: View Model Action
+ladderLink =
+  H.a_
+    (  [ HP.class_ "nav-link nav-wide-only text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+       , style_ [("touch-action", "manipulation")]
+       ]
+    ++ goto GotoLadder )
+    [ text "Ladder" ]
+
+-- | Hamburger menu holding the standalone nav links below 768px, where
 -- there isn't room to show them as standalone nav links (see 'tournamentsLink').
 viewNavMenu :: Model -> View Model Action
 viewNavMenu m =
@@ -276,23 +291,19 @@ viewNavMenu m =
                    , ("margin-top", "0.5em"), ("min-width", "8rem"), ("z-index", "50")
                    ]
           ]
-          (  [ H.button_
-                 [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                 , style_ [("touch-action", "manipulation")]
-                 , SVG.onClick GotoTournaments
-                 ]
-                 [ text "Tournaments" ]
-             ]
-          ++ [ H.button_
-                 [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                 , style_ [("touch-action", "manipulation")]
-                 , SVG.onClick GotoLearn
-                 ]
-                 [ text "Learn" ]
-             ]
+          (  [ item "Learn" GotoLearn, item "Tournaments" GotoTournaments ]
+          ++ [ item "Ladder" GotoLadder | ladderOpen m ]
           )
         else text ""
     ]
+  where
+    item label action =
+      H.button_
+        [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick action
+        ]
+        [ text label ]
 
 -- | Bell icon for push notifications — shows current permission state.
 viewPushBell :: Model -> View Model Action
@@ -479,13 +490,13 @@ viewPushPopoverBraveHelp =
         , H.div_ [ HP.class_ "text-sm font-bold text-center mb-3" ]
             [ text "Enable Notifications on Brave" ]
         , H.p_ [ HP.class_ "text-xs text-muted-foreground mb-4" ]
-            [ text "Brave disables push messaging by default. These steps will get it working." ]
+            [ text "Brave disables push messaging by default. Follow the steps below to turn it on." ]
         , notifHelpStep "1" "Open Brave privacy settings"
             [ H.p_ [ HP.class_ "mb-2" ] [ text "Paste the following into your address bar:" ]
             , H.div_ [ HP.class_ "p-2 rounded bg-muted font-mono text-xs select-all" ]
                 [ text "brave://settings/privacy" ]
             , H.p_ [ HP.class_ "mt-2 text-xs text-muted-foreground" ]
-                [ text "This must be pasted manually. Browsers block links to settings pages." ]
+                [ text "You need to paste it yourself because browsers block links to settings pages." ]
             ]
         , notifHelpStep "2" "Enable Google push messaging"
             [ H.p_ [ HP.class_ "mb-2" ] [ text "Find the toggle labeled:" ]
@@ -574,19 +585,24 @@ viewLfgToggle m =
     , viewReadyPopover m
     ]
 
--- | Light/Dark/System switch. "System" (the default) means the app just
--- follows the OS's own color-scheme preference, live — see 'js_getThemeMode'
--- / 'js_setTheme' and the pre-paint script in static/index.html.
+-- | Light/Dark/System switch. Light until the player chooses; "system" follows
+-- the OS live. See 'js_getThemeMode' / 'js_setTheme' and the pre-paint script
+-- in static/index.html.
 viewThemeSwitch :: Model -> View Model Action
 viewThemeSwitch m =
-  H.button_
-    [ HP.class_ "theme-switch-btn"
-    , style_ [("touch-action", "manipulation")]
-    , SVG.onClick (ChooseTheme next)
-    , HP.title_ label
+  H.div_
+    [ HP.class_ "nav-anchor" ]
+    [ H.button_
+        [ HP.class_ (if showTip then "theme-switch-btn theme-switch-lit" else "theme-switch-btn")
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick (ChooseTheme next)
+        , HP.title_ label
+        ]
+        [ icon ]
+    , if showTip then viewThemeTip else text ""
     ]
-    [ icon ]
   where
+    showTip = mThemeTip m && mScreen m == HomeScreen
     current = mThemeMode m
     (next, icon) = case current of
       "light" -> ("dark",   iconSun)
@@ -596,6 +612,20 @@ viewThemeSwitch m =
       "light" -> "Light theme (click for dark)"
       "dark"  -> "Dark theme (click for system)"
       _       -> "Match system (click for light)"
+
+-- | Points at the theme switch, for players whose device is in dark mode.
+viewThemeTip :: View Model Action
+viewThemeTip =
+  H.div_
+    [ HP.class_ "card theme-tip", HP.role_ "status" ]
+    [ H.p_ [] [ text "Switch between light, dark and your device's setting here." ]
+    , H.button_
+        [ HP.class_ "club-btn club-btn-outline"
+        , style_ [("touch-action", "manipulation")]
+        , SVG.onClick DismissThemeTip
+        ]
+        [ text "Got it" ]
+    ]
 
 themeIconAttrs =
   [ SP.viewBox_ "0 0 24 24"
@@ -636,6 +666,15 @@ iconMonitor =
     , SVG.line_ [ SP.x1_ "12", SP.x2_ "12", SP.y1_ "17", SP.y2_ "21" ]
     ]
 
+profileItem :: MisoString -> Action -> View Model Action
+profileItem label action =
+  H.button_
+    [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
+    , style_ [("touch-action", "manipulation")]
+    , SVG.onClick action
+    ]
+    [ text label ]
+
 navAuthButtons :: Model -> [View Model Action]
 navAuthButtons m =
     case mSession m of
@@ -672,25 +711,9 @@ navAuthButtons m =
                            , ("margin-top", "0.5em"), ("min-width", "8rem"), ("z-index", "50")
                            ]
                   ]
-                  [ H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick GotoYourGames
-                      ]
-                      [ text "Your Games" ]
-                  , H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick GotoProfile
-                      ]
-                      [ text "Profile" ]
-                  , H.button_
-                      [ HP.class_ "text-sm text-left px-3 py-1.5 rounded hover:bg-muted cursor-pointer bg-transparent border-0 text-foreground w-full"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick DoSignOut
-                      ]
-                      [ text "Logout" ]
-                  ]
+                  (  [ profileItem "Your Games" GotoYourGames | not (null (mPastGames m)) ]
+                  ++ [ profileItem "Profile" GotoProfile, profileItem "Logout" DoSignOut ]
+                  )
                 else text ""
             ]
         ]
@@ -721,7 +744,7 @@ viewMatchToast m = case mMatchToast m of
                ]
       ]
       [ H.div_ [ HP.class_ "text-sm font-bold mb-1" ]
-          [ text (grwVariant gr <> " match available!") ]
+          [ text (variantLabelFor (grwVariant gr) <> " match available!") ]
       , H.div_ [ HP.class_ "text-xs text-muted-foreground mb-3" ]
           [ text (matchSummary gr) ]
       , H.div_ [ HP.class_ "flex gap-2" ]
@@ -764,7 +787,7 @@ viewMatchModal m = case mMatchModal m of
           [ H.h3_ [ HP.class_ "text-lg font-bold mb-4" ]
               [ text "Match Details" ]
           , H.div_ [ HP.class_ "flex flex-col gap-2 mb-4" ]
-              [ detailRow "Variant" (grwVariant gr)
+              [ detailRow "Variant" (variantLabelFor (grwVariant gr))
               , detailRow "Type" (if grwIsRated gr then "Rated" else "Casual")
               , detailRow "Time" (timeControlSummary gr)
               , case grwCreatorRating gr of
@@ -842,7 +865,7 @@ viewReadyExplain =
         [ H.div_ [ HP.class_ "text-sm font-bold mb-2" ]
             [ text "Get notified of matches" ]
         , H.div_ [ HP.class_ "text-xs text-muted-foreground mb-3" ]
-            [ text "When enabled, you'll receive a notification whenever someone creates a game matching your selected variant. You can then view the details and accept or decline." ]
+            [ text "We'll tell you when someone creates a game on your chosen board. You can look at the details before accepting." ]
         , H.div_ [ HP.class_ "flex gap-2 justify-end" ]
             [ H.button_
                 [ HP.class_ "btn btn-outline btn-sm text-foreground"

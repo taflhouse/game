@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taflhouse: A home for tafl players</title>
+<meta name="description" content="Play tafl games online: hnefatafl, tablut, brandubh and more. Play live or against the engine, study an annotated position each day, and enter tournaments.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflhouse-theme'); } catch (e) {}
+    if (t !== 'collection-light' && t !== 'collection-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'collection-dark' : 'collection-light'; } catch (e) { t = 'collection-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&text=%E1%9A%A0%E1%9A%A2%E1%9A%A6%E1%9A%AC%E1%9A%B1%E1%9A%B4&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/themes.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "EB Garamond", Garamond, Georgia, serif;
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<style>
+  :where(:root),
+  [data-theme="collection-light"] {
+    color-scheme: light;
+    --color-base-100: oklch(96.6% 0.011 86);
+    --color-base-200: oklch(93.4% 0.015 84);
+    --color-base-300: oklch(87.5% 0.02 80);
+    --color-base-content: oklch(24% 0.02 58);
+    --color-primary: oklch(40% 0.11 27);
+    --color-primary-content: oklch(97% 0.01 86);
+    --color-secondary: oklch(42% 0.025 245);
+    --color-secondary-content: oklch(96% 0.008 86);
+    --color-accent: oklch(73% 0.105 82);
+    --color-accent-content: oklch(25% 0.04 70);
+    --color-neutral: oklch(25% 0.016 250);
+    --color-neutral-content: oklch(94% 0.012 86);
+    --color-info: oklch(45% 0.06 238);
+    --color-info-content: oklch(97% 0.008 238);
+    --color-success: oklch(45% 0.07 150);
+    --color-success-content: oklch(97% 0.008 150);
+    --color-warning: oklch(73% 0.12 76);
+    --color-warning-content: oklch(25% 0.04 70);
+    --color-error: oklch(47% 0.15 27);
+    --color-error-content: oklch(97% 0.008 27);
+    --radius-selector: 0.125rem;
+    --radius-field: 0.125rem;
+    --radius-box: 0.125rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }
+  :root:has(input.theme-controller[value="collection-dark"]:checked),
+  [data-theme="collection-dark"] {
+    color-scheme: dark;
+    --color-base-100: oklch(19.5% 0.012 250);
+    --color-base-200: oklch(16.5% 0.011 250);
+    --color-base-300: oklch(27% 0.014 250);
+    --color-base-content: oklch(90% 0.018 85);
+    --color-primary: oklch(67% 0.1 31);
+    --color-primary-content: oklch(18% 0.03 30);
+    --color-secondary: oklch(76% 0.03 240);
+    --color-secondary-content: oklch(19% 0.015 250);
+    --color-accent: oklch(80% 0.105 84);
+    --color-accent-content: oklch(22% 0.04 70);
+    --color-neutral: oklch(11% 0.01 250);
+    --color-neutral-content: oklch(90% 0.018 85);
+    --color-info: oklch(74% 0.07 238);
+    --color-info-content: oklch(19% 0.03 238);
+    --color-success: oklch(74% 0.09 150);
+    --color-success-content: oklch(19% 0.03 150);
+    --color-warning: oklch(81% 0.11 80);
+    --color-warning-content: oklch(22% 0.04 70);
+    --color-error: oklch(70% 0.14 27);
+    --color-error-content: oklch(18% 0.04 27);
+    --radius-selector: 0.125rem;
+    --radius-field: 0.125rem;
+    --radius-box: 0.125rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 1;
+  }
+</style>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#main" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+
+<!-- ============ Gallery signage ============ -->
+<header class="border-b border-base-300">
+  <nav class="navbar mx-auto max-w-7xl gap-2 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="#main" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-base-content)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0 text-base-content" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M1.5 8.5H22.5M1.5 15.5H22.5M8.5 1.5V22.5M15.5 1.5V22.5" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/>
+          <circle cx="12" cy="12" r="2.6" class="fill-(--color-primary)"/>
+        </svg>
+        <span class="font-display text-2xl font-medium tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal gap-1 px-1 text-sm">
+        <li><a href="#plate">Today&rsquo;s plate</a></li>
+        <li><a href="#catalogue">The nine boards</a></li>
+        <li><a href="#tournaments">Tournaments</a></li>
+        <li><a href="#study">Lessons</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1">
+      <div class="tooltip tooltip-bottom" data-tip="Gallery lighting">
+        <label class="btn btn-ghost btn-sm btn-square swap swap-rotate">
+          <input id="theme-toggle" type="checkbox" class="theme-controller" value="collection-dark" aria-label="Use the dark gallery theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        </label>
+      </div>
+      <a href="#signin" class="btn btn-ghost btn-sm">Sign in</a>
+      <button class="btn btn-ghost btn-sm lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu">Menu</button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="#plate">Today&rsquo;s plate</a></li>
+        <li><a href="#catalogue">The nine boards</a></li>
+        <li><a href="#tournaments">Tournaments</a></li>
+        <li><a href="#study">Lessons</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ Room I: the opening position ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-content mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
+    <div class="lg:col-span-5 lg:pt-6">
+      <p class="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">
+        <span>Room I</span><span class="h-px w-8 bg-base-content/30" aria-hidden="true"></span><span>The opening position</span>
+      </p>
+      <h1 id="hero-title" class="mt-5 font-display text-5xl font-medium leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
+        <span class="block">One king,</span>
+        <span class="block">twelve guards,</span>
+        <span class="block">twenty-four</span>
+        <span class="block">besiegers.</span>
+        <span class="mt-2 block text-3xl italic text-primary sm:text-4xl xl:text-5xl">Four corners to reach.</span>
+      </h1>
+      <p class="mt-7 max-w-md font-display text-xl leading-relaxed text-base-content/90">
+        Play tafl, one of the oldest board games of northern Europe. Play a person or a patient engine, and study one annotated position each day.
+      </p>
+
+      <div class="mt-9 max-w-md">
+        <button class="btn btn-primary btn-lg w-full sm:w-auto sm:px-10" onclick="newGameModal.showModal()">New game</button>
+        <div class="divider my-6 text-xs uppercase tracking-[0.18em] text-base-content/70">or join a game</div>
+        <form id="join-form" class="flex flex-col gap-1" novalidate>
+          <label for="invite-code" class="text-sm font-medium">Invite code from your opponent</label>
+          <div class="join w-full">
+            <input id="invite-code" name="code" type="text" autocomplete="off" spellcheck="false"
+              class="input validator join-item w-full font-mono lowercase tracking-[0.2em]"
+              placeholder="3f9a1c7e" required pattern="[0-9A-Fa-f]{8}" minlength="8" maxlength="8"
+              title="Eight characters (0–9, a–f)" aria-describedby="invite-hint">
+            <button type="submit" class="btn btn-outline join-item">Join by code</button>
+          </div>
+          <p id="invite-hint" class="validator-hint mt-1 text-xs">Eight characters (0–9, a–f).</p>
+          <p id="join-status" class="text-sm text-base-content/80" role="status" aria-live="polite"></p>
+        </form>
+        <p class="mt-5 text-sm text-base-content/80">No account needed to play. Sign in to keep a rating, a profile and replays of every game.</p>
+      </div>
+    </div>
+
+    <figure class="relative lg:col-span-7">
+      <div class="relative px-2 pb-10 pt-6 sm:px-10 sm:pt-10 bg-[radial-gradient(ellipse_62%_58%_at_50%_44%,color-mix(in_oklab,var(--color-accent)_16%,transparent),transparent_72%)] [[data-theme=collection-dark]_&]:bg-[radial-gradient(ellipse_58%_56%_at_50%_44%,color-mix(in_oklab,var(--color-accent)_30%,transparent),transparent_70%)]">
+        <div class="mx-auto w-full max-w-[34rem] shadow-[0_2px_3px_color-mix(in_oklab,var(--color-neutral)_25%,transparent),0_30px_50px_-22px_color-mix(in_oklab,var(--color-neutral)_70%,transparent)] [[data-theme=collection-dark]_&]:shadow-[0_2px_3px_oklch(0%_0_0/.5),0_36px_60px_-20px_oklch(0%_0_0/.85)]">
+{{HERO}}
+        </div>
+        <div class="mx-auto mt-6 h-px w-3/4 bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--color-base-content)_35%,transparent),transparent)]" aria-hidden="true"></div>
+      </div>
+      <figcaption class="card card-sm mx-auto w-full max-w-sm border border-base-300 bg-base-100 shadow-[0_1px_2px_color-mix(in_oklab,var(--color-neutral)_18%,transparent)] lg:-mt-8 lg:ml-6 lg:mr-auto lg:max-w-none lg:w-80">
+        <div class="card-body gap-2">
+          <p class="flex items-baseline justify-between text-xs uppercase tracking-[0.16em] text-base-content/70"><span>Cat. TH&middot;03</span><span>Fig. 1</span></p>
+          <p class="font-display text-xl leading-snug"><span class="italic">Board for hnefatafl,</span> 11&times;11</p>
+          <dl class="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt class="text-base-content/70">Rules</dt><dd>Copenhagen</dd>
+            <dt class="text-base-content/70">Attackers</dt><dd>24, dark soapstone</dd>
+            <dt class="text-base-content/70">Defenders</dt><dd>12 and the king, bone</dd>
+            <dt class="text-base-content/70">To move</dt><dd>Attackers</dd>
+          </dl>
+          <p class="border-t border-base-300 pt-2 text-sm leading-snug text-base-content/80">The king wins by reaching any corner. The attackers win by surrounding him on all four sides.</p>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Register and contents ============ -->
+<section aria-labelledby="register-title" class="border-y border-base-300 bg-base-200">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
+    <div class="lg:col-span-5">
+      <h2 id="register-title" class="font-display text-3xl font-medium">Contents of the house</h2>
+      <ol class="mt-6 text-base">
+        <li class="flex items-baseline gap-3 py-2"><span>Play against the engine</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#main" class="link link-hover whitespace-nowrap text-sm">New game</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Live games by invite code</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#join-form" class="link link-hover whitespace-nowrap text-sm">Join</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Local practice on one screen</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><span class="whitespace-nowrap text-sm text-base-content/70">Room I</span></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Daily annotated position</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#plate" class="link link-hover whitespace-nowrap text-sm">Room II</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Nine boards, one family</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#catalogue" class="link link-hover whitespace-nowrap text-sm">Room III</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Public and private tournaments</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#tournaments" class="link link-hover whitespace-nowrap text-sm">Room IV</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Interactive lessons</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#study" class="link link-hover whitespace-nowrap text-sm">Room V</a></li>
+        <li class="flex items-baseline gap-3 py-2"><span>Ratings, profiles and replays</span><span class="grow border-b border-dotted border-base-content/30" aria-hidden="true"></span><a href="#signin" class="link link-hover whitespace-nowrap text-sm">Sign in</a></li>
+      </ol>
+    </div>
+    <div class="lg:col-span-6 lg:col-start-7">
+      <div class="flex items-baseline justify-between gap-4 border-b border-base-300 pb-3">
+        <h3 class="font-display text-2xl font-medium italic">Visitors&rsquo; register</h3>
+        <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">Sample figures</p>
+      </div>
+      <div class="stats stats-vertical w-full bg-transparent sm:stats-horizontal">
+        <div class="stat px-0 sm:px-5">
+          <div class="stat-title text-base-content/80">At the boards now</div>
+          <div class="stat-value font-display text-5xl font-medium tabular-nums">214</div>
+          <div class="stat-desc text-base-content/80">38 live games</div>
+        </div>
+        <div class="stat px-0 sm:px-5">
+          <div class="stat-title text-base-content/80">Games this week</div>
+          <div class="stat-value font-display text-5xl font-medium tabular-nums">3,412</div>
+          <div class="stat-desc text-base-content/80">61% on Copenhagen</div>
+        </div>
+        <div class="stat px-0 sm:px-5">
+          <div class="stat-title text-base-content/80">Lessons finished</div>
+          <div class="stat-value font-display text-5xl font-medium tabular-nums">1,086</div>
+          <div class="stat-desc text-base-content/80">this month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Room II: Plate of the day ============ -->
+<section id="plate" aria-labelledby="plate-title" class="scroll-mt-4">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-x-12 gap-y-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+    <aside class="order-2 text-sm leading-relaxed text-base-content/80 lg:order-1 lg:col-span-2 lg:border-r lg:border-(--color-base-300) lg:pr-6" aria-label="Margin notes">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">Room II <span class="font-rune ml-1 text-sm normal-case tracking-normal text-accent" aria-hidden="true">&#x16A2;</span></p>
+      <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-1">
+        <div><dt class="text-xs uppercase tracking-[0.14em] text-base-content/70">Date</dt><dd>Tue 27 Oct 2026</dd></div>
+        <div><dt class="text-xs uppercase tracking-[0.14em] text-base-content/70">Board</dt><dd>Brandubh, 7&times;7</dd></div>
+        <div><dt class="text-xs uppercase tracking-[0.14em] text-base-content/70">Set by</dt><dd>The study desk</dd></div>
+        <div><dt class="text-xs uppercase tracking-[0.14em] text-base-content/70">Next plate</dt><dd>07:00 UTC daily</dd></div>
+      </dl>
+      <p class="mt-6 border-t border-base-300 pt-4 font-display text-base italic">Hatched squares are the throne and the corners. Only the king may stand on them.</p>
+    </aside>
+
+    <div class="order-1 lg:order-2 lg:col-span-10">
+      <header class="max-w-3xl">
+        <h2 id="plate-title" class="font-display text-4xl font-medium leading-tight sm:text-5xl">Plate II. <span class="italic">The king&rsquo;s fork</span></h2>
+        <p class="mt-2 text-base-content/80">Defenders to move and win in two.</p>
+      </header>
+
+      <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-10 lg:gap-12">
+        <figure class="lg:col-span-5">
+          <div class="mx-auto max-w-sm border border-base-300 bg-base-200 p-4 shadow-[inset_0_0_0_6px_var(--color-base-200),inset_0_0_0_7px_color-mix(in_oklab,var(--color-base-content)_15%,transparent)] sm:p-6">
+{{PLATE}}
+          </div>
+          <figcaption class="mx-auto mt-3 max-w-sm text-sm text-base-content/80"><span class="font-display text-base italic text-base-content">Fig. 2.</span> Position after Black&rsquo;s twelfth move. The first rank lies empty.</figcaption>
+        </figure>
+
+        <article class="min-w-0 lg:col-span-5" aria-label="Annotated solution">
+          <p class="max-w-prose font-display text-lg leading-relaxed text-base-content/90">
+            The attackers have spent their tempo walling the north. One step south puts the king on an open edge with a road to two corners at once, and a single attacker can close only one of them.
+          </p>
+          <ol class="mt-8 max-w-prose border-y border-base-300">
+            <li class="grid grid-cols-[2.5rem_6rem_1fr] items-baseline gap-x-3 border-b border-base-300 py-4">
+              <span class="font-display text-xl text-base-content/70">1.</span>
+              <span class="font-mono font-semibold text-primary">d3&ndash;d1!</span>
+              <span class="text-sm leading-relaxed text-base-content/90">The king reaches the edge; roads A and B are both open.</span>
+            </li>
+            <li class="grid grid-cols-[2.5rem_6rem_1fr] items-baseline gap-x-3 border-b border-base-300 py-4">
+              <span class="font-display text-xl text-base-content/70">1&hellip;</span>
+              <span class="font-mono">b6&ndash;b1</span>
+              <span class="text-sm leading-relaxed text-base-content/90">Black shuts road A. Had it played f4&ndash;f1 instead, road B would close and A would stay open.</span>
+            </li>
+            <li class="grid grid-cols-[2.5rem_6rem_1fr] items-baseline gap-x-3 py-4">
+              <span class="font-display text-xl text-base-content/70">2.</span>
+              <span class="font-mono font-semibold text-primary">d1&ndash;g1</span>
+              <span class="text-sm leading-relaxed text-base-content/90">The king walks out along road B. Defenders win.</span>
+            </li>
+          </ol>
+
+          <div class="collapse collapse-plus mt-6 max-w-prose border border-base-300 bg-base-100">
+            <input type="checkbox" aria-label="Show why the attackers cannot defend">
+            <div class="collapse-title font-display text-lg italic">Why the attackers cannot defend</div>
+            <div class="collapse-content text-sm leading-relaxed text-base-content/90">
+              <p>No attacker may stand on a corner, so neither a1 nor g1 can be blocked directly. Under the house&rsquo;s Copenhagen rules the king is taken only when surrounded on all four sides, so on the edge he cannot be captured in one move. With one reply, Black can close one road, never both. Spotting this pattern is the subject of Lesson VII.</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="#plate" class="btn btn-outline">Solve it on the board</a>
+            <a href="#plate" class="link link-hover text-sm">Open the replay viewer</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Room III: the catalogue ============ -->
+<section id="catalogue" aria-labelledby="catalogue-title" class="scroll-mt-4 border-t border-base-300 bg-base-200">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <header class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-2">
+        <p class="text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">Room III <span class="font-rune ml-1 text-sm normal-case tracking-normal text-accent" aria-hidden="true">&#x16A6;</span></p>
+      </div>
+      <div class="lg:col-span-6">
+        <h2 id="catalogue-title" class="font-display text-4xl font-medium leading-tight sm:text-5xl">The nine boards</h2>
+        <p class="mt-3 max-w-xl font-display text-lg leading-relaxed text-base-content/90">One family of games, from a seven-square Irish board to the nineteen-square diagram in a Gospel book. Every diagram below is drawn from the starting position Taflhouse uses.</p>
+      </div>
+      <div class="text-sm leading-relaxed text-base-content/80 lg:col-span-3 lg:col-start-10 lg:self-end">
+        <p class="flex items-center gap-2"><span class="inline-block size-3 rounded-full bg-base-content" aria-hidden="true"></span> Attacker</p>
+        <p class="mt-1 flex items-center gap-2"><span class="inline-block size-3 rounded-full border-2 border-base-content bg-base-100" aria-hidden="true"></span> Defender</p>
+        <p class="mt-1 flex items-center gap-2"><span class="inline-block size-3 rounded-full bg-primary" aria-hidden="true"></span> King</p>
+        <p class="mt-1 flex items-center gap-2"><span class="inline-block size-3 bg-accent/60" aria-hidden="true"></span> Throne and corners</p>
+      </div>
+    </header>
+
+    <ol class="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_brandubh}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;01 &middot; 7&times;7</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Brandubh</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Ireland.</span> A pegged 7&times;7 board from Ballinderry, 10th century, is often linked to it.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_brandubh}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Brandubh">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_tablut}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;02 &middot; 9&times;9</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Tablut</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">S&aacute;pmi.</span> Recorded by Linnaeus in his Lapland journal of 1732.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_tablut}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Tablut">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t-2 border-base-content py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_copenhagen}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;03 &middot; 11&times;11</p>
+          <h3 class="mt-1 flex flex-wrap items-baseline gap-2 font-display text-2xl font-medium">Copenhagen <span class="badge badge-sm badge-outline font-sans">House standard</span></h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Modern.</span> The tournament ruleset, with shield walls and edge forts.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_copenhagen}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Copenhagen">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_line}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;04 &middot; 11&times;11</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Line</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Alternative formation.</span> Defenders drawn up in a long cross.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_line}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Line">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_tawlbwrdd}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;05 &middot; 11&times;11</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Tawlbwrdd</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Wales.</span> The &lsquo;throw board&rsquo;, described in a Welsh account of 1587.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_tawlbwrdd}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Tawlbwrdd">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_lewis}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;06 &middot; 11&times;11</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Lewis</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Outer Hebrides.</span> Attackers massed in blocks of six on every edge.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_lewis}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Lewis">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_parlett}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;07 &middot; 13&times;13</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Parlett</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Modern.</span> Proposed by the games historian David Parlett.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_parlett}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Parlett">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_walker}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;08 &middot; 15&times;15</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Damian Walker</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Modern.</span> A broad field for players who find 11&times;11 too tight.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_walker}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Damian Walker">Play</a>
+        </div>
+      </li>
+      <li class="flex gap-5 border-t border-base-300 py-6">
+        <div class="w-24 shrink-0 sm:w-28">{{T_alea}}</div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">TH&middot;09 &middot; 19&times;19</p>
+          <h3 class="mt-1 font-display text-2xl font-medium">Alea Evangelii</h3>
+          <p class="mt-1 text-sm leading-snug text-base-content/90"><span class="italic">Gospel manuscript,</span> Corpus Christi College, Oxford. Played here with two-square corners.</p>
+          <p class="mt-2 text-xs text-base-content/80">{{C_alea}}</p>
+          <a href="#catalogue" class="link link-hover mt-2 inline-block text-sm font-medium" aria-label="Play Alea Evangelii">Play</a>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ Room IV: tournaments ============ -->
+<section id="tournaments" aria-labelledby="tournaments-title" class="scroll-mt-4">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+    <div class="min-w-0 lg:col-span-7">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">Room IV <span class="font-rune ml-1 text-sm normal-case tracking-normal text-accent" aria-hidden="true">&#x16AC;</span></p>
+      <h2 id="tournaments-title" class="mt-3 font-display text-4xl font-medium leading-tight sm:text-5xl">Tournaments this season</h2>
+      <p class="mt-2 text-base-content/80">Autumn 2026, all times UTC. Names and numbers are sample data.</p>
+
+      <ul class="mt-10 border-b border-base-300">
+        <li class="grid grid-cols-[4rem_1fr] gap-x-5 gap-y-3 border-t border-base-300 py-6 sm:grid-cols-[5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1"><p class="font-display text-5xl leading-none tabular-nums">31</p><p class="mt-1 text-xs uppercase tracking-[0.14em] text-base-content/70">Oct &middot; Sat</p></div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-medium">The Samhain Open</h3>
+            <p class="mt-1 text-sm text-base-content/80">Copenhagen 11&times;11 &middot; Swiss, five rounds &middot; 18:00 &middot; 22 of 32 places taken</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-outline">Registration open</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="Enter the Samhain Open">Enter</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[4rem_1fr] gap-x-5 gap-y-3 border-t border-base-300 py-6 sm:grid-cols-[5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1"><p class="font-display text-5xl leading-none tabular-nums">03</p><p class="mt-1 text-xs uppercase tracking-[0.14em] text-base-content/70">Nov &middot; Tue</p></div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-medium">Autumn Round Robin, round 3</h3>
+            <p class="mt-1 text-sm text-base-content/80">Copenhagen 11&times;11 &middot; 8 players &middot; 19:30 &middot; Unplayed games forfeit at the deadline</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-ghost">In progress</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="See Autumn Round Robin standings">Standings</a>
+          </div>
+        </li>
+        <li class="grid grid-cols-[4rem_1fr] gap-x-5 gap-y-3 border-t border-base-300 py-6 sm:grid-cols-[5rem_1fr_auto] sm:items-center">
+          <div class="row-span-2 sm:row-span-1"><p class="font-display text-5xl leading-none tabular-nums">08</p><p class="mt-1 text-xs uppercase tracking-[0.14em] text-base-content/70">Nov &middot; Sun</p></div>
+          <div class="min-w-0">
+            <h3 class="font-display text-2xl font-medium">Brandubh Knockout</h3>
+            <p class="mt-1 text-sm text-base-content/80">Brandubh 7&times;7 &middot; Single elimination &middot; 16:00 &middot; 40 of 64 places taken</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+            <span class="badge badge-sm badge-outline">Registration open</span>
+            <a href="#tournaments" class="btn btn-sm" aria-label="Enter the Brandubh Knockout">Enter</a>
+          </div>
+        </li>
+      </ul>
+      <p class="mt-4 text-sm text-base-content/80">Private tournaments are not listed here. Their players join from an invite link.</p>
+    </div>
+
+    <aside class="min-w-0 space-y-10 lg:col-span-4 lg:col-start-9 lg:pt-24" aria-label="Ratings and private tournaments">
+      <div>
+        <div class="flex items-baseline justify-between border-b border-base-300 pb-2">
+          <h3 class="font-display text-2xl font-medium italic">Ratings</h3>
+          <p class="text-xs uppercase tracking-[0.16em] text-base-content/70">Copenhagen &middot; sample</p>
+        </div>
+        <div class="max-w-full overflow-x-auto">
+          <table class="table table-sm">
+            <caption class="sr-only">Top five players by rating, sample data</caption>
+            <thead><tr><th scope="col" class="w-8">#</th><th scope="col">Player</th><th scope="col" class="text-right">Rating</th></tr></thead>
+            <tbody class="tabular-nums">
+              <tr><td>1</td><th scope="row" class="font-medium">Signe Holmqvist</th><td class="text-right">2,148</td></tr>
+              <tr><td>2</td><th scope="row" class="font-medium">Ciar&aacute;n Mac Giolla</th><td class="text-right">2,091</td></tr>
+              <tr><td>3</td><th scope="row" class="font-medium">Aleksander Berg</th><td class="text-right">2,036</td></tr>
+              <tr><td>4</td><th scope="row" class="font-medium">Ingrid Sol&aacute;s</th><td class="text-right">1,987</td></tr>
+              <tr><td>5</td><th scope="row" class="font-medium">Tom&aacute;s Ruane</th><td class="text-right">1,962</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a href="#tournaments" class="link link-hover mt-3 inline-block text-sm">Browse player profiles</a>
+      </div>
+
+      <div class="card card-border border-base-300 bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title font-display text-2xl font-medium">Hold a private tournament</h3>
+          <p class="text-sm leading-relaxed text-base-content/90">For a club, a classroom or a group of friends. It stays off the public list, and players join from the invite link you send them.</p>
+          <div class="card-actions mt-2">
+            <a href="#tournaments" class="btn btn-sm btn-outline">Create a tournament</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Room V: lessons ============ -->
+<section id="study" aria-labelledby="study-title" class="scroll-mt-4 border-t border-base-300 bg-base-200">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+    <div class="lg:col-span-4">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">Room V <span class="font-rune ml-1 text-sm normal-case tracking-normal text-accent" aria-hidden="true">&#x16B1;</span></p>
+      <h2 id="study-title" class="mt-3 font-display text-4xl font-medium leading-tight sm:text-5xl">The reading room</h2>
+      <p class="mt-4 max-w-md font-display text-lg leading-relaxed text-base-content/90">Seven interactive lessons in three parts. Each sets a position on the board and asks for the move before it explains it.</p>
+      <p class="mt-3 text-sm text-base-content/80">Free, with no account. Sign in and your place is kept.</p>
+      <a href="#study" class="btn btn-outline mt-7">Begin Lesson I</a>
+    </div>
+    <div class="lg:col-span-7 lg:col-start-6">
+      <div class="join join-vertical w-full">
+        <div class="collapse collapse-arrow join-item border border-base-300 bg-base-100">
+          <input type="radio" name="study-parts" checked="checked" aria-label="Part one, Foundations">
+          <div class="collapse-title flex flex-wrap items-baseline justify-between gap-x-4">
+            <span class="font-display text-xl"><span class="italic">Part one.</span> Foundations</span>
+            <span class="text-sm text-base-content/70">3 lessons &middot; 20 min</span>
+          </div>
+          <div class="collapse-content">
+            <ol class="text-sm">
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">I</span><span>The board, the throne and the four corners</span><span class="tabular-nums text-base-content/70">6 min</span></li>
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">II</span><span>Every piece moves like a rook</span><span class="tabular-nums text-base-content/70">5 min</span></li>
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">III</span><span>Capture by sandwich</span><span class="tabular-nums text-base-content/70">9 min</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="collapse collapse-arrow join-item border border-base-300 bg-base-100">
+          <input type="radio" name="study-parts" aria-label="Part two, The middle game">
+          <div class="collapse-title flex flex-wrap items-baseline justify-between gap-x-4">
+            <span class="font-display text-xl"><span class="italic">Part two.</span> The middle game</span>
+            <span class="text-sm text-base-content/70">2 lessons &middot; 22 min</span>
+          </div>
+          <div class="collapse-content">
+            <ol class="text-sm">
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">IV</span><span>The shield wall, and captures along the edge</span><span class="tabular-nums text-base-content/70">10 min</span></li>
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">V</span><span>Edge forts: the king who cannot be taken</span><span class="tabular-nums text-base-content/70">12 min</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="collapse collapse-arrow join-item border border-base-300 bg-base-100">
+          <input type="radio" name="study-parts" aria-label="Part three, Endings">
+          <div class="collapse-title flex flex-wrap items-baseline justify-between gap-x-4">
+            <span class="font-display text-xl"><span class="italic">Part three.</span> Endings</span>
+            <span class="text-sm text-base-content/70">2 lessons &middot; 18 min</span>
+          </div>
+          <div class="collapse-content">
+            <ol class="text-sm">
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">VI</span><span>Surrounding every defender</span><span class="tabular-nums text-base-content/70">8 min</span></li>
+              <li class="grid grid-cols-[2.5rem_1fr_auto] gap-3 border-t border-base-300 py-3 first:border-t-0"><span class="font-display text-base text-base-content/70">VII</span><span>The king&rsquo;s fork and other double threats</span><span class="tabular-nums text-base-content/70">10 min</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Room VI: the meadow ============ -->
+<section aria-labelledby="closing-title">
+  <div class="mx-auto grid max-w-7xl grid-cols-1 items-end gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:px-8">
+    <figure class="lg:col-span-7">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">Room VI <span class="font-rune ml-1 text-sm normal-case tracking-normal text-accent" aria-hidden="true">&#x16B4;</span></p>
+      <blockquote class="mt-6">
+        <p lang="non" class="font-display text-xl italic text-base-content/80">Tefldu &iacute; t&uacute;ni, teitir v&aacute;ru&hellip;</p>
+        <p class="mt-3 font-display text-4xl font-medium leading-tight sm:text-5xl">&ldquo;They played tafl in the meadow and were merry.&rdquo;</p>
+      </blockquote>
+      <figcaption class="mt-4 text-sm text-base-content/80">V&#491;lusp&aacute;, stanza 8. The gods at play before the world went wrong.</figcaption>
+    </figure>
+    <div class="border-t border-base-300 pt-8 lg:col-span-4 lg:col-start-9 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+      <h2 id="closing-title" class="font-display text-3xl font-medium">A board is set</h2>
+      <p class="mt-2 text-base-content/80">Play the engine now, or send a code to a friend.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button class="btn btn-primary" onclick="newGameModal.showModal()">New game</button>
+        <a href="#join-form" class="btn btn-outline">Join by code</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer border-t border-base-300 bg-base-200 px-4 py-10 text-base-content sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-sm">
+    <p class="font-display text-xl">Taflhouse</p>
+    <p class="text-sm text-base-content/80">Design mockup. Player names, ratings and visitor figures are sample data.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h2 class="footer-title">Play</h2>
+    <a href="#main" class="link link-hover">New game</a>
+    <a href="#catalogue" class="link link-hover">The nine boards</a>
+    <a href="#tournaments" class="link link-hover">Tournaments</a>
+  </nav>
+  <nav aria-label="Study">
+    <h2 class="footer-title">Study</h2>
+    <a href="#plate" class="link link-hover">Today&rsquo;s plate</a>
+    <a href="#study" class="link link-hover">Lessons</a>
+    <a href="#study" class="link link-hover">Rules of Copenhagen</a>
+  </nav>
+</footer>
+
+<!-- ============ New game dialog ============ -->
+<dialog id="newGameModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="ng-title">
+  <div class="modal-box border border-base-300">
+    <h2 id="ng-title" class="font-display text-3xl font-medium">Set out a board</h2>
+    <form id="new-game-form" method="dialog" class="mt-4">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Game</legend>
+        <label class="label" for="ng-variant">Board</label>
+        <select id="ng-variant" name="variant" class="select w-full">
+          <option value="brandubh">Brandubh, 7&times;7</option>
+          <option value="tablut">Tablut, 9&times;9</option>
+          <option value="copenhagen" selected>Copenhagen, 11&times;11</option>
+          <option value="line">Line, 11&times;11</option>
+          <option value="tawlbwrdd">Tawlbwrdd, 11&times;11</option>
+          <option value="lewis">Lewis, 11&times;11</option>
+          <option value="parlett">Parlett, 13&times;13</option>
+          <option value="damien-walker">Damian Walker, 15&times;15</option>
+          <option value="alea-evangelii">Alea Evangelii, 19&times;19</option>
+        </select>
+      </fieldset>
+      <fieldset class="fieldset mt-2">
+        <legend class="fieldset-legend">Opponent</legend>
+        <div class="join w-full">
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="engine" aria-label="Engine" checked>
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="invite" aria-label="Invite a friend">
+          <input class="join-item btn btn-sm flex-1" type="radio" name="opponent" value="local" aria-label="Same screen">
+        </div>
+      </fieldset>
+      <fieldset class="fieldset mt-2">
+        <legend class="fieldset-legend">You play</legend>
+        <div class="flex flex-wrap gap-6">
+          <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="radio" name="side" value="attackers" class="radio radio-sm" checked> Attackers (move first)</label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="radio" name="side" value="defenders" class="radio radio-sm"> Defenders and king</label>
+        </div>
+      </fieldset>
+      <div class="modal-action">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="newGameModal.close()">Cancel</button>
+        <button type="submit" value="start" class="btn btn-sm btn-primary">Set out the pieces</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>Close</button></form>
+</dialog>
+
+<p id="page-status" class="sr-only" role="status" aria-live="polite"></p>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('theme-toggle');
+    toggle.checked = root.getAttribute('data-theme') === 'collection-dark';
+    toggle.addEventListener('change', function () {
+      var t = toggle.checked ? 'collection-dark' : 'collection-light';
+      root.setAttribute('data-theme', t);
+      try { localStorage.setItem('taflhouse-theme', t); } catch (e) {}
+    });
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+        var stored = null;
+        try { stored = localStorage.getItem('taflhouse-theme'); } catch (err) {}
+        if (stored) return;
+        var t = e.matches ? 'collection-dark' : 'collection-light';
+        root.setAttribute('data-theme', t);
+        toggle.checked = e.matches;
+      });
+    } catch (e) {}
+
+    var form = document.getElementById('join-form');
+    var input = document.getElementById('invite-code');
+    var status = document.getElementById('join-status');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!input.checkValidity()) { input.reportValidity(); status.textContent = ''; return; }
+      status.textContent = 'Looking for game ' + input.value.toLowerCase() + '. (In this mockup nothing is sent.)';
+    });
+
+    var ng = document.getElementById('new-game-form');
+    ng.addEventListener('submit', function () {
+      var v = ng.variant.options[ng.variant.selectedIndex].text;
+      var o = ng.querySelector('input[name=opponent]:checked').getAttribute('aria-label').toLowerCase();
+      document.getElementById('page-status').textContent = 'Mockup: a ' + v + ' game, ' + o + ', would open here.';
+    });
+  })();
+</script>
+</body>
+</html>

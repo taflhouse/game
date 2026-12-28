@@ -4,6 +4,8 @@ module App.FFI
     js_playMoveSound
   , js_playCaptureSound
   , js_playJoinSound
+  , js_scrollToTop
+  , js_reducedMotion
   , js_playWinSound
   , js_playLoseSound
   , js_playDrawSound
@@ -64,10 +66,13 @@ module App.FFI
     -- * Wrapped helpers
   , js_generateUUID
   , js_copyToClipboard
+  , js_setPageMeta
   , js_getOrigin
   , js_getHostname
   , js_setTheme
   , js_getThemeMode
+  , js_themeTipDue
+  , js_dismissThemeTip
   , js_generateQRDataURL
   , js_nowISO
   , js_elapsedMs
@@ -100,6 +105,10 @@ foreign import javascript unsafe "globalThis.playMoveSound()"
   js_playMoveSound :: IO ()
 foreign import javascript unsafe "globalThis.playCaptureSound($1)"
   js_playCaptureSound :: Bool -> IO ()
+foreign import javascript unsafe "if (!document.getElementById('saved-page')) document.getElementById('app-scroll')?.scrollTo(0,0)"
+  js_scrollToTop :: IO ()
+foreign import javascript unsafe "matchMedia('(prefers-reduced-motion: reduce)').matches"
+  js_reducedMotion :: IO Bool
 foreign import javascript unsafe "globalThis.playJoinSound()"
   js_playJoinSound :: IO ()
 foreign import javascript unsafe "globalThis.playWinSound()"
@@ -112,12 +121,18 @@ foreign import javascript unsafe "globalThis.setTheme($1)"
   js_setTheme_raw :: JSVal -> IO ()
 foreign import javascript unsafe "globalThis.getThemeMode()"
   js_getThemeMode_raw :: IO JSVal
+foreign import javascript unsafe "globalThis.themeTipDue()"
+  js_themeTipDue :: IO Bool
+foreign import javascript unsafe "globalThis.dismissThemeTip()"
+  js_dismissThemeTip :: IO ()
 foreign import javascript unsafe "globalThis.loadLocalGames($1,$2)"
   js_loadLocalGames_ffi :: JSVal -> JSVal -> IO ()
 foreign import javascript unsafe "globalThis.clearLocalGames()"
   js_clearLocalGames :: IO ()
 foreign import javascript unsafe "globalThis.generateUUID()"
   js_generateUUID_raw :: IO JSVal
+foreign import javascript unsafe "globalThis.setPageMeta($1, $2, $3)"
+  js_setPageMeta_raw :: JSVal -> JSVal -> JSVal -> IO Bool
 foreign import javascript unsafe "globalThis.copyToClipboard($1)"
   js_copyToClipboard_raw :: JSVal -> IO ()
 foreign import javascript unsafe "globalThis.location.origin"
@@ -349,6 +364,10 @@ js_playMoveSound :: IO ()
 js_playMoveSound = pure ()
 js_playCaptureSound :: Bool -> IO ()
 js_playCaptureSound _ = pure ()
+js_scrollToTop :: IO ()
+js_scrollToTop = pure ()
+js_reducedMotion :: IO Bool
+js_reducedMotion = pure False
 js_playJoinSound :: IO ()
 js_playJoinSound = pure ()
 js_playWinSound :: IO ()
@@ -360,13 +379,19 @@ js_playDrawSound = pure ()
 js_setTheme_raw :: JSVal -> IO ()
 js_setTheme_raw _ = pure ()
 js_getThemeMode_raw :: IO JSVal
-js_getThemeMode_raw = toJSVal ("system" :: MisoString)
+js_getThemeMode_raw = toJSVal ("light" :: MisoString)
+js_themeTipDue :: IO Bool
+js_themeTipDue = pure False
+js_dismissThemeTip :: IO ()
+js_dismissThemeTip = pure ()
 js_loadLocalGames :: Function -> Function -> IO ()
 js_loadLocalGames _ _ = pure ()
 js_clearLocalGames :: IO ()
 js_clearLocalGames = pure ()
 js_generateUUID_raw :: IO JSVal
 js_generateUUID_raw = toJSVal ("00000000-0000-0000-0000-000000000000" :: MisoString)
+js_setPageMeta_raw :: JSVal -> JSVal -> JSVal -> IO Bool
+js_setPageMeta_raw _ _ _ = pure True
 js_copyToClipboard_raw :: JSVal -> IO ()
 js_copyToClipboard_raw _ = pure ()
 js_getOrigin_raw :: IO JSVal
@@ -498,6 +523,15 @@ js_getLocalStorage_raw _ = toJSVal ("" :: MisoString)
 js_generateUUID :: IO MisoString
 js_generateUUID = fromJSValUnchecked =<< js_generateUUID_raw
 
+-- | Title, description and address ("" for pages kept out of search). False if
+-- the address isn't the one open, as when the app has yet to read it.
+js_setPageMeta :: MisoString -> MisoString -> MisoString -> IO Bool
+js_setPageMeta title description path = do
+  t <- toJSVal title
+  d <- toJSVal description
+  p <- toJSVal path
+  js_setPageMeta_raw t d p
+
 js_copyToClipboard :: MisoString -> IO ()
 js_copyToClipboard s = toJSVal s >>= js_copyToClipboard_raw
 
@@ -514,7 +548,7 @@ js_getHostname = unsafePerformIO $ fromJSValUnchecked =<< js_getHostname_raw
 js_setTheme :: MisoString -> IO ()
 js_setTheme mode = toJSVal mode >>= js_setTheme_raw
 
--- | Current theme mode, as stored (or "system" if nothing is stored).
+-- | Current theme mode, as stored (or "light" if nothing is stored).
 js_getThemeMode :: IO MisoString
 js_getThemeMode = fromJSValUnchecked =<< js_getThemeMode_raw
 

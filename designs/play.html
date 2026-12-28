@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth" data-theme="taflclub-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game · Taflhouse</title>
+<meta name="description" content="A game of Copenhagen Hnefatafl at Taflhouse: the board, the clocks, the scoresheet and the table talk.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('taflclub-theme'); } catch (e) {}
+    if (t !== 'taflclub-light' && t !== 'taflclub-dark') {
+      try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'taflclub-dark' : 'taflclub-light'; } catch (e) { t = 'taflclub-light'; }
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.0.43/daisyui.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-rune: "Noto Sans Runic", "Segoe UI Historic", serif;
+  }
+</style>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/board.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content antialiased">
+
+<a href="#board-section" class="btn btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to the board</a>
+
+<!-- ============ Masthead (compact on the game screen) ============ -->
+<header class="border-b border-base-300 bg-base-100">
+  <nav class="navbar mx-auto min-h-12 max-w-[96rem] gap-2 px-3 py-1 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="navbar-start">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-primary)" aria-label="Taflhouse, home">
+        <svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2" class="fill-(--color-secondary) stroke-(--color-accent)" stroke-opacity=".45"/>
+          <g class="fill-(--color-accent)"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></g>
+          <circle cx="12" cy="12" r="3.2" class="fill-(--color-base-100)"/>
+        </svg>
+        <span class="font-display text-2xl font-semibold tracking-wide">Taflhouse</span>
+      </a>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <ul class="menu menu-horizontal menu-sm gap-1 px-1 text-sm">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+    <div class="navbar-end gap-1 sm:gap-2">
+      <div class="tooltip tooltip-bottom" data-tip="Light or dark room">
+        <label class="swap swap-rotate size-9 rounded-field text-base-content/80 hover:bg-(--color-base-200) hover:text-(--color-base-content) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--color-primary)">
+          <input type="checkbox" id="theme-toggle" class="theme-controller" value="taflclub-dark" aria-label="Dark theme">
+          <svg class="swap-off size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <svg class="swap-on size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        </label>
+      </div>
+      <div class="flex items-center">
+        <button class="btn btn-sm btn-ghost gap-2 px-1.5" popovertarget="account-menu" style="anchor-name:--account-menu" aria-label="Account menu, Signe Holmqvist">
+          <span class="avatar avatar-placeholder">
+            <span class="w-7 rounded-full bg-base-300 text-base-content"><span class="text-xs font-semibold">SH</span></span>
+          </span>
+          <span class="hidden text-sm font-normal tabular-nums text-base-content/70 sm:inline">2,148</span>
+        </button>
+        <ul class="dropdown dropdown-end menu z-10 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="account-menu" style="position-anchor:--account-menu">
+          <li class="menu-title">
+            <span class="font-display text-lg font-semibold text-base-content">Signe Holmqvist</span>
+            <span class="text-xs font-normal tabular-nums">Rated 2,148 &middot; Copenhagen</span>
+          </li>
+          <li><a href="lounge.html"><i data-lucide="history" class="size-4" aria-hidden="true"></i>Your games</a></li>
+          <li><a href="lounge.html"><i data-lucide="user" class="size-4" aria-hidden="true"></i>Profile</a></li>
+          <li><a href="settings.html"><i data-lucide="settings" class="size-4" aria-hidden="true"></i>Settings</a></li>
+          <li><a href="index.html"><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Sign out</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-sm btn-ghost lg:hidden" popovertarget="nav-menu" style="anchor-name:--nav-menu" aria-label="Open site menu"><i data-lucide="menu" class="size-4" aria-hidden="true"></i><span class="hidden sm:inline">Menu</span></button>
+      <ul class="dropdown dropdown-end menu z-10 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-md" popover id="nav-menu" style="position-anchor:--nav-menu">
+        <li><a href="lounge.html">Lounge</a></li>
+        <li><a href="new-game.html">New game</a></li>
+        <li><a href="learn.html">Learn</a></li>
+        <li><a href="index.html#fixtures">Tournaments</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- Wayfinding strip + mockup preview switcher -->
+  <div class="border-b border-base-300 bg-base-200">
+    <div class="mx-auto flex max-w-[96rem] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5 sm:px-6 lg:px-8">
+      <nav class="breadcrumbs min-w-0 py-0 text-sm" aria-label="Breadcrumb">
+        <ul>
+          <li><a href="lounge.html">Lounge</a></li>
+          <li><span id="crumb" class="font-mono text-xs tracking-wider">Game 3f9a1c7e</span></li>
+        </ul>
+      </nav>
+      <label for="preview" class="flex items-center gap-2 text-xs text-base-content/70">
+        <span>Preview state</span>
+        <select id="preview" class="select select-xs w-auto max-w-[13.5rem]">
+          <option value="engine">Engine game</option>
+          <option value="live">Live game</option>
+          <option value="draw">Live game (draw offered)</option>
+          <option value="untimed">Live game (untimed, first move)</option>
+          <option value="spectate">Spectating</option>
+          <option value="over">Game over (defenders win)</option>
+          <option value="replay">Replay</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="mx-auto grid max-w-[96rem] grid-cols-1 gap-6 px-3 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-8 lg:px-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
+
+    <!-- ============ The board ============ -->
+    <section id="board-section" aria-label="Board" class="min-w-0 lg:flex lg:justify-center">
+      <figure class="mx-auto w-full lg:mx-0 lg:w-[min(100%,calc(100dvh-9rem))] lg:min-w-[26rem]">
+        <div class="flex items-stretch gap-2 sm:gap-3">
+          <!-- Evaluation bar: attackers top, defenders bottom -->
+          <div id="eval" class="flex w-7 shrink-0 flex-col items-center gap-1 sm:w-8" role="meter" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" aria-label="Engine evaluation">
+            <span class="font-mono text-[0.625rem] leading-none text-base-content/70" aria-hidden="true">A</span>
+            <div class="relative w-3 flex-1 overflow-hidden rounded-[3px] bg-[linear-gradient(90deg,#fffaf0,#e6d8b6)] ring-1 ring-base-content/25 sm:w-3.5">
+              <div id="eval-fill" class="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(90deg,#3a2c21,#1c140e)] motion-safe:transition-[height] motion-safe:duration-500"></div>
+              <div class="absolute inset-x-0 top-1/2 h-px bg-accent" aria-hidden="true"></div>
+            </div>
+            <span class="font-mono text-[0.625rem] leading-none text-base-content/70" aria-hidden="true">D</span>
+            <span id="eval-label" class="font-mono text-[0.6875rem] font-semibold leading-none tabular-nums">+0.2</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="w-full rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_2px_4px_color-mix(in_oklab,var(--color-neutral)_22%,transparent),0_28px_56px_-16px_color-mix(in_oklab,var(--color-neutral)_60%,transparent)]">
+              <div id="board" class="aspect-square w-full"></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+          <span id="fig" class="italic text-base-content/75">Fig. 1 &mdash; Copenhagen, 11 &times; 11. Opening position.</span>
+          <span class="hidden items-center gap-1 text-xs text-base-content/60 sm:flex"><kbd class="kbd kbd-xs">Z</kbd> zen <kbd class="kbd kbd-xs">&larr;</kbd><kbd class="kbd kbd-xs">&rarr;</kbd> step</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ The scoresheet ============ -->
+    <aside aria-labelledby="match-title" class="min-w-0 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:pr-1">
+
+      <header class="flex items-start gap-3 pb-3">
+        <span id="tag" class="mt-1 inline-flex h-8 min-w-10 items-center justify-center border border-accent px-2 font-mono text-sm" title="Square of the last move">f6</span>
+        <div class="min-w-0">
+          <h1 id="match-title" class="font-display text-3xl font-semibold leading-tight">Holmqvist v. the engine</h1>
+          <p id="match-meta" class="text-sm text-base-content/70">Copenhagen 11&times;11 &middot; Practice &middot; Untimed</p>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            <span id="badge-tournament" class="badge badge-sm badge-outline gap-1" hidden><i data-lucide="trophy" class="size-3" aria-hidden="true"></i><span>Tournament game</span><span id="tournament-name" class="text-base-content/70"></span></span>
+            <span id="badge-watch" class="badge badge-sm badge-soft gap-1" hidden><i data-lucide="eye" class="size-3" aria-hidden="true"></i><span id="watch-text">Spectating &middot; 12 watching</span></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Untimed: banner before the first move -->
+      <div id="banner" class="border-y border-accent py-3 text-center" hidden>
+        <p id="banner-text" class="font-display text-3xl italic">vs Ciar&aacute;n Mac Giolla</p>
+        <p id="banner-sub" class="mt-0.5 text-xs uppercase tracking-[0.14em] text-base-content/70">Untimed &middot; attackers move first</p>
+      </div>
+
+      <!-- Players strip -->
+      <ul class="border-t border-base-content/20" aria-label="Players">
+        <li id="row-a" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-base-300 px-2 py-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase tracking-[0.14em] text-base-content/70">
+              <span class="inline-block size-3 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#6a5442,#2e221a_55%,#140e0a)] ring-1 ring-base-content/40" aria-hidden="true"></span>
+              <span>Attackers <span class="normal-case tracking-normal">&middot; ebony</span></span>
+              <span id="you-a" class="badge badge-xs badge-ghost normal-case tracking-normal" hidden>You</span>
+              <span id="turn-a" class="badge badge-xs badge-outline normal-case tracking-normal" hidden>To move</span>
+            </div>
+            <div class="mt-0.5 flex min-w-0 items-baseline gap-2">
+              <span id="name-a" class="truncate font-display text-xl font-semibold">Signe Holmqvist</span>
+              <span id="rating-a" class="shrink-0 text-sm tabular-nums text-base-content/70">2,148</span>
+            </div>
+            <p id="due-a" class="mt-0.5 flex items-center gap-1 text-xs text-base-content/80" hidden><i data-lucide="calendar-clock" class="size-3.5" aria-hidden="true"></i><span>Move by Thu 18:00</span></p>
+          </div>
+          <div id="clock-a" class="flex items-center gap-1.5 rounded-field px-2 py-1 text-base-content/70">
+            <span id="low-a" class="text-current" hidden><i data-lucide="alarm-clock" class="size-4" aria-hidden="true"></i><span class="sr-only">Low on time:</span></span>
+            <span class="sr-only">Attackers&rsquo; clock</span>
+            <span id="time-a" class="font-display text-3xl font-semibold leading-none tabular-nums lining-nums">10:00</span>
+          </div>
+        </li>
+        <li id="row-d" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-base-300 px-2 py-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase tracking-[0.14em] text-base-content/70">
+              <span class="inline-block size-3 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fffaf0,#eee3c8_60%,#c9b88f)] ring-1 ring-base-content/40" aria-hidden="true"></span>
+              <span>Defenders <span class="normal-case tracking-normal">&middot; bone</span></span>
+              <span id="you-d" class="badge badge-xs badge-ghost normal-case tracking-normal" hidden>You</span>
+              <span id="turn-d" class="badge badge-xs badge-outline normal-case tracking-normal" hidden>To move</span>
+            </div>
+            <div class="mt-0.5 flex min-w-0 items-baseline gap-2">
+              <span id="name-d" class="truncate font-display text-xl font-semibold">House engine</span>
+              <span id="rating-d" class="shrink-0 text-sm tabular-nums text-base-content/70">Level 4</span>
+            </div>
+            <p id="due-d" class="mt-0.5 flex items-center gap-1 text-xs text-base-content/80" hidden><i data-lucide="calendar-clock" class="size-3.5" aria-hidden="true"></i><span>Move by Thu 18:00</span></p>
+          </div>
+          <div id="clock-d" class="flex items-center gap-1.5 rounded-field px-2 py-1 text-base-content/70">
+            <span id="low-d" class="text-current" hidden><i data-lucide="alarm-clock" class="size-4" aria-hidden="true"></i><span class="sr-only">Low on time:</span></span>
+            <span class="sr-only">Defenders&rsquo; clock</span>
+            <span id="time-d" class="font-display text-3xl font-semibold leading-none tabular-nums lining-nums">10:00</span>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Status line -->
+      <div class="flex min-h-12 items-center gap-2.5 border-b border-base-300 px-2 py-2" role="status" aria-live="polite">
+        <span id="status-spin" class="loading loading-spinner loading-xs" hidden></span>
+        <span id="status-dot-on" class="status status-md status-success" aria-hidden="true" hidden></span>
+        <span id="status-dot-off" class="status status-md" aria-hidden="true"></span>
+        <p id="status" class="font-medium">Your move</p>
+      </div>
+
+      <!-- Connection notice -->
+      <p id="notice" class="flex items-center gap-2 border-b border-base-300 px-2 py-2 text-sm" role="status" hidden>
+        <span id="notice-off" class="text-warning" hidden><i data-lucide="wifi-off" class="size-4" aria-hidden="true"></i></span>
+        <span id="notice-on" class="text-success" hidden><i data-lucide="wifi" class="size-4" aria-hidden="true"></i></span>
+        <span id="notice-text">Opponent disconnected</span>
+      </p>
+
+      <!-- Incoming draw offer -->
+      <div id="draw-alert" role="alert" class="alert alert-vertical mt-3 border-base-300 bg-base-200 sm:alert-horizontal" hidden>
+        <i data-lucide="handshake" class="size-5" aria-hidden="true"></i>
+        <div>
+          <h3 class="font-semibold">Ciar&aacute;n offers a draw</h3>
+          <p class="text-xs text-base-content/70">Your clock is running while you decide.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="draw-decline" type="button" class="btn btn-sm">Decline</button>
+          <button id="draw-accept" type="button" class="btn btn-sm btn-primary">Accept draw</button>
+        </div>
+      </div>
+
+      <!-- Incoming voice call -->
+      <div id="voice-alert" role="alert" class="alert alert-vertical mt-3 border-base-300 bg-base-200 sm:alert-horizontal" hidden>
+        <i data-lucide="phone-incoming" class="size-5" aria-hidden="true"></i>
+        <div>
+          <h3 class="font-semibold">Ciar&aacute;n wants to voice chat</h3>
+          <p class="text-xs text-base-content/70">Audio only. Spectators can&rsquo;t hear you.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="voice-decline" type="button" class="btn btn-sm">Decline</button>
+          <button id="voice-accept" type="button" class="btn btn-sm">Accept</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <section id="result" aria-labelledby="result-title" class="mt-4 border-y-[3px] border-double border-accent px-2 py-4 text-center" hidden>
+        <p id="result-title" class="font-display text-4xl font-semibold leading-none">Defenders win</p>
+        <p id="result-reason" class="mt-1.5 text-sm text-base-content/80">King escaped</p>
+        <p id="result-you" class="mt-1 text-xs text-base-content/70">You won &middot; rating 2,148 &rarr; 2,156 (sample)</p>
+
+        <div id="reason-wrap" class="mx-auto mt-3 max-w-xs text-left">
+          <label for="reason-select" class="text-xs text-base-content/70">Preview another ending</label>
+          <select id="reason-select" class="select select-xs mt-1 w-full">
+            <option value="d|King escaped">Defenders win &middot; King escaped</option>
+            <option value="d|King escaped through an edge fort">Defenders win &middot; Edge fort</option>
+            <option value="a|King captured">Attackers win &middot; King captured</option>
+            <option value="a|Defenders surrounded">Attackers win &middot; Defenders surrounded</option>
+            <option value="a|No legal moves">Attackers win &middot; No legal moves</option>
+            <option value="draw|Draw by repetition">Draw &middot; Repetition</option>
+          </select>
+        </div>
+
+        <div id="rematch-wrap" class="mt-4 flex flex-col items-center gap-3">
+          <div id="rematch-in" role="alert" class="alert alert-vertical w-full border-base-300 bg-base-200 text-left sm:alert-horizontal" hidden>
+            <i data-lucide="rotate-ccw" class="size-5" aria-hidden="true"></i>
+            <span class="text-sm">Ciar&aacute;n offers a rematch, colours reversed.</span>
+            <div class="flex gap-2">
+              <button id="rematch-decline" type="button" class="btn btn-sm">Decline</button>
+              <button id="rematch-accept" type="button" class="btn btn-sm btn-primary">Accept rematch</button>
+            </div>
+          </div>
+          <button id="btn-rematch" type="button" class="btn btn-sm btn-primary px-6">
+            <span id="rematch-spin" class="loading loading-spinner loading-xs" hidden></span>
+            <span id="rematch-icon"><i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i></span>
+            <span id="rematch-label">Rematch</span>
+          </button>
+          <p id="left-notice" class="flex items-center gap-1.5 text-sm text-base-content/80" hidden><i data-lucide="log-out" class="size-4" aria-hidden="true"></i>Opponent has left</p>
+          <button id="btn-again" type="button" class="btn btn-sm btn-primary px-6" hidden><i data-lucide="rotate-ccw" class="size-4" aria-hidden="true"></i>Play the engine again</button>
+        </div>
+      </section>
+
+      <!-- Share -->
+      <div id="share" class="mt-4 px-2" hidden>
+        <label for="share-url" class="text-xs uppercase tracking-[0.14em] text-base-content/70">Share this game</label>
+        <div class="join mt-1 w-full">
+          <input id="share-url" type="text" readonly class="input input-sm join-item w-full font-mono text-xs" value="https://taflhouse.com/games/3f9a1c7e">
+          <button id="btn-copy" type="button" class="btn btn-sm join-item"><i data-lucide="copy" class="size-4" aria-hidden="true"></i>Copy link</button>
+        </div>
+      </div>
+
+      <!-- Scoresheet -->
+      <section aria-labelledby="sheet-title" class="mt-5">
+        <div class="flex items-baseline justify-between gap-3 px-2">
+          <h2 id="sheet-title" class="font-display text-2xl font-semibold">Scoresheet</h2>
+          <span id="sheet-count" class="text-xs tabular-nums text-base-content/70">0 moves</span>
+        </div>
+        <ol id="moves" class="relative mt-1 max-h-60 overflow-y-auto border-t border-base-content/20 lg:max-h-64" aria-label="Moves, oldest first"></ol>
+
+        <!-- Replay steppers -->
+        <div id="steppers" class="mt-3 flex justify-center px-2" hidden>
+          <div class="join" role="group" aria-label="Replay">
+            <button id="step-first" type="button" class="btn btn-sm join-item" aria-label="First position"><i data-lucide="chevrons-left" class="size-4" aria-hidden="true"></i></button>
+            <button id="step-prev" type="button" class="btn btn-sm join-item" aria-label="Previous move"><i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i></button>
+            <span id="step-label" class="join-item flex min-w-20 items-center justify-center border border-base-300 px-3 text-sm tabular-nums" aria-live="polite">0 / 0</span>
+            <button id="step-next" type="button" class="btn btn-sm join-item" aria-label="Next move"><i data-lucide="chevron-right" class="size-4" aria-hidden="true"></i></button>
+            <button id="step-last" type="button" class="btn btn-sm join-item" aria-label="Last position"><i data-lucide="chevrons-right" class="size-4" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <!-- Table controls -->
+        <div class="mt-3 flex flex-wrap gap-2 px-2" role="toolbar" aria-label="Game controls">
+          <button id="btn-undo" type="button" class="btn btn-sm"><i data-lucide="undo-2" class="size-4" aria-hidden="true"></i>Undo</button>
+          <button id="btn-resign" type="button" class="btn btn-sm"><i data-lucide="flag" class="size-4" aria-hidden="true"></i>Resign</button>
+          <button id="btn-draw" type="button" class="btn btn-sm"><i data-lucide="handshake" class="size-4" aria-hidden="true"></i><span id="draw-label">Offer draw</span></button>
+          <button id="btn-clear" type="button" class="btn btn-sm"><i data-lucide="eraser" class="size-4" aria-hidden="true"></i>Clear arrows</button>
+          <button id="btn-zen" type="button" class="btn btn-sm btn-ghost"><i data-lucide="maximize-2" class="size-4" aria-hidden="true"></i>Zen</button>
+        </div>
+        <p id="arrow-hint" class="mt-2 px-2 text-xs text-base-content/70" hidden>Spectators may draw arrows: click a piece, then a square. Only you see them.</p>
+      </section>
+
+      <!-- Chat & voice (multiplayer only) -->
+      <section id="chat" aria-labelledby="chat-title" class="mt-5 border-t border-base-content/20 px-2 pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-7 min-w-9 items-center justify-center border border-accent px-1.5 font-mono text-xs" aria-hidden="true">a1</span>
+            <h2 id="chat-title" class="font-display text-2xl font-semibold">Player chat</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-voice" type="button" class="btn btn-sm" aria-pressed="false">
+              <span id="voice-spin" class="loading loading-spinner loading-xs" hidden></span>
+              <span id="voice-icon-on"><i data-lucide="phone" class="size-4" aria-hidden="true"></i></span>
+              <span id="voice-icon-off" hidden><i data-lucide="phone-off" class="size-4" aria-hidden="true"></i></span>
+              <span id="voice-label">Voice chat</span>
+            </button>
+            <div class="indicator">
+              <span id="unread" class="indicator-item badge badge-xs badge-secondary tabular-nums" hidden>1</span>
+              <button id="btn-chat" type="button" class="btn btn-sm" aria-expanded="false" aria-controls="chat-panel"><i data-lucide="message-square" class="size-4" aria-hidden="true"></i><span id="chat-toggle-label">Show chat</span><span id="unread-sr" class="sr-only"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-panel" class="mt-3" hidden>
+          <div id="chat-log" class="max-h-64 overflow-y-auto pr-1" role="log" aria-live="polite" aria-label="Messages"></div>
+          <form id="chat-form" class="mt-2" autocomplete="off">
+            <label for="chat-input" id="chat-as" class="text-xs text-base-content/70">Message</label>
+            <div class="join mt-1 w-full">
+              <input id="chat-input" type="text" maxlength="280" class="input input-sm join-item w-full" placeholder="Keep it civil">
+              <button type="submit" class="btn btn-sm join-item"><i data-lucide="send" class="size-4" aria-hidden="true"></i>Send</button>
+            </div>
+          </form>
+          <form id="name-form" class="mt-2" autocomplete="off" hidden>
+            <label for="guest-name" class="text-sm font-medium">Pick a name to chat as</label>
+            <div class="join mt-1 w-full">
+              <input id="guest-name" type="text" required minlength="2" maxlength="24" class="input input-sm join-item w-full" placeholder="e.g. Halla from Reykjavík">
+              <button type="submit" class="btn btn-sm join-item">Use name</button>
+            </div>
+            <p class="mt-1 text-xs text-base-content/70">Guests appear with a Spec tag. Sign in to keep a name.</p>
+          </form>
+        </div>
+      </section>
+
+    </aside>
+  </div>
+</main>
+
+<footer class="footer mx-auto max-w-7xl gap-y-8 border-t border-base-300 px-4 py-12 text-sm sm:footer-horizontal sm:px-6 lg:px-8">
+  <aside class="max-w-xs">
+    <span class="font-display text-2xl font-semibold">Taflhouse</span>
+    <p class="text-base-content/70">Tafl games, played in the browser. Nothing to install.</p>
+  </aside>
+  <nav aria-label="Play">
+    <h3 class="footer-title">Play</h3>
+    <a href="new-game.html" class="link link-hover">New game</a>
+    <a href="lounge.html" class="link link-hover">Lounge</a>
+    <a href="invite.html" class="link link-hover">Join by code</a>
+  </nav>
+  <nav aria-label="Club">
+    <h3 class="footer-title">Club</h3>
+    <a href="index.html#fixtures" class="link link-hover">Tournaments</a>
+    <a href="learn.html" class="link link-hover">Lessons</a>
+    <a href="index.html#position" class="link link-hover">Position of the day</a>
+  </nav>
+  <nav aria-label="House">
+    <h3 class="footer-title">House</h3>
+    <a href="settings.html" class="link link-hover">Settings</a>
+    <a href="index.html" class="link link-hover">Rules of conduct</a>
+    <a href="index.html" class="link link-hover">Privacy</a>
+  </nav>
+</footer>
+
+<!-- Zen mode -->
+<div id="zen" class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[color-mix(in_oklab,var(--color-neutral)_95%,transparent)] p-3" role="dialog" aria-modal="true" aria-label="Zen mode" hidden>
+  <div id="zen-frame" class="w-[min(100%,calc(100dvh-4.5rem))] rounded-[12px] ring-1 ring-[color-mix(in_oklab,var(--color-base-content)_10%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,white_22%,transparent)_inset,0_28px_56px_-16px_black]">
+    <div id="zen-board" class="aspect-square w-full"></div>
+  </div>
+  <p class="flex items-center gap-2 text-sm text-[color-mix(in_oklab,var(--color-neutral-content)_80%,transparent)]"><span id="zen-status" class="font-medium text-neutral-content"></span><span aria-hidden="true">&middot;</span>Click outside the board to leave zen mode <kbd class="kbd kbd-xs">Esc</kbd></p>
+</div>
+
+<!-- Resign confirmation -->
+<dialog id="resignModal" class="modal modal-bottom sm:modal-middle" aria-labelledby="resign-title">
+  <div class="modal-box">
+    <h3 id="resign-title" class="font-display text-3xl font-semibold">Resign this game?</h3>
+    <p class="py-4 text-sm leading-relaxed text-base-content/80">The game is recorded as a loss and your rating is adjusted. Ciar&aacute;n will be offered a rematch.</p>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-sm btn-ghost">Keep playing</button></form>
+      <button id="resign-confirm" type="button" class="btn btn-sm btn-error">Resign</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<div id="toasts" class="toast toast-end toast-bottom z-50" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var N = 11, MID = 5;
+  var START = Tafl.layouts.copenhagen.slice();
+  var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).hidden = !on; }
+
+  /* ---------- tiny rules engine (enough for a mockup) ---------- */
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function at(L, r, c) { return L[r].charAt(c); }
+  function sideOf(ch) { return ch === 'a' ? 'a' : (ch === 'd' || ch === 'k') ? 'd' : null; }
+  function other(s) { return s === 'a' ? 'd' : 'a'; }
+  function inB(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
+  function isCorner(r, c) { return (r === 0 || r === N - 1) && (c === 0 || c === N - 1); }
+  function isThrone(r, c) { return r === MID && c === MID; }
+  function setAt(L, r, c, ch) { var o = L.slice(); o[r] = o[r].substring(0, c) + ch + o[r].substring(c + 1); return o; }
+  function sq(p) { return Tafl.algebraic(p[0], p[1], N); }
+
+  function applyMove(L, from, to) {
+    var mover = at(L, from[0], from[1]), side = sideOf(mover);
+    var next = Tafl.move(L, from, to), caps = [];
+    DIRS.forEach(function (d) {
+      var r1 = to[0] + d[0], c1 = to[1] + d[1], r2 = to[0] + 2 * d[0], c2 = to[1] + 2 * d[1];
+      if (!inB(r2, c2)) return;
+      var v = at(next, r1, c1);
+      if (v === '.' || v === 'k' || sideOf(v) === side) return;
+      var b = at(next, r2, c2);
+      if (sideOf(b) === side || (b === '.' && (isCorner(r2, c2) || isThrone(r2, c2)))) {
+        next = setAt(next, r1, c1, '.'); caps.push([r1, c1]);
+      }
+    });
+    return { layout: next, caps: caps, side: side, king: mover === 'k' };
+  }
+  function findKing(L) { for (var r = 0; r < N; r++) { var c = L[r].indexOf('k'); if (c >= 0) return [r, c]; } return null; }
+  function kingCaptured(L) {
+    var k = findKing(L); if (!k) return true;
+    return DIRS.every(function (d) {
+      var r = k[0] + d[0], c = k[1] + d[1];
+      if (!inB(r, c)) return false;
+      var v = at(L, r, c);
+      return v === 'a' || (v === '.' && isThrone(r, c));
+    });
+  }
+  function allMoves(L, side) {
+    var out = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var ch = at(L, r, c);
+      if (sideOf(ch) !== side) continue;
+      Tafl.legalTargets(L, r, c).forEach(function (t) { out.push({ from: [r, c], to: t, king: ch === 'k' }); });
+    }
+    return out;
+  }
+  function outcome(L, moved) {
+    var k = findKing(L);
+    if (k && isCorner(k[0], k[1])) return { winner: 'd', reason: 'King escaped' };
+    if (moved === 'a' && kingCaptured(L)) return { winner: 'a', reason: 'King captured' };
+    if (allMoves(L, other(moved)).length === 0) return { winner: moved, reason: 'No legal moves' };
+    return null;
+  }
+  function cornerDist(r, c) { return Math.min(r, N - 1 - r) + Math.min(c, N - 1 - c); }
+  function chooseMove(L, side, rand, kingBias) {
+    var ms = allMoves(L, side);
+    if (!ms.length) return null;
+    if (side === 'd') {
+      var esc = ms.filter(function (m) { return m.king && isCorner(m.to[0], m.to[1]); });
+      if (esc.length) return esc[0];
+      if (kingBias && rand() < kingBias) {
+        var km = ms.filter(function (m) { return m.king; });
+        if (km.length) {
+          km.sort(function (x, y) { return cornerDist(x.to[0], x.to[1]) - cornerDist(y.to[0], y.to[1]); });
+          return km[Math.floor(rand() * Math.min(2, km.length))];
+        }
+      }
+    }
+    if (rand() < 0.6) {
+      var cm = ms.filter(function (m) { return applyMove(L, m.from, m.to).caps.length; });
+      if (cm.length) return cm[Math.floor(rand() * cm.length)];
+    }
+    return ms[Math.floor(rand() * ms.length)];
+  }
+  function playOut(seed, plies, kingBias) {
+    var rand = rng(seed), L = START, h = [], side = 'a', end = null;
+    for (var i = 0; i < plies; i++) {
+      var m = chooseMove(L, side, rand, kingBias);
+      if (!m) break;
+      var res = applyMove(L, m.from, m.to);
+      h.push({ from: m.from, to: m.to, side: side, king: m.king, caps: res.caps, after: res.layout });
+      L = res.layout;
+      end = outcome(L, side);
+      if (end) break;
+      side = other(side);
+    }
+    return { history: h, end: end };
+  }
+  function findGame(from, test, fallback) {
+    for (var s = from; s < from + 300; s++) { var g = test(s); if (g) return g; }
+    return fallback();
+  }
+  var ESC = findGame(1, function (s) { var g = playOut(s, 61, 0.4); return g.end && g.end.reason === 'King escaped' && g.history.length >= 31 ? g : null; }, function () { return playOut(1, 41, 0.4); });
+  var LIVE = findGame(50, function (s) { var g = playOut(s, 27, 0.1); return !g.end && g.history.length === 27 ? g : null; }, function () { return playOut(50, 27, 0); });
+  var SPEC = findGame(140, function (s) { var g = playOut(s, 22, 0.1); return !g.end && g.history.length === 22 ? g : null; }, function () { return playOut(140, 22, 0); });
+
+  function evaluate(L, h) {
+    var k = findKing(L); if (!k) return -9.9;
+    var capA = 0, capD = 0;
+    h.forEach(function (m) { if (m.side === 'a') capD += m.caps.length; else capA += m.caps.length; });
+    var v = capA * 0.6 - capD * 0.9 + (10 - cornerDist(k[0], k[1])) * 0.3 + 0.2;
+    return Math.max(-9.9, Math.min(9.9, Math.round(v * 10) / 10));
+  }
+
+  /* ---------- people & sample talk ---------- */
+  var P = {
+    signe: { n: 'Signe Holmqvist', s: 'Holmqvist', f: 'Signe', r: '2,148' },
+    ciaran: { n: 'Ciarán Mac Giolla', s: 'Mac Giolla', f: 'Ciarán', r: '2,091' },
+    aleks: { n: 'Aleksander Berg', s: 'Berg', f: 'Aleksander', r: '2,036' },
+    ingrid: { n: 'Ingrid Solás', s: 'Solás', f: 'Ingrid', r: '1,987' },
+    engine: { n: 'House engine', s: 'the engine', f: 'The engine', r: 'Level 4', engine: true }
+  };
+  function liveMsgs() {
+    return [
+      { who: 'Ciarán', t: '19:31', text: 'Evening. Haven’t played the Copenhagen board in weeks, go easy.' },
+      { who: 'Signe', me: true, t: '19:32', text: 'Ha, I doubt that. Good luck.' },
+      { who: 'Ciarán', t: '19:44', text: 'That shield wall on the k-file is going to cost me.' }
+    ];
+  }
+  function specMsgs() {
+    return [
+      { who: 'Aleksander', t: '09:12', text: 'Thanks for watching, all. Slow one today.' },
+      { who: 'Tomás Ruane', spec: true, t: '11:40', text: 'Berg is leaving the north-west corner very open.' },
+      { who: 'Halvard', spec: true, t: '12:05', text: 'Is the king heading for an edge fort on the e-file?' },
+      { who: 'Tomás Ruane', spec: true, t: '12:07', text: 'Not yet. Needs two more defenders on rank 2.' }
+    ];
+  }
+
+  /* ---------- presets (one per preview state) ---------- */
+  function preset(name) {
+    var base = { name: name, view: null, sel: null, targets: [], result: null, clocks: null, inc: 0, daily: null, evalOn: false, chat: null, voice: false,
+      banner: false, drawOffer: false, drawSent: false, notice: null, tournament: null, watching: 0, arrows: [], arrowFrom: null, rematchIn: false,
+      rematchState: 'idle', canReason: false, replay: false, thinking: false, voiceState: 'idle', voiceIncoming: false, id: '3f9a1c7e' };
+    var s;
+    switch (name) {
+      case 'engine': s = { mode: 'engine', you: 'a', p: { a: P.signe, d: P.engine }, history: [], evalOn: true, banner: true, id: 'e71c04b2', meta: 'Copenhagen 11×11 · Practice · Untimed' }; break;
+      case 'live': s = { mode: 'live', you: 'd', p: { a: P.ciaran, d: P.signe }, history: LIVE.history.slice(), clocks: { a: 38, d: 252 }, inc: 5,
+        chat: { kind: 'player', open: false, unread: 1, msgs: liveMsgs() }, voice: true, notice: 'flap', meta: 'Copenhagen 11×11 · Rated · 10 min + 5 s' }; break;
+      case 'draw': s = { mode: 'live', you: 'd', p: { a: P.ciaran, d: P.signe }, history: LIVE.history.slice(), clocks: { a: 95, d: 201 }, inc: 5, drawOffer: true,
+        chat: { kind: 'player', open: false, unread: 0, msgs: liveMsgs().slice(0, 2) }, voice: true, meta: 'Copenhagen 11×11 · Rated · 10 min + 5 s' }; break;
+      case 'untimed': s = { mode: 'live', you: 'a', p: { a: P.signe, d: P.ciaran }, history: [], banner: true, id: 'b04d9e21',
+        chat: { kind: 'player', open: false, unread: 0, msgs: [] }, voice: true, voiceIncoming: true, meta: 'Copenhagen 11×11 · Casual · Untimed' }; break;
+      case 'spectate': s = { mode: 'spectate', you: null, p: { a: P.aleks, d: P.ingrid }, history: SPEC.history.slice(), daily: 'Thu 18:00', id: '9c2e5a10',
+        tournament: 'Club Championship, R3', watching: 12, chat: { kind: 'spectator', open: true, unread: 0, msgs: specMsgs(), guest: true, guestName: null },
+        meta: 'Copenhagen 11×11 · Daily · Rated' }; break;
+      case 'over': s = { mode: 'over', you: 'd', p: { a: P.ciaran, d: P.signe }, history: ESC.history.slice(), clocks: { a: 71, d: 143 },
+        result: { winner: 'd', reason: 'King escaped' }, rematchIn: true, canReason: true, voice: true,
+        chat: { kind: 'player', open: false, unread: 1, msgs: liveMsgs().concat([{ who: 'Ciarán', t: '20:02', text: 'Well played. Didn’t see that corner coming at all.' }]) },
+        meta: 'Copenhagen 11×11 · Rated · 10 min + 5 s' }; break;
+      case 'replay': s = { mode: 'over', replay: true, you: 'd', p: { a: P.ciaran, d: P.signe }, history: ESC.history.slice(), clocks: { a: 71, d: 143 },
+        result: { winner: 'd', reason: 'King escaped' }, view: 17, meta: 'Copenhagen 11×11 · Rated · Played 3 Nov 2026' }; break;
+    }
+    var out = {}; var k;
+    for (k in base) out[k] = base[k];
+    for (k in s) out[k] = s[k];
+    if (name === 'spectate') {
+      var L = out.history[out.history.length - 1].after;
+      var am = allMoves(L, 'a').sort(function (x, y) { return (Math.abs(y.to[0] - y.from[0]) + Math.abs(y.to[1] - y.from[1])) - (Math.abs(x.to[0] - x.from[0]) + Math.abs(x.to[1] - x.from[1])); });
+      var km = allMoves(L, 'd').filter(function (m) { return m.king; });
+      out.arrows = [am[0], km[km.length - 1] || am[1]].filter(Boolean).map(function (m) { return { from: m.from, to: m.to }; });
+    }
+    return out;
+  }
+
+  var S;
+  var timers = [];
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ---------- derived ---------- */
+  function viewIdx() { return S.view == null ? S.history.length : S.view; }
+  function layoutAt(k) { return k === 0 ? START : S.history[k - 1].after; }
+  function curLayout() { return layoutAt(viewIdx()); }
+  function turn() { return viewIdx() % 2 === 0 ? 'a' : 'd'; }
+  function capturedCount() { var n = 0; S.history.slice(0, viewIdx()).forEach(function (m) { n += m.caps.length; }); return n; }
+  function sideName(s) { return s === 'a' ? 'Attackers' : 'Defenders'; }
+  function opp() { return S.you ? S.p[other(S.you)] : null; }
+  function isAnalysis() { return S.mode === 'analysis'; }
+  function canMove() {
+    if (S.result || S.thinking || S.view != null) return false;
+    if (isAnalysis()) return true;
+    return (S.mode === 'engine' || S.mode === 'live') && turn() === S.you;
+  }
+  function reviewable() { return S.mode === 'over' || isAnalysis(); }
+  function notation(m) { return sq(m.from) + '–' + sq(m.to) + (m.caps.length ? ' ×' + m.caps.map(sq).join(' ×') : ''); }
+  function fmt(t) { var m = Math.floor(t / 60), s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- board ---------- */
+  var boardEl = $('board'), zenBoard = $('zen-board');
+  function renderBoard() {
+    var k = viewIdx(), L = curLayout(), last = k ? S.history[k - 1] : null;
+    var host = S.zen ? zenBoard : boardEl;
+    (S.zen ? boardEl : zenBoard).innerHTML = '';
+    var marks = [];
+    if (last) last.caps.forEach(function (p) { marks.push({ at: p, kind: 'capture' }); });
+    if (S.arrowFrom) marks.push({ at: S.arrowFrom, kind: 'hint' });
+    var interactive = canMove() || S.mode === 'spectate';
+    Tafl.render(host, {
+      layout: L,
+      title: 'Copenhagen board, ' + (k ? 'after move ' + k : 'opening position') + ', ' + sideName(turn()).toLowerCase() + ' to move',
+      desc: last ? 'Last move: ' + sideName(last.side).toLowerCase() + ' ' + notation(last) + '.' : 'Attackers move first.',
+      lastMove: last ? [last.from, last.to] : null,
+      selected: S.sel, targets: S.targets, marks: marks,
+      arrows: S.mode === 'spectate' ? S.arrows : [],
+      onSquare: interactive ? onSquare : undefined
+    });
+    $('tag').textContent = last ? sq(last.to) : 'f6';
+    $('fig').textContent = 'Fig. 1 — Copenhagen, 11 × 11. ' + (last ? 'Position after move ' + k + ' (' + (last.side === 'a' ? 'A' : last.king ? 'K' : 'D') + ' ' + notation(last) + ').' : 'Opening position; attackers move first.');
+  }
+
+  function onSquare(r, c, piece) {
+    if (S.mode === 'spectate') return arrowSquare(r, c);
+    if (!canMove()) return;
+    if (S.sel && S.targets.some(function (t) { return t[0] === r && t[1] === c; })) { var f = S.sel; S.sel = null; S.targets = []; doMove(f, [r, c]); return; }
+    var mine = isAnalysis() ? turn() : S.you;
+    if (sideOf(piece) === mine && !(S.sel && S.sel[0] === r && S.sel[1] === c)) {
+      S.sel = [r, c]; S.targets = Tafl.legalTargets(curLayout(), r, c);
+    } else { S.sel = null; S.targets = []; }
+    renderBoard();
+  }
+
+  function arrowSquare(r, c) {
+    if (!S.arrowFrom) { S.arrowFrom = [r, c]; }
+    else if (S.arrowFrom[0] === r && S.arrowFrom[1] === c) { S.arrowFrom = null; }
+    else { S.arrows.push({ from: S.arrowFrom, to: [r, c] }); S.arrowFrom = null; }
+    renderBoard(); renderControls();
+  }
+
+  function doMove(from, to) {
+    var L = curLayout(), side = turn();
+    var res = applyMove(L, from, to);
+    S.history.push({ from: from, to: to, side: side, king: res.king, caps: res.caps, after: res.layout });
+    if (S.clocks && S.inc) S.clocks[side] += S.inc;
+    S.banner = false;
+    var end = outcome(res.layout, side);
+    if (end) finish(end);
+    renderAll();
+    if (!end && (S.mode === 'engine' || S.mode === 'live') && turn() !== S.you) scheduleReply();
+  }
+
+  function scheduleReply() {
+    S.thinking = true; renderStatus();
+    later(function () {
+      if (S.result) return;
+      var m = chooseMove(curLayout(), turn(), Math.random, 0.3);
+      S.thinking = false;
+      if (!m) { finish({ winner: S.you, reason: 'No legal moves' }); renderAll(); return; }
+      doMove(m.from, m.to);
+    }, S.mode === 'engine' ? 800 : 1700);
+  }
+
+  function finish(end) {
+    S.result = end; S.thinking = false; S.sel = null; S.targets = []; S.drawOffer = false;
+    if (S.mode === 'live' || S.mode === 'engine') {
+      S.mode = 'over';
+      if (S.p.a.engine || S.p.d.engine) S.practice = true;
+    }
+  }
+
+  /* ---------- side panels ---------- */
+  var CLOCK = {
+    idle: 'flex items-center gap-1.5 rounded-field px-2 py-1 text-base-content/70',
+    active: 'flex items-center gap-1.5 rounded-field bg-base-content px-2 py-1 text-base-100',
+    lowIdle: 'flex items-center gap-1.5 rounded-field px-2 py-1 text-error',
+    lowActive: 'flex items-center gap-1.5 rounded-field bg-error px-2 py-1 text-error-content'
+  };
+  var ROW = {
+    idle: 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-base-300 px-2 py-2.5',
+    active: 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-base-300 bg-base-200 px-2 py-2.5'
+  };
+  function renderPlayers() {
+    var live = !S.result && S.view == null && S.mode !== 'over';
+    ['a', 'd'].forEach(function (s) {
+      var p = S.p[s], active = live && turn() === s;
+      $('name-' + s).textContent = p.n;
+      $('rating-' + s).textContent = p.r;
+      show('you-' + s, S.you === s && !isAnalysis());
+      show('turn-' + s, active);
+      $('row-' + s).className = active ? ROW.active : ROW.idle;
+      show('due-' + s, !!S.daily && active);
+      var hasClock = !!S.clocks;
+      show('clock-' + s, hasClock);
+      if (hasClock) {
+        var t = S.clocks[s], low = t < 60;
+        $('time-' + s).textContent = fmt(t);
+        show('low-' + s, low);
+        $('clock-' + s).className = active ? (low ? CLOCK.lowActive : CLOCK.active) : (low ? CLOCK.lowIdle : CLOCK.idle);
+      }
+    });
+  }
+
+  function statusText() {
+    var k = viewIdx(), txt;
+    if (S.result && S.view != null && S.view < S.history.length) txt = 'Replay · move ' + k + ' of ' + S.history.length;
+    else if (S.result) txt = resultTitle() + ' · ' + S.result.reason;
+    else if (S.thinking) txt = S.mode === 'engine' ? 'Engine thinking…' : opp().f + ' is thinking';
+    else if (isAnalysis()) txt = 'Analysis · ' + sideName(turn()) + ' to move';
+    else if (S.mode === 'spectate') txt = sideName(turn()) + ' to move';
+    else if (turn() === S.you) txt = 'Your move';
+    else txt = sideName(turn()) + ' to move';
+    var n = capturedCount();
+    return txt + (n ? ' · ' + n + ' captured' : '');
+  }
+  function renderStatus() {
+    var yours = canMove() && !isAnalysis();
+    $('status').textContent = statusText();
+    $('zen-status').textContent = statusText();
+    show('status-spin', S.thinking);
+    show('status-dot-on', !S.thinking && yours);
+    show('status-dot-off', !S.thinking && !yours);
+  }
+
+  function resultTitle() { return S.result.winner === 'draw' ? 'Draw' : sideName(S.result.winner) + ' win'; }
+  function renderResult() {
+    var r = S.result, multi = !S.practice && !!S.you && !S.replay && S.mode === 'over';
+    show('result', !!r);
+    show('share', !!r);
+    if (!r) return;
+    $('result-title').textContent = resultTitle();
+    $('result-reason').textContent = r.reason;
+    var youLine = '';
+    if (S.you && !S.practice) youLine = r.winner === 'draw' ? 'Drawn · rating unchanged (sample)' : r.winner === S.you ? 'You won · rating 2,148 → 2,156 (sample)' : 'You lost · rating 2,148 → 2,141 (sample)';
+    else if (S.practice) youLine = r.winner === S.you ? 'You beat the engine at level 4.' : r.winner === 'draw' ? 'A draw with the engine.' : 'The engine wins this one.';
+    $('result-you').textContent = youLine;
+    show('result-you', !!youLine);
+    show('reason-wrap', S.canReason);
+    show('rematch-wrap', multi || S.practice);
+    show('rematch-in', multi && S.rematchIn);
+    show('btn-rematch', multi && !S.rematchIn);
+    show('btn-again', !!S.practice);
+    var st = S.rematchState;
+    $('btn-rematch').disabled = st !== 'idle';
+    show('rematch-spin', st === 'offered');
+    show('rematch-icon', st !== 'offered');
+    $('rematch-label').textContent = st === 'offered' ? 'Rematch offered…' : st === 'left' ? 'Rematch unavailable' : 'Rematch';
+    show('left-notice', st === 'left');
+    $('share-url').value = 'https://taflhouse.com/games/' + S.id;
+  }
+
+  var ROWCLS = 'grid w-full grid-cols-[2.25rem_0.875rem_1rem_minmax(0,1fr)] items-center gap-1.5 border-b border-base-300 px-2 py-1 text-left text-sm tabular-nums';
+  var ROWBTN = ROWCLS + ' cursor-pointer hover:bg-base-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=step]:bg-base-300';
+  var SW = {
+    a: '<span class="inline-block size-3 rounded-full bg-[radial-gradient(circle_at_35%_30%,#6a5442,#2e221a_55%,#140e0a)] ring-1 ring-base-content/40" aria-hidden="true"></span>',
+    d: '<span class="inline-block size-3 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fffaf0,#eee3c8_60%,#c9b88f)] ring-1 ring-base-content/40" aria-hidden="true"></span>',
+    k: '<span class="inline-block size-3 rounded-full bg-[radial-gradient(circle,#c49a3e_0_32%,#eee3c8_36%,#c9b88f)] ring-1 ring-base-content/40" aria-hidden="true"></span>'
+  };
+  function renderMoves() {
+    var rev = reviewable(), k = viewIdx(), html = [];
+    var tagOpen = rev ? '<button type="button" class="' + ROWBTN + '" data-ply="' : '<div class="' + ROWCLS + '" data-ply="';
+    var tagClose = rev ? '</button>' : '</div>';
+    function row(i, inner, label, bold) {
+      var cur = rev && i === k ? ' aria-current="step"' : '';
+      return '<li>' + tagOpen + i + '"' + cur + ' aria-label="' + esc(label) + '">' + inner.replace('%B%', bold ? ' font-semibold' : '') + tagClose + '</li>';
+    }
+    html.push(row(0, '<span class="col-span-3 text-xs uppercase tracking-[0.14em] text-base-content/60">Start</span><span class="text-base-content/60">Opening position</span>', 'Start position', false));
+    S.history.forEach(function (m, i) {
+      var letter = m.side === 'a' ? 'A' : m.king ? 'K' : 'D';
+      var sw = m.side === 'a' ? SW.a : m.king ? SW.k : SW.d;
+      var mine = S.you && m.side === S.you && !isAnalysis();
+      var inner = '<span class="text-base-content/60">' + (i + 1) + '.</span>' + sw + '<span class="font-mono text-xs">' + letter + '</span><span class="truncate font-mono%B%">' + notation(m) + '</span>';
+      var label = 'Move ' + (i + 1) + ', ' + (m.king ? 'king' : m.side === 'a' ? 'attacker' : 'defender') + ', ' + sq(m.from) + ' to ' + sq(m.to) + (m.caps.length ? ', captures ' + m.caps.map(sq).join(' and ') : '') + (mine ? ', your move' : '');
+      html.push(row(i + 1, inner, label, mine));
+    });
+    var ol = $('moves');
+    ol.innerHTML = html.join('');
+    $('sheet-count').textContent = S.history.length + (S.history.length === 1 ? ' move' : ' moves');
+    var cur = rev ? ol.querySelector('[aria-current="step"]') : null;
+    ol.scrollTop = cur ? Math.max(0, cur.offsetTop - ol.clientHeight / 2) : ol.scrollHeight;
+  }
+
+  function renderControls() {
+    var multi = S.mode === 'live' && !!S.you && !S.result;
+    var engineish = S.mode === 'engine' || S.practice;
+    show('btn-undo', engineish || isAnalysis() || (S.mode === 'over' && !!S.you));
+    $('btn-undo').disabled = !S.history.length;
+    show('btn-resign', multi);
+    show('btn-draw', multi);
+    $('btn-draw').disabled = S.drawSent;
+    $('draw-label').textContent = S.drawSent ? 'Draw offered…' : 'Offer draw';
+    show('btn-clear', S.mode === 'spectate');
+    $('btn-clear').disabled = !S.arrows.length && !S.arrowFrom;
+    show('arrow-hint', S.mode === 'spectate');
+    show('steppers', S.mode === 'over');
+    var k = viewIdx(), n = S.history.length;
+    $('step-label').textContent = k + ' / ' + n;
+    $('step-first').disabled = $('step-prev').disabled = k === 0;
+    $('step-next').disabled = $('step-last').disabled = k === n;
+    show('draw-alert', S.drawOffer && !S.result);
+    show('voice-alert', S.voiceIncoming && S.voiceState === 'idle');
+    show('banner', S.banner && S.history.length === 0);
+    $('banner-text').textContent = 'vs ' + (S.you ? opp().n : '');
+    show('badge-tournament', !!S.tournament);
+    $('tournament-name').textContent = S.tournament ? '· ' + S.tournament : '';
+    show('badge-watch', S.mode === 'spectate');
+    $('watch-text').textContent = 'Spectating · ' + S.watching + ' watching';
+  }
+
+  function renderEval() {
+    var on = S.evalOn || isAnalysis() || (S.practice && S.mode === 'over');
+    $('eval').hidden = !on;
+    if (!on) return;
+    var v = evaluate(curLayout(), S.history.slice(0, viewIdx()));
+    var pctA = Math.max(4, Math.min(96, 50 - v * 8));
+    $('eval-fill').style.height = pctA + '%';
+    var lbl = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+    $('eval-label').textContent = lbl;
+    $('eval').setAttribute('aria-valuenow', String(v));
+    $('eval').setAttribute('aria-valuetext', lbl + (v > 0.3 ? ', defenders better' : v < -0.3 ? ', attackers better' : ', level'));
+  }
+
+  function renderVoice() {
+    var vs = S.voiceState;
+    show('btn-voice', S.voice && S.mode !== 'spectate');
+    show('voice-spin', vs === 'calling' || vs === 'connecting');
+    show('voice-icon-on', vs === 'idle');
+    show('voice-icon-off', vs === 'connected');
+    $('voice-label').textContent = { idle: 'Voice chat', calling: 'Calling…', connecting: 'Connecting…', connected: 'Connected' }[vs];
+    $('btn-voice').setAttribute('aria-pressed', vs === 'connected' ? 'true' : 'false');
+    $('btn-voice').setAttribute('aria-label', vs === 'connected' ? 'Voice connected. End call' : vs === 'idle' ? 'Start voice chat' : $('voice-label').textContent + ' Cancel call');
+  }
+
+  function renderChat() {
+    var c = S.chat;
+    show('chat', !!c);
+    if (!c) return;
+    $('chat-title').textContent = c.kind === 'spectator' ? 'Spectator chat' : 'Player chat';
+    show('chat-panel', c.open);
+    $('btn-chat').setAttribute('aria-expanded', c.open ? 'true' : 'false');
+    $('chat-toggle-label').textContent = c.open ? 'Hide chat' : 'Show chat';
+    var badge = !c.open && c.unread > 0;
+    show('unread', badge);
+    $('unread').textContent = c.unread;
+    $('unread-sr').textContent = badge ? ', ' + c.unread + ' unread' : '';
+    var needName = c.guest && !c.guestName;
+    show('name-form', c.open && needName);
+    show('chat-form', c.open && !needName);
+    $('chat-as').textContent = c.guestName ? 'Chatting as ' + c.guestName + ' (Spec)' : 'Message ' + (c.kind === 'spectator' ? 'the room' : opp() ? opp().f : '');
+    var log = $('chat-log');
+    log.innerHTML = c.msgs.length ? c.msgs.map(function (m) {
+      return '<div class="chat ' + (m.me ? 'chat-end' : 'chat-start') + '"><div class="chat-header gap-1.5 text-xs"><span class="font-medium">' + esc(m.who) + '</span>' +
+        (m.spec ? '<span class="badge badge-xs badge-ghost">Spec</span>' : '') + '<time class="opacity-60 tabular-nums">' + esc(m.t) + '</time></div><div class="chat-bubble text-sm">' + esc(m.text) + '</div></div>';
+    }).join('') : '<p class="py-3 text-sm text-base-content/70">No messages yet. Say hello before the first move.</p>';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderMeta() {
+    var a = S.p.a, d = S.p.d;
+    $('match-title').textContent = a.engine ? d.s + ' v. the engine' : d.engine ? a.s + ' v. the engine' : a.s + ' v. ' + d.s;
+    $('match-meta').textContent = isAnalysis() ? 'Copenhagen 11×11 · Analysis board · Not recorded' : S.meta;
+    $('crumb').textContent = (S.replay ? 'Replay ' : 'Game ') + S.id;
+    document.title = $('match-title').textContent + ' · Taflhouse';
+  }
+
+  function renderAll() {
+    renderMeta(); renderBoard(); renderPlayers(); renderStatus(); renderControls(); renderResult(); renderMoves(); renderEval(); renderChat(); renderVoice();
+  }
+
+  /* ---------- toasts ---------- */
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.className = 'alert border-base-300 bg-base-100 py-2 text-sm shadow-md';
+    d.setAttribute('role', 'status');
+    d.textContent = msg;
+    $('toasts').appendChild(d);
+    setTimeout(function () { d.remove(); }, 2800);
+  }
+
+  /* ---------- load a preview state ---------- */
+  function load(name, custom) {
+    clearTimers();
+    if (S && S.zen) setZen(false);
+    S = custom || preset(name);
+    renderAll();
+    if (S.notice === 'flap') {
+      setNotice('off', 'Ciarán disconnected · their clock keeps running');
+      later(function () { setNotice('on', 'Ciarán reconnected'); }, 4000);
+      later(function () { setNotice(null); }, 9000);
+    } else setNotice(null);
+    if (S.voiceIncoming) { S.voiceIncoming = false; later(function () { S.voiceIncoming = true; renderControls(); }, 1500); }
+    if (S.name === 'live') later(function () {
+      if (!S.chat || S.result) return;
+      S.chat.msgs.push({ who: 'Ciarán', t: '19:46', text: 'Clock’s getting tight, I’ll go quiet now.' });
+      if (!S.chat.open) S.chat.unread++;
+      renderChat();
+    }, 8000);
+    if (S.mode === 'live' && !S.result && turn() !== S.you && S.history.length) scheduleReply();
+  }
+  function setNotice(kind, text) {
+    show('notice', !!kind);
+    show('notice-off', kind === 'off');
+    show('notice-on', kind === 'on');
+    if (text) $('notice-text').textContent = text;
+  }
+
+  /* ---------- zen ---------- */
+  function setZen(on) {
+    S.zen = on;
+    $('zen').hidden = !on;
+    document.body.classList.toggle('overflow-hidden', on);
+    renderBoard(); renderStatus();
+    if (on) { var f = zenBoard.querySelector('[tabindex]'); if (f) f.focus({ preventScroll: true }); } else $('btn-zen').focus({ preventScroll: true });
+  }
+  $('btn-zen').addEventListener('click', function () { setZen(true); });
+  $('zen').addEventListener('click', function (e) { if (!$('zen-frame').contains(e.target)) setZen(false); });
+
+  /* ---------- controls ---------- */
+  function step(k) {
+    if (!reviewable()) return;
+    var n = S.history.length;
+    k = Math.max(0, Math.min(n, k));
+    S.view = k === n ? null : k; S.sel = null; S.targets = [];
+    renderAll();
+  }
+  $('step-first').addEventListener('click', function () { step(0); });
+  $('step-prev').addEventListener('click', function () { step(viewIdx() - 1); });
+  $('step-next').addEventListener('click', function () { step(viewIdx() + 1); });
+  $('step-last').addEventListener('click', function () { step(S.history.length); });
+  $('moves').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-ply]');
+    if (b) step(parseInt(b.getAttribute('data-ply'), 10));
+  });
+
+  $('btn-undo').addEventListener('click', function () {
+    if (!S.history.length) return;
+    clearTimers(); S.thinking = false; S.sel = null; S.targets = [];
+    if (S.mode === 'engine' || S.practice) {
+      S.result = null; S.mode = 'engine'; S.practice = false;
+      var pops = S.history[S.history.length - 1].side === S.you ? 1 : 2;
+      S.history.splice(Math.max(0, S.history.length - pops));
+      if (!S.history.length) S.banner = true;
+    } else if (isAnalysis()) {
+      S.history.pop();
+    } else {
+      S.history = S.history.slice(0, Math.max(0, viewIdx() - 1));
+      S.view = null; S.result = null; S.mode = 'analysis'; S.chat = S.chat; S.voice = false;
+      toast('Analysis board: move either side. Nothing is recorded.');
+    }
+    renderAll();
+  });
+  $('btn-again').addEventListener('click', function () { load('engine'); });
+
+  $('btn-resign').addEventListener('click', function () { $('resignModal').showModal(); });
+  $('resign-confirm').addEventListener('click', function () {
+    $('resignModal').close();
+    clearTimers();
+    finish({ winner: other(S.you), reason: sideName(S.you) + ' resigned' });
+    S.rematchIn = false;
+    renderAll();
+  });
+  $('btn-draw').addEventListener('click', function () {
+    S.drawSent = true; renderControls();
+    later(function () { S.drawSent = false; renderControls(); toast(opp().f + ' declined the draw.'); }, 2600);
+  });
+  $('draw-accept').addEventListener('click', function () { clearTimers(); finish({ winner: 'draw', reason: 'Agreed draw' }); renderAll(); });
+  $('draw-decline').addEventListener('click', function () { S.drawOffer = false; renderControls(); toast('Draw declined. Play on.'); });
+
+  $('btn-clear').addEventListener('click', function () { S.arrows = []; S.arrowFrom = null; renderBoard(); renderControls(); });
+
+  $('reason-select').addEventListener('change', function (e) {
+    var v = e.target.value.split('|');
+    S.result = { winner: v[0], reason: v[1] };
+    renderResult(); renderStatus();
+  });
+  $('rematch-decline').addEventListener('click', function () { S.rematchIn = false; renderResult(); toast('Rematch declined.'); });
+  $('rematch-accept').addEventListener('click', function () {
+    var g = preset('live');
+    g.name = 'rematch'; g.you = 'a'; g.p = { a: P.signe, d: P.ciaran }; g.history = []; g.clocks = { a: 600, d: 600 }; g.notice = null; g.id = 'c18f7d03';
+    g.chat = { kind: 'player', open: false, unread: 0, msgs: [] };
+    load('rematch', g);
+    toast('Rematch accepted. You have the attackers this time.');
+  });
+  $('btn-rematch').addEventListener('click', function () {
+    S.rematchState = 'offered'; renderResult();
+    later(function () { S.rematchState = 'left'; renderResult(); }, 3200);
+  });
+
+  $('btn-copy').addEventListener('click', function () {
+    var url = $('share-url').value;
+    var done = function () { toast('Link copied.'); };
+    try { navigator.clipboard.writeText(url).then(done, function () { $('share-url').select(); done(); }); }
+    catch (e) { $('share-url').select(); done(); }
+  });
+
+  /* voice */
+  function connect(fromIncoming) {
+    S.voiceIncoming = false;
+    S.voiceState = fromIncoming ? 'connecting' : 'calling'; renderVoice(); renderControls();
+    if (!fromIncoming) later(function () { if (S.voiceState === 'calling') { S.voiceState = 'connecting'; renderVoice(); } }, 1600);
+    later(function () { if (S.voiceState === 'connecting') { S.voiceState = 'connected'; renderVoice(); toast('Voice connected with ' + opp().f + '.'); } }, fromIncoming ? 1200 : 2800);
+  }
+  $('btn-voice').addEventListener('click', function () {
+    if (S.voiceState === 'idle') connect(false);
+    else { var was = S.voiceState; S.voiceState = 'idle'; renderVoice(); toast(was === 'connected' ? 'Call ended.' : 'Call cancelled.'); }
+  });
+  $('voice-accept').addEventListener('click', function () { connect(true); });
+  $('voice-decline').addEventListener('click', function () { S.voiceIncoming = false; renderControls(); });
+
+  /* chat */
+  $('btn-chat').addEventListener('click', function () {
+    S.chat.open = !S.chat.open;
+    if (S.chat.open) S.chat.unread = 0;
+    renderChat();
+  });
+  function now() { var d = new Date(); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  $('chat-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('chat-input').value.trim();
+    if (!v) return;
+    var c = S.chat;
+    c.msgs.push({ who: c.guestName || 'Signe', me: true, spec: !!c.guestName, t: now(), text: v });
+    $('chat-input').value = '';
+    renderChat();
+    $('chat-input').focus();
+  });
+  $('name-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = $('guest-name');
+    if (!inp.checkValidity()) { inp.reportValidity(); return; }
+    S.chat.guestName = inp.value.trim();
+    renderChat();
+    $('chat-input').focus();
+  });
+
+  /* keyboard */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'Escape' && S.zen) { setZen(false); }
+    else if ((e.key === 'z' || e.key === 'Z') && !e.metaKey && !e.ctrlKey) { setZen(!S.zen); }
+    else if (e.key === 'ArrowLeft' && reviewable()) { e.preventDefault(); step(viewIdx() - 1); }
+    else if (e.key === 'ArrowRight' && reviewable()) { e.preventDefault(); step(viewIdx() + 1); }
+  });
+
+  /* clocks */
+  setInterval(function () {
+    if (!S || !S.clocks || S.mode !== 'live' || S.result) return;
+    var s = turn();
+    S.clocks[s] = Math.max(0, S.clocks[s] - 1);
+    if (S.clocks[s] === 0) { clearTimers(); finish({ winner: other(s), reason: sideName(s) + ' ran out of time' }); renderAll(); return; }
+    renderPlayers();
+  }, 1000);
+
+  /* preview switcher */
+  var sel = $('preview');
+  sel.addEventListener('change', function () {
+    try { history.replaceState(null, '', '#' + sel.value); } catch (e) {}
+    load(sel.value);
+  });
+  var initial = (location.hash || '').slice(1);
+  if (!Array.prototype.some.call(sel.options, function (o) { return o.value === initial; })) initial = 'engine';
+  sel.value = initial;
+
+  Tafl.initTheme();
+  load(initial);
+  lucide.createIcons();
+})();
+</script>
+</body>
+</html>

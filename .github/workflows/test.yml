@@ -1,0 +1,125 @@
+name: Tests
+
+on:
+  pull_request:
+  workflow_call: # deploy.yml runs these first, then releases the site built here
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit and property tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Cache cabal packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cabal/packages
+            ~/.cabal/store
+            ~/.cache/cabal
+            ~/.local/state/cabal
+          key: unit-cabal-${{ hashFiles('flake.lock', 'cabal.project.test', '*.cabal') }}
+          restore-keys: unit-cabal-
+
+      - name: Test
+        run: |
+          nix develop .#default --command bash -c '
+            set -e
+            cabal update
+            cabal test taflhouse:test:tests --enable-tests --project-file=cabal.project.test --test-show-details=direct
+          '
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # config.toml reads these.
+      SITE_URL: http://127.0.0.1:8090
+      SITE_URL_WILDCARD: http://127.0.0.1:8090/**
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Cache cabal packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.ghc-wasm/.cabal
+          key: e2e-cabal-${{ hashFiles('flake.lock', 'cabal.project', '*.cabal') }}
+          restore-keys: e2e-cabal-
+
+      - name: Start Supabase
+        run: |
+          supabase start -x studio,imgproxy,edge-runtime
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+
+      # index.js keeps its placeholders, so the same build can be pointed at any
+      # Supabase project.
+      - name: Build
+        run: |
+          nix develop .#wasm --command bash -c '
+            set -e
+            wasm32-wasi-cabal update
+            wasm32-wasi-cabal build
+            rm -rf public
+            cp -r static public
+            MY_WASM=$(wasm32-wasi-cabal list-bin app | tail -n 1)
+            $(wasm32-wasi-ghc --print-libdir)/post-link.mjs --input "$MY_WASM" --output public/ghc_wasm_jsffi.js
+            cp "$MY_WASM" public/
+            wasm-opt -all -O2 public/app.wasm -o public/app.wasm
+            wasm-tools strip -o public/app.wasm public/app.wasm
+          '
+
+      - name: Save the public pages as HTML
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm run prerender
+
+      - name: Keep the site for the deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: public
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Point the site at local Supabase
+        run: sed -i "s|__SUPABASE_URL__|$API_URL|g; s|__SUPABASE_KEY__|$ANON_KEY|g; s|__VAPID_PUBLIC_KEY__||g" public/index.js
+
+      - name: Test
+        working-directory: e2e
+        run: npm test
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7

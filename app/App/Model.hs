@@ -11,6 +11,7 @@ module App.Model
   , DeferredMpAction(..)
     -- * Game init data
   , GameInitData(..)
+  , gameInitUuid
     -- * Auth state
   , AuthState(..)
   , initAuthState
@@ -19,10 +20,15 @@ module App.Model
   , authError
   , authMessage
   , authLoading
+    -- * Tip playback
+  , TipDemo(..)
+  , HeroDemo(..)
     -- * Model
   , Model(..)
   , initModel
   , mAuth
+  , ladderSize
+  , ladderOpen
   ) where
 
 import Miso.String (MisoString)
@@ -31,9 +37,10 @@ import Supabase.Miso.Auth (Session)
 import Supabase.Miso.Realtime (Channel)
 
 import Tafl.Board (Side(..))
+import Tafl.PastGames (GamesLoad, noLoad)
 import Tafl.Rules (BoardVariant(..))
 
-import App.JSON (Profile, GameRow, GameRecord, TournamentRow, TournamentPlayerRow, TournamentPairingRow)
+import App.JSON (Profile, GameRow(..), GameRecord, TournamentRow, TournamentPlayerRow, TournamentPairingRow)
 
 -- ---------------------------------------------------------------------------
 -- Enums
@@ -72,7 +79,7 @@ expirySeconds Expiry1Hour = 3600
 expirySeconds Expiry1Day  = 86400
 expirySeconds Expiry1Week = 604800
 
-data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
+data Screen = HomeScreen | SignInScreen | SignUpScreen | ConfigScreen | ConfigureScreen | JoinScreen | GameScreen | ReplayScreen | ProfileScreen | ProfileEditScreen | LoadingScreen | LoungeScreen | YourGamesScreen | PlayerScreen | LearnScreen | TipsScreen | TipScreen MisoString | BoardsScreen | BoardScreen BoardVariant | HistoryScreen | LadderScreen | TournamentsScreen | TournamentScreen | CreateTournamentScreen
   deriving (Eq, Show)
 
 data DeferredMpAction = DeferCreate | DeferJoin | DeferFindMatch | DeferToggleInterest
@@ -122,9 +129,31 @@ data GameInitData
     -- ^ resuming an existing game via /play/<uuid>
   deriving (Eq)
 
+-- | Extract the UUID from any GameInitData variant.
+gameInitUuid :: GameInitData -> MisoString
+gameInitUuid (NewLocalGame uuid _ _ _ _ _)                  = uuid
+gameInitUuid (NewMultiplayerGame _ _ _ _ uuid _ _ _ _ _ _)  = uuid
+gameInitUuid (JoinGame gr)                                  = grwId gr
+gameInitUuid (ResumeGame gr)                                = grwId gr
+
 -- ---------------------------------------------------------------------------
 -- Model
 -- ---------------------------------------------------------------------------
+
+-- | How far a tip's line has been played on its board.
+data TipDemo = TipDemo
+  { tdTip  :: !MisoString   -- ^ the tip shown part-way; every other tip is at its start
+  , tdStep :: !Int          -- ^ moves played
+  , tdRun  :: !Int          -- ^ goes up on every click, so a timer from an earlier one is ignored
+  , tdPlaying :: !Bool
+  } deriving Eq
+
+-- | The game playing itself on the home page.
+data HeroDemo = HeroDemo
+  { hdStep    :: !Int    -- ^ moves played
+  , hdPlaying :: !Bool
+  , hdRun     :: !Int    -- ^ goes up on every start and stop, so an older timer is ignored
+  } deriving Eq
 
 data Model = Model
   { -- Navigation
@@ -152,6 +181,7 @@ data Model = Model
     -- Home
   , mPastGames        :: [GameRecord]
   , mGamesLoading     :: !Bool
+  , mGamesLoad        :: !(GamesLoad GameRecord)
   , mLocalGames       :: [GameRecord]
   , mShowQuoteRef     :: !Bool
   , mQuoteRefGen      :: !Int
@@ -161,6 +191,7 @@ data Model = Model
   , mTimeControl      :: !TimeControl
   , mInviteExpiry     :: !InviteExpiry
   , mJoinCodeInput    :: !MisoString
+  , mHomeCodeInput    :: !MisoString     -- invite code typed into the home hero
   , mJoinNameInput    :: !MisoString
   , mJoinResolving    :: !Bool
   , mGuestName        :: Maybe MisoString
@@ -192,6 +223,12 @@ data Model = Model
   , mLoungeFilter     :: Maybe MisoString
     -- Rankings
   , mRankings         :: [Profile]
+  , mRankingsLoading  :: !Bool
+    -- Learn
+  , mToday            :: !MisoString         -- ISO timestamp; "" until read. Decides which tips are out
+  , mTipFilter        :: Maybe BoardVariant
+  , mTipDemo          :: !TipDemo
+  , mHeroDemo         :: !HeroDemo
     -- Player detail
   , mPlayerDetail     :: Maybe Profile
   , mPlayerGames      :: [GameRow]
@@ -209,6 +246,7 @@ data Model = Model
   , mIsMacOS          :: !Bool
     -- Theme
   , mThemeMode        :: !MisoString     -- "light" / "dark" / "system"
+  , mThemeTip         :: !Bool           -- pointing out the theme button
     -- Tournaments
   , mTournaments        :: [TournamentRow]
   , mTournamentsLoading :: !Bool
@@ -246,11 +284,13 @@ instance Eq Model where
     && mEditUsername a == mEditUsername b && mEditDisplayName a == mEditDisplayName b
     && mProfileDropdown a == mProfileDropdown b && mNavMenuOpen a == mNavMenuOpen b
     && mPastGames a == mPastGames b && mGamesLoading a == mGamesLoading b
+    && mGamesLoad a == mGamesLoad b
     && mLocalGames a == mLocalGames b
     && mShowQuoteRef a == mShowQuoteRef b && mQuoteRefGen a == mQuoteRefGen b
     && mIsRated a == mIsRated b && mSidePreference a == mSidePreference b
     && mTimeControl a == mTimeControl b && mInviteExpiry a == mInviteExpiry b
     && mJoinCodeInput a == mJoinCodeInput b && mJoinNameInput a == mJoinNameInput b
+    && mHomeCodeInput a == mHomeCodeInput b
     && mJoinResolving a == mJoinResolving b
     && mGuestName a == mGuestName b
     && mDeferredMpAction a == mDeferredMpAction b
@@ -272,6 +312,9 @@ instance Eq Model where
     && mLoungeOpen a == mLoungeOpen b && mLoungeLive a == mLoungeLive b
     && mLoungeLoading a == mLoungeLoading b && mLoungeFilter a == mLoungeFilter b
     && mRankings a == mRankings b
+    && mRankingsLoading a == mRankingsLoading b
+    && mToday a == mToday b && mTipFilter a == mTipFilter b
+    && mTipDemo a == mTipDemo b && mHeroDemo a == mHeroDemo b
     && mPlayerDetail a == mPlayerDetail b && mPlayerGames a == mPlayerGames b
     && mPlayerGamesLoading a == mPlayerGamesLoading b
     && mTutorialLessonId a == mTutorialLessonId b
@@ -284,6 +327,7 @@ instance Eq Model where
     && mIsEdge a == mIsEdge b
     && mIsMacOS a == mIsMacOS b
     && mThemeMode a == mThemeMode b
+    && mThemeTip a == mThemeTip b
     && mTournaments a == mTournaments b
     && mTournamentsLoading a == mTournamentsLoading b
     && mTournament a == mTournament b
@@ -333,6 +377,7 @@ initModel = Model
   , mNavMenuOpen      = False
   , mPastGames        = []
   , mGamesLoading     = False
+  , mGamesLoad        = noLoad
   , mLocalGames       = []
   , mShowQuoteRef     = False
   , mQuoteRefGen      = 0
@@ -341,6 +386,7 @@ initModel = Model
   , mTimeControl      = NoTimeControl
   , mInviteExpiry     = Expiry10Min
   , mJoinCodeInput    = ""
+  , mHomeCodeInput    = ""
   , mJoinNameInput    = ""
   , mJoinResolving    = False
   , mGuestName        = Nothing
@@ -368,6 +414,11 @@ initModel = Model
   , mLoungeLoading    = False
   , mLoungeFilter     = Nothing
   , mRankings         = []
+  , mRankingsLoading  = False
+  , mToday            = ""
+  , mTipFilter        = Nothing
+  , mTipDemo          = TipDemo "" 0 0 False
+  , mHeroDemo         = HeroDemo 0 False 0
   , mPlayerDetail     = Nothing
   , mPlayerGames      = []
   , mPlayerGamesLoading = False
@@ -380,7 +431,8 @@ initModel = Model
   , mIsSafari         = False
   , mIsEdge           = False
   , mIsMacOS          = False
-  , mThemeMode        = "system"
+  , mThemeMode        = "light"
+  , mThemeTip         = False
   , mTournaments        = []
   , mTournamentsLoading = False
   , mTournament         = Nothing
@@ -401,3 +453,13 @@ initModel = Model
   , mTournamentCodeInput = ""
   , mTournamentConfirm  = Nothing
   }
+
+-- | How many rated players the ladder ranks, and how many there must be
+-- before anything links to it.
+ladderSize :: Int
+ladderSize = 20
+
+-- | Whether enough players are rated to link to the ladder. False until the
+-- rankings have loaded.
+ladderOpen :: Model -> Bool
+ladderOpen m = length (mRankings m) >= ladderSize

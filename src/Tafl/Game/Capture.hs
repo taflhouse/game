@@ -71,6 +71,10 @@ checkSandwich gs landing side (dr, dc) =
 
 -- | Check if the king is captured. Looks at all 4 neighbors of the landing
 -- square; if one is the king, check if the king is surrounded on enough sides.
+--
+-- Where two attackers are enough, he falls like a soldier: the piece that moved
+-- closes a trap with an attacker or empty corner on his far side. On the throne
+-- or next to it he has to be surrounded.
 checkKingCapture :: GameState -> Coords -> Side -> [Coords]
 checkKingCapture gs landing side
   | side /= AttackerSide = []  -- only attackers can capture the king
@@ -79,21 +83,28 @@ checkKingCapture gs landing side
     board  = gsBoard gs
     needed = attackerCountToCapture (gsRules gs)
 
-    checkNeighbor (dr, dc) =
-      let kingPos = Coords (row landing + dr) (col landing + dc)
-      in if insideBounds board kingPos && isKing board kingPos
-         then let surrounded = length $ filter (\c -> canHelpCapture gs c AttackerSide) $
-                    map (\(dr',dc') -> Coords (row kingPos + dr') (col kingPos + dc')) dir4
-              in if surrounded >= needed then [kingPos] else []
-         else []
+    checkNeighbor (dr, dc)
+      | not (insideBounds board kingPos && isKing board kingPos) = []
+      | captured  = [kingPos]
+      | otherwise = []
+      where
+        kingPos = Coords (row landing + dr) (col landing + dc)
+        farSide = Coords (row kingPos + dr) (col kingPos + dc)
+        helps c = canHelpCapture gs c AttackerSide
+        captured
+          | needed == 2 && not (nearThrone kingPos) = helps farSide
+          | otherwise = all helps (neighbours kingPos)
+
+    neighbours pos = [ Coords (row pos + dr) (col pos + dc) | (dr, dc) <- dir4 ]
+    nearThrone pos = any (isCenter board) (pos : neighbours pos)
 
 -- | Shield wall captures. A run of two or more enemy pieces along a board
 -- edge can be captured together if each has a friendly piece behind it (one
 -- row/column inward) and the run is terminated by a friendly piece or capture
--- helper on the edge at both ends. This can be completed by either move: a
--- piece landing on the edge to cap the run, or a piece landing in the inward
--- support square to supply the last piece of backing the run needed. The
--- king is immune to shield wall capture.
+-- helper on the edge at both ends. A piece landing on the edge to cap the run
+-- completes it. Under 'shieldWallsFromFront' so does a piece landing in the
+-- inward support square, to supply the last piece of backing the run needed.
+-- The king is immune to shield wall capture.
 --
 -- The two-piece minimum matters. A lone edge piece bracketed on the edge is
 -- an ordinary sandwich, and 'checkSandwich' already handles it -- but only
@@ -127,7 +138,7 @@ checkShieldWalls gs landing =
       -- Landing supplies inward support for a run on the column just outside it.
       vSupport = concatMap (\edgeCol -> supportRun gs side opp edgeCol lc lr False)
                             (supportedEdges lc n)
-  in hCaps ++ vCaps ++ hSupport ++ vSupport
+  in hCaps ++ vCaps ++ (if shieldWallsFromFront (gsRules gs) then hSupport ++ vSupport else [])
 
 -- | If @pos@ is one square inward from a board edge, the index of that edge.
 supportedEdges :: Int -> Int -> [Int]
@@ -196,7 +207,7 @@ scanEdge gs side opp edgeIdx startPos delta behindIdx isHorizontal =
         | sideOfPiece (pieceAt board (mkCoords pos)) /= Just opp = (acc, pos)
         | not (insideBounds board (mkBehind pos)) = (acc, pos)
         | not (canHelpCapture gs (mkBehind pos) side) = (acc, pos)
-        | isKing board (mkCoords pos) = (acc, pos)  -- king is immune
+        | isKing board (mkCoords pos) && not (shieldWallsPastKing (gsRules gs)) = (acc, pos)
         | otherwise = collect (pos + delta) (mkCoords pos : acc)
 
       (captured, endPos) = collect (startPos + delta) []
@@ -206,5 +217,5 @@ scanEdge gs side opp edgeIdx startPos delta behindIdx isHorizontal =
   in if length captured >= 2
         && insideBounds board endCoords
         && canHelpCapture gs endCoords side
-     then captured
+     then filter (not . isKing board) captured  -- the king is immune
      else []

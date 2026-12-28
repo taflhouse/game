@@ -28,6 +28,18 @@ Environment variables `SUPABASE_URL` and `SUPABASE_KEY` must be set before `make
 cabal test --project-file=cabal.project.test
 ```
 
+End-to-end tests run Playwright against the built site and local Supabase. They create
+their own accounts and delete them afterwards, and refuse to run against a hosted project.
+
+```bash
+make build             # with the local values from .envrc
+cd e2e && npm ci && npx playwright install --only-shell chromium
+npm run prerender      # save the public pages as HTML, after each build
+npm test               # serves public/ itself, on :8090
+```
+
+Each run signs in five guests, and local Supabase allows 30 an hour (`anonymous_users`).
+
 ## Architecture
 
 Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. No backend server — Supabase handles auth, database, and realtime.
@@ -45,7 +57,9 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - `Symmetry.hs` — D4 board hashing (8 transforms → canonical key) for repetition draws
 - `AI.hs` — Minimax with alpha-beta pruning, iterative deepening, node budget. `bestMove :: AiConfig -> GameState -> Maybe MoveAction`
 - `Board.hs` — 9 predefined board layouts
-- `Rules.hs` — `BoardVariant` enum, `RuleSet` defaults per variant
+- `Rules.hs` — `BoardVariant` enum, `rulesFor version variant`. Each game stores its `rules_version`, since games are rebuilt by replaying their moves. To change any rule, add a version: raise `currentRulesVersion`, keep the old rules in `rulesFor`, and update the number in `supabase/functions/tournament-advance/index.ts`. Use `initialStateFor` for saved games
+- `Guide.hs` — text and diagrams of the rules pages. The tests play every diagram
+- `Lessons.hs` — the interactive lessons, one tutorial for each set of rules (Tablut, Brandubh, Copenhagen). The tests play every answer a lesson accepts. Never change a `tlId`, since players' progress is saved by it
 
 **`app/Main.hs`** — Miso SPA (single ~1500-line file). Model/View/Update architecture.
 
@@ -56,9 +70,19 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 
 **`static/index.js`** — JS interop layer. This is the source file; `public/index.js` is generated during build with env var substitution.
 
-- Initializes `@supabase/supabase-js` client (loaded from CDN)
+- Initializes `@supabase/supabase-js` client (bundled in `static/vendor/`, see `vendor/build.mjs`)
 - Exposes `globalThis` functions called from Haskell via FFI: `runSupabase`, `runSupabaseSelect`, `runSupabaseUpdate`, `subscribePostgresChanges`, `removeChannel`, `getSupabaseSession`, `generateUUID`, `playMoveSound`, etc.
-- Loads WASM via `@bjorn3/browser_wasi_shim` and calls `hs_start`
+- Loads WASM via `@bjorn3/browser_wasi_shim` (also in `static/vendor/`) and calls `hs_start`
+
+### Public pages and search engines
+
+`e2e/prerender.mjs` opens the built app and saves each public page as HTML, with `sitemap.xml`. Visitors see the saved page (`#saved-page`) until the app has drawn the same one.
+
+- `app/App/PageMeta.hs` gives each screen its title and description. A screen with an address there is public, and every title and description must be unique.
+- Pages are found by following links, so a public page needs a real link to it (`goto` or `linkTo` in `App.View.Club`).
+- A route only the app can draw needs a line in `static/_redirects`. Unknown addresses are 404s.
+- Tips are saved on the day of the build. A tip dated later works from its day on, and the Tuesday deploy saves its page.
+- Staging sends `X-Robots-Tag: noindex`.
 
 ### Supabase Integration
 
@@ -88,12 +112,14 @@ For local development, create `cabal.project.local` (gitignored) to override wit
 
 ## Deployment
 
-GitHub Actions on push to `main` (production) or `staging` (staging):
-1. Supabase CLI pushes migrations via transaction pooler (`--db-url`)
-2. `supabase config push` applies `supabase/config.toml` to the hosted project — note this
+`.github/workflows/test.yml` runs the unit and end-to-end tests on pull requests, and before every deploy. A failure stops the deploy. The site is built once, there, and the deploy releases that same build with the environment's Supabase values filled in.
+
+GitHub Actions on push to `main` (production) or `staging` (staging). Every Tuesday at 00:20 UTC it also redeploys `main` for that week's tip, with steps 2 and 3, the edge functions and the Vault secrets skipped:
+1. The tested build is downloaded and given its Supabase values
+2. Supabase CLI pushes migrations via transaction pooler (`--db-url`)
+3. `supabase config push` applies `supabase/config.toml` to the hosted project — note this
    pushes the whole `[auth]` block, so environment-specific values (`SITE_URL`,
    `SITE_URL_WILDCARD`, `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`) are `env(...)` placeholders supplied by the workflow
-3. Nix builds WASM app
 4. Wrangler deploys to Cloudflare Workers
 
 Secrets: `PROD_DATABASE_URL`, `STAGING_DATABASE_URL`, `PROD_SUPABASE_URL`, `STAGING_SUPABASE_URL`, `PROD_SUPABASE_KEY`, `STAGING_SUPABASE_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PROD_BREVO_SMTP_LOGIN`, `STAGING_BREVO_SMTP_LOGIN`, `PROD_BREVO_SMTP_KEY`, `STAGING_BREVO_SMTP_KEY`, `SUPABASE_ACCESS_TOKEN`, `PROD_PROJECT_REF`, `STAGING_PROJECT_REF`

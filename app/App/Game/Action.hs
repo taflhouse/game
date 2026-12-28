@@ -19,6 +19,7 @@ data GameAction
   | GGotoMove Int
   | GUndo
   | GPoofsDone
+  | GConfettiDone
   | GClearArrows
   -- Multiplayer
   | GRealtimeChange Value
@@ -112,6 +113,7 @@ data GameAction
   | GRequestRematch
   | GAcceptRematch
   | GDeclineRematch
+  | GRematchCreated MisoString MisoString -- finished game, new game
   | GRematchInserted Value
   | GRematchInsertError MisoString
   -- Matchmaking

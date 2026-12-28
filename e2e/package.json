@@ -1,0 +1,13 @@
+{
+  "name": "taflhouse-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prerender": "node prerender.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "pg": "8.23.1"
+  }
+}

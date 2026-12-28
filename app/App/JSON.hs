@@ -10,6 +10,7 @@ module App.JSON
     GameRow(..)
   , Profile(..)
   , GameRecord(..)
+  , toPastGame
   , ChatMessage(..)
   , parseChatMessage
     -- * Tournament types
@@ -25,6 +26,7 @@ import qualified Data.Text as T
 
 import Tafl.Board (Coords(..), MoveAction(..), Side(..))
 import Tafl.Game.State (GameResult(..))
+import Tafl.PastGames (PastGame(..))
 
 -- ---------------------------------------------------------------------------
 -- Miso.JSON instances (Miso uses its own ToJSON/FromJSON, not Data.Aeson)
@@ -104,6 +106,7 @@ data GameRow = GameRow
   , grwInterestStatus    :: Maybe MisoString
   , grwTournamentId      :: Maybe MisoString
   , grwTournamentPairingId :: Maybe MisoString
+  , grwRulesVersion      :: !Int
   } deriving (Eq, Show)
 
 instance FromJSON GameRow where
@@ -140,6 +143,7 @@ instance FromJSON GameRow where
       <*> v .:? "interest_status"
       <*> v .:? "tournament_id"
       <*> v .:? "tournament_pairing_id"
+      <*> v .:? "rules_version" .!= 1
 
 -- ---------------------------------------------------------------------------
 -- Profile
@@ -179,6 +183,10 @@ data GameRecord = GameRecord
   , grTotalMoves :: !Int
   , grAiDepth    :: Maybe Int
   , grMoves      :: Maybe [MoveAction]
+  , grAttackerId   :: Maybe MisoString
+  , grDefenderId   :: Maybe MisoString
+  , grAttackerName :: Maybe MisoString
+  , grRulesVersion :: !Int
   } deriving (Eq, Show)
 
 instance FromJSON GameRecord where
@@ -194,6 +202,25 @@ instance FromJSON GameRecord where
       <*> v .: "total_moves"
       <*> v .: "ai_depth"
       <*> v .:? "moves"
+      <*> v .:? "attacker_id"
+      <*> v .:? "defender_id"
+      <*> v .:? "attacker_name"
+      <*> v .:? "rules_version" .!= 1
+
+-- | The parts of a record that results are worked out from.
+toPastGame :: GameRecord -> PastGame MisoString
+toPastGame gr = PastGame
+  { pgAiSide     = grAiSide gr >>= side
+  , pgAttacker   = grAttackerId gr
+  , pgDefender   = grDefenderId gr
+  , pgAiAttacks  = grAttackerName gr == Just "AI"
+  , pgInProgress = grResultDesc gr == "in_progress"
+  , pgWinner     = grWinner gr >>= side
+  }
+  where
+    side "attacker" = Just AttackerSide
+    side "defender" = Just DefenderSide
+    side _          = Nothing :: Maybe Side
 
 -- ---------------------------------------------------------------------------
 -- ChatMessage

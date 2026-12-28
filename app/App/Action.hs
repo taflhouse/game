@@ -23,6 +23,25 @@ data Action
   | GotoConfig
   | GotoJoin
   | GotoLearn
+  | GotoLesson MisoString
+  | GotoTips
+  | GotoTip MisoString
+  | GotoBoards
+  | GotoBoard BoardVariant
+  | GotoHistory
+  | GotoLadder
+  | SetTipFilter (Maybe BoardVariant)
+  | SetToday MisoString
+  -- Tip playback
+  | PlayTip MisoString Int        -- tip, moves in its line
+  | PauseTip
+  | RestartTip MisoString Int     -- tip, moves in its line
+  | ShowTipStep MisoString Int    -- tip, moves played
+  | AdvanceTip Int Int            -- run, moves in the line
+  -- The game on the home page
+  | PlayHero Bool                 -- play or pause
+  | RestartHero
+  | AdvanceHero Int               -- run
   | ToggleConfigExpand
   | HandleURI URI
   -- Game config
@@ -49,11 +68,14 @@ data Action
   | CheckSession
   | ValidateSession Session
   | SessionRestored (Maybe Session)
+  | SessionNamed (Maybe Session) MisoString -- with the name a guest last used
   -- Home
-  | GamesLoaded Value
-  | GamesLoadError MisoString
+  | GamesLoaded Int Value         -- run
+  | GamesLoadError Int            -- run
+  | ReloadPastGames
   | ChooseTheme MisoString
-  | SetThemeMode MisoString
+  | SetThemeMode MisoString Bool   -- ^ stored mode, and whether to show the tip
+  | DismissThemeTip
   | ToggleQuoteRef
   | DismissQuoteRef
   | DismissQuoteRefTimed Int
@@ -146,6 +168,10 @@ data Action
   | LoungeRealtimeError MisoString
   | SetLoungeFilter (Maybe MisoString)
   | JoinFromLounge MisoString
+  -- Home
+  | SetHomeCodeInput MisoString
+  | SubmitHomeCode
+  | PlayVariant BoardVariant
   -- Rankings / Player detail
   | RankingsLoaded Value
   | RankingsLoadError MisoString

@@ -2,17 +2,20 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Main where
 
-import Data.IORef (newIORef)
-import Miso (startApp, defaultEvents, getURI, uriSub, Component(..), LogLevel(..), component)
+import Control.Monad (when)
+import Data.IORef (IORef, newIORef, readIORef, writeIORef)
+import Data.Maybe (fromMaybe)
+import Miso (Effect, ROOT, get, io_, startApp, defaultEvents, getURI, uriSub, Component(..), LogLevel(..), component)
 import Miso.DSL (asyncCallback, Function(..), JSVal)
 import Supabase.Miso.Realtime (Channel)
 
 import App.Model (Model(..), Screen(..), initModel)
 import App.Action (Action(..))
 import App.Route (parseRoute, Route(..))
+import App.PageMeta (PageMeta(..), pageMeta)
 import App.Update (updateModel)
 import App.View (viewModel)
-import App.FFI (js_onDocumentDblClick, js_onKeyboardShortcut)
+import App.FFI (js_onDocumentDblClick, js_onKeyboardShortcut, js_setPageMeta)
 import App.Game.Model (GameModel, GameProps, GameRefs(..), initialGameModel)
 import App.Game.Action (GameAction(..))
 import App.Game.Update (updateGame)
@@ -30,8 +33,21 @@ import App.Tutorial.View (viewTutorial)
 foreign export javascript "hs_start" main :: IO ()
 #endif
 
+-- | Keep the browser's title and the page's description in step with the screen.
+syncPageMeta :: IORef (Maybe PageMeta) -> Effect ROOT () Model Action
+syncPageMeta shownRef = do
+  m <- get
+  case pageMeta m of
+    Nothing   -> pure ()
+    Just meta -> io_ $ do
+      shown <- readIORef shownRef
+      when (shown /= Just meta) $ do
+        ok <- js_setPageMeta (pmTitle meta) (pmDescription meta) (fromMaybe "" (pmPath meta))
+        when ok $ writeIORef shownRef (Just meta)
+
 main :: IO ()
 main = do
+  metaRef          <- newIORef Nothing
   channelRef       <- newIORef (Nothing :: Maybe Channel)
   chatChannelRef   <- newIORef (Nothing :: Maybe Channel)
   clockRef         <- newIORef (Nothing :: Maybe Int)
@@ -61,12 +77,12 @@ main = do
         { mount   = Just TutorialMount
         , unmount = Just TutorialUnmount
         }
-  startApp defaultEvents (app loungeChannelRef screen0 gameComp replayComp tutorialComp)
+  startApp defaultEvents (app metaRef loungeChannelRef screen0 gameComp replayComp tutorialComp)
   where
-    app lcRef s gc rc tc = Component
+    app metaRef lcRef s gc rc tc = Component
       { model            = initModel { mScreen = s }
       , hydrateModel     = Nothing
-      , update           = updateModel lcRef
+      , update           = \action -> updateModel lcRef action >> syncPageMeta metaRef
       , view             = viewModel gc rc tc
       , subs             = [ uriSub HandleURI
                            , \sink -> getURI >>= sink . HandleURI

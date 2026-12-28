@@ -6,7 +6,7 @@ import Miso hiding ((!!))
 import Miso.JSON (Value, FromJSON(..), ToJSON(..), fromJSON, Result(..), object, (.=))
 import Supabase.Miso.Database (selectWithFilters, FetchOptions(..), eq)
 
-import Tafl.Game (act, initialState)
+import Tafl.Game (act, initialStateFor)
 import Tafl.AI (evaluate)
 
 import App.JSON (GameRecord(..))
@@ -34,7 +34,7 @@ updateReplay = \case
         (gr:_) ->
           case (lookupVariant (grVariant gr), grMoves gr) of
             (Just variant, Just moves) -> do
-              let initial = initialState variant
+              let initial = initialStateFor (grRulesVersion gr) variant
                   states  = scanl act initial moves
               modify $ \m -> m
                 { rmReplayGame   = Just gr

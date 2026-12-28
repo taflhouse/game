@@ -3,38 +3,56 @@ module Tafl.Game
   ( act
   , isGameOver
   , initialState
+  , initialStateFor
+  , stepBack
     -- * Re-exports from Game.State
   , module Tafl.Game.State
   ) where
 
 import qualified Data.Vector as V
 import Tafl.Board
-import Tafl.Rules (RuleSet(..), BoardVariant, variantDefaultRules)
+import Tafl.Rules (RuleSet(..), BoardVariant, currentRulesVersion, rulesFor)
 import Tafl.Game.State
 import Tafl.Game.Board (variantBoard)
 import Tafl.Game.Move (getPossibleActions, canMakeAMove)
 import Tafl.Game.Capture (checkCaptures)
 import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Surround (didAttackersSurroundDefenders)
-import Tafl.Game.Symmetry (addBoardToHistory, checkRepetition, initialBoardHistory)
+import Tafl.Game.Symmetry (addBoardToHistory, checkRepetition)
 
--- | Create the initial game state for a given board variant.
+-- | Take back moves until it is a person's turn. Given the side the computer
+-- plays, if any, and the earlier states of the game, oldest first. Nothing
+-- when no person has had a turn yet.
+stepBack :: Maybe Side -> [GameState] -> Maybe ([GameState], GameState)
+stepBack computer earlier =
+  case dropWhile ((== computer) . Just . turnSide) (reverse earlier) of
+    []          -> Nothing
+    prev : rest -> Just (reverse rest, prev)
+
+-- | The start of a new game on a given board.
 initialState :: BoardVariant -> GameState
-initialState variant =
+initialState = initialStateFor currentRulesVersion
+
+-- | The start of a game under a given version of the rules. Use this for any
+-- game that has been saved.
+initialStateFor :: Int -> BoardVariant -> GameState
+initialStateFor version variant =
   let board = variantBoard variant
-      rules = variantDefaultRules variant
-  in GameState
+      rules = rulesFor version variant
+  in startHistory GameState
     { gsBoard        = board
     , gsActions      = []
-    , gsBoardHistory = if saveBoardHistory rules
-                       then initialBoardHistory board
-                       else mempty
+    , gsBoardHistory = mempty
     , gsTurn         = 0
     , gsResult       = GameResult False Nothing ""
     , gsCaptures     = []
     , gsLastAction   = Nothing
     , gsRules        = rules
     }
+  where
+    startHistory gs
+      | saveBoardHistory (gsRules gs) = addBoardToHistory gs
+      | otherwise = gs
 
 -- | Apply a move to the game state: move the piece, check captures,
 -- advance the turn, and check for game over.
@@ -77,11 +95,13 @@ setPiece board (Coords r c) piece =
 -- | Check if the game is over.
 isGameOver :: GameState -> GameResult
 isGameOver gs
-  -- Draw on threefold repetition
+  -- Threefold repetition: a loss for one side, or a draw
   | saveBoardHistory (gsRules gs) && checkRepetition gs =
-      GameResult True Nothing "Draw on repetition"
-  -- King reached a corner -> defender wins
-  | kingAtCorner gs = GameResult True (Just DefenderSide) "King escaped!"
+      case repetitionLoser (gsRules gs) of
+        Nothing   -> GameResult True Nothing "Draw on repetition"
+        Just side -> GameResult True (Just (otherSide side)) "Position repeated three times"
+  -- King reached a corner, or the edge on some boards -> defender wins
+  | kingEscaped gs = GameResult True (Just DefenderSide) "King escaped!"
   -- King escaped through exit fort -> defender wins
   | exitForts (gsRules gs) && kingEscapedThroughFort gs =
       GameResult True (Just DefenderSide) "King escaped through exit fort!"
@@ -95,6 +115,20 @@ isGameOver gs
       GameResult True (Just (opponentSide gs)) "No legal moves!"
   -- Game continues
   | otherwise = GameResult False Nothing ""
+
+otherSide :: Side -> Side
+otherSide AttackerSide = DefenderSide
+otherSide DefenderSide = AttackerSide
+
+-- | Check if the king stands where he escapes: a corner, or any edge square.
+kingEscaped :: GameState -> Bool
+kingEscaped gs
+  | edgeEscape (gsRules gs) =
+      let board = gsBoard gs
+          n     = boardSize board
+          edge  = concat [ [Coords 0 i, Coords (n - 1) i, Coords i 0, Coords i (n - 1)] | i <- [0 .. n - 1] ]
+      in any (isKing board) edge
+  | otherwise = kingAtCorner gs
 
 -- | Check if the king is on any corner square.
 kingAtCorner :: GameState -> Bool

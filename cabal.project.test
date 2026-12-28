@@ -4,4 +4,8 @@ packages:
 allow-newer:
   all:base
 
+-- Without this the solver can settle on aeson 0.8, which no longer compiles.
+constraints:
+  aeson >= 2
+
 flags: -template-haskell

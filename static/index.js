@@ -1,5 +1,6 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-import qrcode from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
+// Third-party libraries are bundled into the site by vendor/build.mjs.
+import { createClient } from '/vendor/supabase.js';
+import qrcode from '/vendor/qrcode.js';
 
 const SUPABASE_KEY = '__SUPABASE_KEY__';
 const VAPID_PUBLIC_KEY = '__VAPID_PUBLIC_KEY__';
@@ -23,30 +24,140 @@ const supabase = createClient('__SUPABASE_URL__', SUPABASE_KEY, {
 });
 globalThis.supabase = supabase;
 
+// 'light', 'dark' or 'system' (follow the OS). Light until a player chooses.
+// The script in index.html does the same before first paint.
+const THEME_KEY = 'taflhouse_theme';
+const THEME_TIP_KEY = 'taflhouse_theme_tip';
+const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+
+globalThis.getThemeMode = () => localStorage.getItem(THEME_KEY) || 'light';
+
 function applyTheme() {
-  const stored = localStorage.getItem('taflhouse_theme');
-  const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const mode = getThemeMode();
+  const dark = mode === 'dark' || (mode === 'system' && deviceDark.matches);
   document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1a140f' : '#fbf7ee';
 }
 
-// mode: 'light' | 'dark' | 'system'. "system" means always follow the OS,
-// so it's stored as the absence of a key rather than a snapshot of it.
 globalThis.setTheme = (mode) => {
-  if (mode === 'system') {
-    localStorage.removeItem('taflhouse_theme');
-  } else {
-    localStorage.setItem('taflhouse_theme', mode);
-  }
+  localStorage.setItem(THEME_KEY, mode);
   applyTheme();
 };
 
-globalThis.getThemeMode = () => localStorage.getItem('taflhouse_theme') || 'system';
+// Point out the theme button to players whose device is dark, until they
+// choose a theme or close the tip.
+globalThis.themeTipDue = () =>
+  deviceDark.matches && !localStorage.getItem(THEME_KEY) && !localStorage.getItem(THEME_TIP_KEY);
+globalThis.dismissThemeTip = () => localStorage.setItem(THEME_TIP_KEY, 'seen');
 
 // Live-follow the OS while in "system" mode, for a tab left open across a
 // day/night switch.
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (!localStorage.getItem('taflhouse_theme')) applyTheme();
-});
+deviceDark.addEventListener('change', applyTheme);
+
+// -- Pages, links and search engines --
+
+const SITE = 'https://taflhouse.com';
+
+function headTag(selector, create, attribute, value) {
+  let el = document.head.querySelector(selector);
+  if (value === null) return el?.remove();
+  if (!el) document.head.append(el = create());
+  el.setAttribute(attribute, value);
+}
+
+// Called from Haskell when the page changes. `path` is the page's address for
+// search engines, or "" for pages kept out of them. False means the app is
+// describing some other page than the open one, as it does before it has read
+// the address.
+globalThis.setPageMeta = (title, description, path) => {
+  if (path && path !== location.pathname) return false;
+  const tag = (name, attributes) => () => Object.assign(document.createElement(name), attributes);
+  document.title = title;
+  headTag('meta[name=description]', tag('meta', { name: 'description' }), 'content', description);
+  headTag('link[rel=canonical]', tag('link', { rel: 'canonical' }), 'href', path ? SITE + path : null);
+  headTag('meta[name=robots]', tag('meta', { name: 'robots' }), 'content', path ? null : 'noindex');
+  dropSavedPage();
+  return true;
+};
+
+// Public pages arrive as saved HTML, shown until the app has drawn the same
+// page (see e2e/prerender.mjs).
+let dropping = false;
+function dropSavedPage() {
+  const saved = document.getElementById('saved-page');
+  if (!saved || dropping) return;
+  dropping = true;
+  const headings = (root) => [...root.querySelectorAll('h1, h2, h3')].filter((h) => root === saved || !saved.contains(h));
+  const wanted = headings(saved);
+  const title = wanted.find((h) => h.tagName === 'H1')?.textContent;
+  const start = performance.now();
+  let titleDrawn;
+  const check = () => {
+    const now = performance.now();
+    const drawn = headings(document);
+    if (drawn.some((h) => h.tagName === 'H1' && h.textContent === title)) titleDrawn ??= now;
+    // The home page draws its tip a moment after the rest. Don't wait long for
+    // a full match: a signed-in player's page can have fewer sections.
+    const complete = titleDrawn && (drawn.length >= wanted.length || now - titleDrawn > 500);
+    if (complete || now - start > 3000) replaceSavedPage(saved);
+    else requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+}
+
+// Whatever the visitor did on the saved page carries over to the app: how far
+// they scrolled, what they typed or opened, and the last button they pressed.
+let pressed = null;
+const label = (el) => el.getAttribute('aria-label') || el.textContent.trim();
+
+function replaceSavedPage(saved) {
+  const all = (root, selector) => [...root.querySelectorAll(selector)].filter((el) => root === saved || !saved.contains(el));
+  const twin = (el, selector, same) =>
+    all(document, selector).filter(same)[all(saved, selector).filter(same).indexOf(el)];
+
+  const scrolled = saved.querySelector('#app-scroll')?.scrollTop ?? 0;
+  const typed = all(saved, 'input').filter((el) => el.value || el === document.activeElement)
+    .map((el) => ({ el: twin(el, 'input', (x) => x.placeholder === el.placeholder), value: el.value, focused: el === document.activeElement }));
+  const opened = all(saved, 'details[open]').map((el) => {
+    const title = (d) => d.querySelector('summary')?.textContent;
+    return twin(el, 'details', (x) => title(x) === title(el));
+  });
+  const press = pressed && twin(pressed, 'button', (x) => label(x) === label(pressed));
+
+  saved.remove();
+  for (const el of opened) if (el) el.open = true;
+  for (const { el, value, focused } of typed) {
+    if (!el) continue;
+    if (value) {
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (focused) el.focus({ preventScroll: true });
+  }
+  const scroller = document.getElementById('app-scroll');
+  if (scroller) scroller.scrollTop = scrolled;
+  // After the app has taken in what was typed, as for an invite code.
+  if (press) setTimeout(() => press.click(), typed.length ? 100 : 0);
+}
+
+document.addEventListener('click', (e) => {
+  const button = e.target.closest?.('#saved-page button');
+  if (!button) return;
+  e.preventDefault();
+  pressed?.removeAttribute('aria-busy');
+  pressed = button;
+  button.setAttribute('aria-busy', 'true');
+}, true);
+
+// Links inside the app are real links. A plain click is the app's to handle;
+// one for a new tab or window is the browser's. Links on a saved page load
+// normally, since the app isn't listening there.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest?.('a[data-app-link]');
+  if (!link || link.closest('#saved-page')) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) e.stopPropagation();
+  else e.preventDefault();
+}, true);
 
 globalThis.generateUUID = function() { return crypto.randomUUID(); };
 
@@ -981,7 +1092,7 @@ globalThis.isMacOS = function() {
 
 // -- WASI / WASM loading --
 
-import { WASI, OpenFile, File, ConsoleStdout } from "https://cdn.jsdelivr.net/npm/@bjorn3/browser_wasi_shim@0.3.0/dist/index.js";
+import { WASI, OpenFile, File, ConsoleStdout } from "/vendor/wasi-shim.js";
 import ghc_wasm_jsffi from "/ghc_wasm_jsffi.js";
 
 const args = [];
