@@ -111,59 +111,61 @@ viewSignUp m =
             [ HP.class_ "text-xl font-bold mb-4 text-center"
             ]
             [ text "Sign Up" ]
-        , H.div_
-            [ HP.class_ "text-sm text-muted-foreground" ]
-            [ H.p_ [] [ text "Guests can play and follow every tutorial. An account adds:" ]
-            , H.ul_
-                [ HP.class_ "club-bullets" ]
-                [ H.li_ [] [ text "A rating and a public profile" ]
-                , H.li_ [] [ text "Entry to tournaments" ]
-                , H.li_ [] [ text "A record of your games, with replays" ]
-                ]
-            ]
-        , H.form_
-            [ HP.class_ "flex flex-col gap-3"
-            , H.onSubmit DoSignUp
-            ]
-            [ H.input_
-                [ HP.class_ "input w-full"
-                , HP.type_ "email"
-                , HP.required_ True
-                , HP.value_ (m ^. mAuth . authEmail)
-                , HP.placeholder_ "Email"
-                , H.onInput SetAuthEmail
-                ]
-            , H.input_
-                [ HP.class_ "input w-full"
-                , HP.type_ "password"
-                , HP.required_ True
-                , HP.value_ (m ^. mAuth . authPassword)
-                , HP.placeholder_ "Password"
-                , H.onInput SetAuthPassword
-                ]
-            , case m ^. mAuth . authError of
-                Nothing  -> H.div_ [] []
-                Just err -> H.div_
-                  [ HP.class_ "text-destructive text-sm"
+        , case m ^. mAuth . authMessage of
+            -- The email is on its way, so there is nothing left to fill in.
+            Just msg -> H.p_
+              [ HP.class_ "text-center font-medium", HP.role_ "status", style_ [("margin", "1.5rem 0")] ]
+              [ text msg ]
+            Nothing -> H.div_
+              [ style_ [("display", "flex"), ("flex-direction", "column"), ("gap", "1.5rem")] ]
+              [ H.div_
+                  [ HP.class_ "text-sm text-muted-foreground" ]
+                  [ H.p_ [] [ text "Guests can play and follow every tutorial. An account adds:" ]
+                  , H.ul_
+                      [ HP.class_ "club-bullets" ]
+                      [ H.li_ [] [ text "A rating and a public profile" ]
+                      , H.li_ [] [ text "Entry to tournaments" ]
+                      , H.li_ [] [ text "A record of your games, with replays" ]
+                      ]
                   ]
-                  [ text err ]
-            , case m ^. mAuth . authMessage of
-                Nothing  -> H.div_ [] []
-                Just msg -> H.div_
-                  [ HP.class_ "text-emerald-600 dark:text-emerald-400 text-sm"
+              , H.form_
+                  [ HP.class_ "flex flex-col gap-3"
+                  , H.onSubmit DoSignUp
                   ]
-                  [ text msg ]
-            , if m ^. mAuth . authLoading
-                then H.div_
-                  [ HP.class_ "text-center text-muted-foreground text-sm"
+                  [ H.input_
+                      [ HP.class_ "input w-full"
+                      , HP.type_ "email"
+                      , HP.required_ True
+                      , HP.value_ (m ^. mAuth . authEmail)
+                      , HP.placeholder_ "Email"
+                      , H.onInput SetAuthEmail
+                      ]
+                  , H.input_
+                      [ HP.class_ "input w-full"
+                      , HP.type_ "password"
+                      , HP.required_ True
+                      , HP.value_ (m ^. mAuth . authPassword)
+                      , HP.placeholder_ "Password"
+                      , H.onInput SetAuthPassword
+                      ]
+                  , case m ^. mAuth . authError of
+                      Nothing  -> H.div_ [] []
+                      Just err -> H.div_
+                        [ HP.class_ "text-destructive text-sm"
+                        ]
+                        [ text err ]
+                  , if m ^. mAuth . authLoading
+                      then H.div_
+                        [ HP.class_ "text-center text-muted-foreground text-sm"
+                        ]
+                        [ text "Loading..." ]
+                      else H.button_
+                        [ HP.class_ "btn w-full"
+                        , style_ [("touch-action", "manipulation")]
+                        ]
+                        [ text "Sign Up" ]
                   ]
-                  [ text "Loading..." ]
-                else H.button_
-                  [ HP.class_ "btn w-full"
-                  , style_ [("touch-action", "manipulation")]
-                  ]
-                  [ text "Sign Up" ]
-            ]
+              ]
         , H.div_
             [ HP.class_ "text-center mt-4 text-sm text-muted-foreground"
             ]

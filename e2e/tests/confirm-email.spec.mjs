@@ -78,3 +78,25 @@ test('an account that fails to load once is loaded again without asking the play
   await expect(page.getByText('Choose Your Username')).toHaveCount(0);
   await expect(page.getByText("Couldn't load your account")).toHaveCount(0);
 });
+
+test('signing up replaces the form with the message to check your email', async ({ page }) => {
+  // Local Supabase signs new accounts in at once. Answer as the hosted one does.
+  const id = crypto.randomUUID();
+  const email = `e2e-${id}@example.test`;
+  await page.route('**/auth/v1/signup*', (route) => route.fulfill({ json: {
+    id, aud: 'authenticated', role: 'authenticated', email, phone: '', confirmation_sent_at: new Date().toISOString(),
+    app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [],
+    created_at: new Date().toISOString(), updated_at: new Date().toISOString(), is_anonymous: false,
+  } }));
+  await page.goto('/sign-up');
+  await expect(page.getByRole('heading', { name: 'Sign Up' })).toBeVisible();
+  await page.getByPlaceholder('Email').pressSequentially(email, { delay: 20 });
+  await page.getByPlaceholder('Password').pressSequentially(id, { delay: 20 });
+  await page.getByPlaceholder('Password').press('Enter');
+
+  await expect(page.getByText('Check your email to confirm your account.')).toBeVisible();
+  await expect(page.getByPlaceholder('Email')).toHaveCount(0);
+  await expect(page.getByPlaceholder('Password')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Sign Up', exact: true })).toHaveCount(0);
+  await expect(page.getByText('An account adds')).toHaveCount(0);
+});
