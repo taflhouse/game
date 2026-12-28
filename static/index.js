@@ -686,17 +686,29 @@ globalThis.clearLocalGames = function() {
 
 // -- Supabase Realtime (Postgres Changes) --
 
+// Supabase refuses a second subscription under a name that is still connecting,
+// and an error thrown here leaves the app spinning. So each subscription gets a
+// name of its own, and takes the place of the last one made for the same thing.
+const tableChannels = new Map();
+let tableChannelCount = 0;
+
 globalThis["subscribePostgresChanges"] = function(channelName, table, filter, changeCb, subscribedCb, errorCb) {
+  const last = tableChannels.get(channelName);
+  if (last && !last._intentionalClose) globalThis["removeChannel"](last);
+
   var opts = { event: '*', schema: 'public', table: table };
   if (filter && filter !== '') { opts.filter = filter; }
   var channel = globalThis["supabase"]
-    .channel(channelName)
-    .on('postgres_changes', opts, function(payload) { changeCb(payload); })
-    .subscribe(function(status) {
-      if (status === 'SUBSCRIBED') subscribedCb(channel);
-      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') errorCb(status);
-      else if (status === 'CLOSED' && !channel._intentionalClose) errorCb(status);
+    .channel(`${channelName}:${++tableChannelCount}`)
+    .on('postgres_changes', opts, function(payload) {
+      if (!channel._intentionalClose) changeCb(payload);
     });
+  tableChannels.set(channelName, channel);
+  channel.subscribe(function(status) {
+    if (channel._intentionalClose) return;
+    if (status === 'SUBSCRIBED') subscribedCb(channel);
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') errorCb(status);
+  });
 };
 
 globalThis["removeChannel"] = function(channel) {
