@@ -58,7 +58,7 @@ Haskell compiled to WASM via GHC WASM backend, running entirely in the browser. 
 - `AI.hs` — Minimax with alpha-beta pruning, iterative deepening, node budget. `bestMove :: AiConfig -> GameState -> Maybe MoveAction`
 - `Board.hs` — 9 predefined board layouts
 - `Rules.hs` — `BoardVariant` enum, `rulesFor version variant`. Each game stores its `rules_version`, since games are rebuilt by replaying their moves. To change any rule, add a version: raise `currentRulesVersion`, keep the old rules in `rulesFor`, and update the number in `supabase/functions/tournament-advance/index.ts`. Use `initialStateFor` for saved games
-- `supabase/migrations/20261229000000_rules_of_play.sql` — a second copy of the rules, in the database's `tafl` schema, which checks every move between two people. A change to the rules goes in both, the SQL one in a new migration. Then run `make games`: it writes the engine's results to `e2e/games.txt`, and `e2e/tests/rules.spec.mjs` holds the database to them
+- `supabase/migrations/20261229000000_rules_of_play.sql` — a second copy of the rules, in the database's `tafl` schema, which checks every move between two people. A change to the rules goes in both, the SQL one in a new migration that also raises `tafl.current_version()`. Then run `make games`: it writes the engine's results to `e2e/games.txt`, and `e2e/tests/rules.spec.mjs` holds the database to them
 - `Guide.hs` — text and diagrams of the rules pages. The tests play every diagram
 - `Lessons.hs` — the interactive lessons, one tutorial for each set of rules (Tablut, Brandubh, Copenhagen). The tests play every answer a lesson accepts. Never change a `tlId`, since players' progress is saved by it
 

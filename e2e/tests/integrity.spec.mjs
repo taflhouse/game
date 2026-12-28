@@ -57,7 +57,7 @@ test('nobody can write themselves a win', async ({ table }) => {
 
   const forged = {
     id: randomUUID(), user_id: attacker.id, attacker_id: attacker.id, defender_id: defender.id, variant: 'tablut',
-    game_mode: 'multiplayer', moves, total_moves: 4, is_rated: true, ...win,
+    game_mode: 'multiplayer', moves, total_moves: 4, is_rated: true, rules_version: 2, ...win,
   };
   await expectRefusal(attacker.insert('games', forged), 'starts from the beginning');
   await expectRefusal(attacker.insert('games', {
@@ -146,6 +146,14 @@ test('joining takes the open seat, or both to play the computer unrated', async 
     expect(ok).toBe(true);
     return id;
   };
+  // The opponent would not know that the game had other rules.
+  for (const version of [undefined, 1, 3]) {
+    await expectRefusal(attacker.insert('games', {
+      id: randomUUID(), user_id: attacker.id, attacker_id: attacker.id, variant: 'tablut', status: 'waiting',
+      result_desc: 'in_progress', game_mode: 'multiplayer', moves: [], total_moves: 0, current_turn: 'attacker',
+      is_rated: true, rules_version: version,
+    }), 'The rules have changed');
+  }
   const joined = await create();
   await expectRefusal(stranger.update('games', joined, { status: 'cancelled' }), 'Only the player who made this game');
   await expectRefusal(defender.update('games', joined, { status: 'active', defender_id: stranger.id }), 'taking the open seat');

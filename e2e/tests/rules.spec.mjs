@@ -9,6 +9,11 @@ test('the database plays by the same rules as the app', async ({ db }) => {
   const endings = new Set(lines.map((line) => line.split(' ').at(-1)));
   expect(endings.size, 'every way for a game to end, and games still going').toBe(9);
 
+  // New games have to use the newest rules that games.txt covers.
+  const newest = Math.max(...lines.map((line) => Number(line.split(' ')[2])));
+  const { rows: [{ current_version: current }] } = await db.query('SELECT tafl.current_version()');
+  expect(current).toBe(newest);
+
   const { rows } = await db.query(read('games.sql'), [lines]);
   expect(rows.slice(0, 3), `${rows.length} of ${lines.length} differ`).toEqual([]);
 

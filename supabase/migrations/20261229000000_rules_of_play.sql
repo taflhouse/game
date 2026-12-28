@@ -606,6 +606,77 @@ BEGIN
     FROM tafl.outcome(board, w, r, side) o;
 END; $$;
 
+-- The rules that new games are played by: currentRulesVersion in Rules.hs.
+CREATE FUNCTION tafl.current_version()
+RETURNS INT LANGUAGE sql IMMUTABLE AS $$ SELECT 2 $$;
+
+-- ---------------------------------------------------------------------------
+-- The guard on new games, as before but for the rules: they are always the
+-- current ones. An opponent would not know that a game had others.
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION guard_game_insert()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
+DECLARE
+  me UUID := auth.uid();
+BEGIN
+  IF current_user NOT IN ('anon', 'authenticated') THEN RETURN NEW; END IF;
+
+  IF NEW.tournament_id IS NOT NULL OR NEW.tournament_pairing_id IS NOT NULL THEN
+    RAISE EXCEPTION 'Tournament games are created by the tournament.';
+  END IF;
+  IF NEW.game_mode IN ('local', 'ai') THEN
+    IF NEW.attacker_id IS NOT NULL OR NEW.defender_id IS NOT NULL THEN
+      RAISE EXCEPTION 'Only games between two people have seats.';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.game_mode <> 'multiplayer' THEN
+    RAISE EXCEPTION 'Unknown kind of game.';
+  END IF;
+
+  IF NEW.total_moves <> 0 OR COALESCE(NEW.moves, '[]') <> '[]' OR NEW.winner IS NOT NULL
+     OR NEW.current_turn IS DISTINCT FROM 'attacker' OR NEW.draw_offered_by IS NOT NULL
+     OR NEW.rematch_offered_by IS NOT NULL OR NEW.rematch_game_id IS NOT NULL THEN
+    RAISE EXCEPTION 'A new game starts from the beginning.';
+  END IF;
+
+  IF NEW.rules_version IS DISTINCT FROM tafl.current_version() THEN
+    RAISE EXCEPTION 'The rules have changed. Reload the page to start a game.';
+  END IF;
+
+  IF NEW.status = 'waiting' THEN
+    IF ((NEW.attacker_id = me AND NEW.defender_id IS NULL)
+         OR (NEW.defender_id = me AND NEW.attacker_id IS NULL)) IS NOT TRUE THEN
+      RAISE EXCEPTION 'Take one seat and leave the other open.';
+    END IF;
+  ELSIF NEW.status = 'active' THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM games prev
+      WHERE prev.game_mode = 'multiplayer' AND prev.status = 'finished'
+        AND prev.rematch_game_id IS NULL
+        AND prev.attacker_id = NEW.defender_id AND prev.defender_id = NEW.attacker_id
+        AND prev.rematch_offered_by = CASE me WHEN prev.attacker_id THEN 'defender'
+                                             WHEN prev.defender_id THEN 'attacker' END
+        AND prev.variant = NEW.variant
+        AND prev.is_rated = NEW.is_rated
+        AND prev.time_control IS NOT DISTINCT FROM NEW.time_control
+        AND prev.time_per_player_ms IS NOT DISTINCT FROM NEW.time_per_player_ms
+        AND prev.time_per_move_seconds IS NOT DISTINCT FROM NEW.time_per_move_seconds
+    ) THEN
+      RAISE EXCEPTION 'A game starts when someone joins it, or accepts a rematch.';
+    END IF;
+    NEW.last_move_at := now();
+    NEW.move_deadline := now() + NEW.time_per_move_seconds * interval '1 second';
+  ELSE
+    RAISE EXCEPTION 'A new game cannot be over already.';
+  END IF;
+
+  NEW.attacker_time_remaining_ms := NEW.time_per_player_ms;
+  NEW.defender_time_remaining_ms := NEW.time_per_player_ms;
+  RETURN NEW;
+END; $$;
+
 -- ---------------------------------------------------------------------------
 -- The guard on a player's changes, as before but for the rules: a move has to
 -- be legal, and only the board can end a game by a move.
