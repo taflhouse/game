@@ -1589,10 +1589,17 @@ updateModel loungeChannelRef = \case
           Nothing   -> pure ()
       Just "rated_downgraded" ->
         updateModel loungeChannelRef (ShowToast "Your opponent joined as a guest. The game is now casual.")
-      Just "game_unmounted" ->
+      Just "game_unmounted" -> do
+        let closed = parseMaybe (withObject "Mailbox" (\o -> o .: "id")) val :: Maybe MisoString
         -- Zen is per-component, so clear the root's copy on the way out or the
         -- next game screen mounts with the navbar already hidden.
-        modify $ \m -> m { mGameInitData = Nothing, mViewMode = NormalView }
+        modify $ \m -> m
+          { mViewMode = NormalView
+          -- A rematch has loaded by the time the game before it closes. Keep it.
+          , mGameInitData = case mGameInitData m of
+              Just next | Just gid <- closed, gameInitUuid next /= gid -> Just next
+              _ -> Nothing
+          }
       Just "toggle_zen" -> updateModel loungeChannelRef ToggleZenMode
       Just "toggle_fullscreen" -> updateModel loungeChannelRef ToggleFullscreen
       Just "replay_unmounted" ->
@@ -1609,13 +1616,6 @@ isParticipant Nothing _ = False
 isParticipant (Just sess) gr =
   let uid = userId (sessionUser sess)
   in grwAttackerId gr == Just uid || grwDefenderId gr == Just uid
-
--- | Extract the UUID from any GameInitData variant.
-gameInitUuid :: GameInitData -> MisoString
-gameInitUuid (NewLocalGame uuid _ _ _ _ _)                  = uuid
-gameInitUuid (NewMultiplayerGame _ _ _ _ uuid _ _ _ _ _ _)  = uuid
-gameInitUuid (JoinGame gr)                                  = grwId gr
-gameInitUuid (ResumeGame gr)                                = grwId gr
 
 -- | Load past games (Supabase if authenticated, localStorage if guest).
 loadPastGames :: Effect ROOT () Model Action

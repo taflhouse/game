@@ -112,7 +112,7 @@ viewModel gameComp replayComp tutorialComp _ m =
 viewGameScreen :: Component Model GameProps GameModel GameAction -> Model -> View Model Action
 viewGameScreen gameComp m = case mGameInitData m of
   Just initData ->
-    mountWithProps_ "game"
+    mountWithProps_ ("game-" <> gameInitUuid initData)
       (GameProps (mSession m) (mProfile m) (mGuestName m) initData (mIsRated m))
       gameComp
   Nothing ->

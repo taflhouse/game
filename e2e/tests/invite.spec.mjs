@@ -48,4 +48,17 @@ test('two guests meet by invite code and a move reaches the other board, then on
   await expect(host.getByText('Defenders Win!')).toBeVisible();
   await expect(host.locator('.club-confetti')).toHaveCount(0);
   await expect(guest.locator('.club-confetti')).toHaveCount(0);
+
+  // A rematch opens on both boards, with the sides swapped.
+  const finished = guest.url();
+  await host.getByRole('button', { name: 'Rematch', exact: true }).click();
+  await guest.getByRole('button', { name: 'Accept Rematch' }).click();
+  for (const page of [guest, host]) {
+    await expect(page).not.toHaveURL(finished);
+    await expect(page.locator('.play-board')).toBeVisible();
+  }
+  expect(host.url()).toBe(guest.url());
+  await clickSquare(guest, 'd9');
+  await clickSquare(guest, 'c9');
+  await expect(host.getByText('1. A d9-c9')).toBeVisible();
 });

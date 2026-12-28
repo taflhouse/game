@@ -11,6 +11,7 @@ module App.Model
   , DeferredMpAction(..)
     -- * Game init data
   , GameInitData(..)
+  , gameInitUuid
     -- * Auth state
   , AuthState(..)
   , initAuthState
@@ -39,7 +40,7 @@ import Tafl.Board (Side(..))
 import Tafl.PastGames (GamesLoad, noLoad)
 import Tafl.Rules (BoardVariant(..))
 
-import App.JSON (Profile, GameRow, GameRecord, TournamentRow, TournamentPlayerRow, TournamentPairingRow)
+import App.JSON (Profile, GameRow(..), GameRecord, TournamentRow, TournamentPlayerRow, TournamentPairingRow)
 
 -- ---------------------------------------------------------------------------
 -- Enums
@@ -127,6 +128,13 @@ data GameInitData
   | ResumeGame !GameRow
     -- ^ resuming an existing game via /play/<uuid>
   deriving (Eq)
+
+-- | Extract the UUID from any GameInitData variant.
+gameInitUuid :: GameInitData -> MisoString
+gameInitUuid (NewLocalGame uuid _ _ _ _ _)                  = uuid
+gameInitUuid (NewMultiplayerGame _ _ _ _ uuid _ _ _ _ _ _)  = uuid
+gameInitUuid (JoinGame gr)                                  = grwId gr
+gameInitUuid (ResumeGame gr)                                = grwId gr
 
 -- ---------------------------------------------------------------------------
 -- Model

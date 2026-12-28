@@ -402,7 +402,7 @@ updateGame GameRefs{..} = \case
         Just vs -> js_voiceStopVideoStream vs
         Nothing -> pure ()
       writeIORef grVideoStreamRef Nothing
-    mailParent $ object ["type" .= ("game_unmounted" :: MisoString)]
+    mailParent $ object ["type" .= ("game_unmounted" :: MisoString), "id" .= gmGameId gm]
 
   GCellClicked coords -> do
     gm <- get
@@ -1562,14 +1562,18 @@ updateGame GameRefs{..} = \case
               , "is_rated"      .= gmIsRated gm
               ] ++ tcFields
         modify $ \x -> x { gmRematchGameId = Just newUuid }
-        insert "games" gameData (InsertOptions Nothing Nothing) GGameCreated GRematchInsertError
-        updateTable "games"
-          (object ["rematch_game_id" .= newUuid])
-          [eq "id" oldGid]
-          (UpdateOptions Nothing)
-          GMoveUpdated GMoveUpdateError
-        io_ $ pushURI (playURI newUuid)
+        insert "games" gameData (InsertOptions Nothing Nothing)
+          (\_ -> GRematchCreated oldGid newUuid) GRematchInsertError
       _ -> pure ()
+
+  -- Only now does the new game exist to be opened, by either player.
+  GRematchCreated oldGid newUuid -> do
+    updateTable "games"
+      (object ["rematch_game_id" .= newUuid])
+      [eq "id" oldGid]
+      (UpdateOptions Nothing)
+      GMoveUpdated GMoveUpdateError
+    io_ $ pushURI (playURI newUuid)
 
   GDeclineRematch -> do
     gm <- get
@@ -1584,7 +1588,8 @@ updateGame GameRefs{..} = \case
           modify $ \x -> x { gmRematchOffered = False }
         Nothing -> pure ()
 
-  GRematchInsertError msg ->
+  GRematchInsertError msg -> do
+    modify $ \x -> x { gmRematchGameId = Nothing }
     mailParent $ object ["type" .= ("toast" :: MisoString), "msg" .= ("Rematch failed: " <> msg)]
 
   -- Push notifications -------------------------------------------------------

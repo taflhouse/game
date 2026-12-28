@@ -120,8 +120,6 @@ viewHero m =
             [ HP.class_ "club-study-play" ]
             [ playerButtons "the game" (hdPlaying demo) (PlayHero (not (hdPlaying demo))) RestartHero
             ]
-        , H.figcaption_ [ HP.class_ "club-small club-muted club-rule-caption" ]
-            [ text "Tablut: the king escapes at any edge square." ]
         ]
     ]
   where

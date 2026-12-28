@@ -113,6 +113,7 @@ data GameAction
   | GRequestRematch
   | GAcceptRematch
   | GDeclineRematch
+  | GRematchCreated MisoString MisoString -- finished game, new game
   | GRematchInserted Value
   | GRematchInsertError MisoString
   -- Matchmaking
