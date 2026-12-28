@@ -68,7 +68,15 @@ async function read(path) {
     // The shell, so the page is always drawn by the app and never copied from a file.
     await page.route(origin + path, (route) => route.fulfill({ contentType: 'text/html', body: template }));
     await page.goto(origin + path);
-    await page.waitForFunction(() => document.querySelector('link[rel=canonical], meta[name=robots]') && document.querySelector('h1'), null, { timeout: 30_000 });
+    // The title is set before the page is drawn. A lesson draws itself a moment
+    // after the page around it, and its title starts with its heading.
+    await page.waitForFunction((lesson) => {
+      if (document.querySelector('meta[name=robots]')) return true; // not saved
+      const heading = document.querySelector('h1');
+      return heading && document.querySelector('link[rel=canonical]')
+        && document.querySelector('[data-drawn]')?.dataset.drawn === location.pathname
+        && (!lesson || document.title.startsWith(heading.textContent));
+    }, /^\/learn\/(?!boards\/|tips\/)[^/]+\/[^/]+$/.test(path), { timeout: 30_000 });
     return await page.evaluate(async () => {
       await new Promise((resolve) => setTimeout(resolve, 300)); // let the first drawing finish
       return {
@@ -76,6 +84,7 @@ async function read(path) {
         description: document.querySelector('meta[name=description]').content,
         canonical: document.querySelector('link[rel=canonical]')?.href,
         headings: document.querySelectorAll('h1').length,
+        heading: document.querySelector('h1')?.textContent,
         body: document.querySelector('body > div').outerHTML,
         links: [...document.querySelectorAll('a[data-app-link]')].map((a) => new URL(a.href).pathname),
       };
@@ -100,7 +109,8 @@ while (queue.length) {
 await browser.close();
 server.close();
 
-for (const field of ['title', 'description']) {
+// A repeated heading means a page was saved with another one's content.
+for (const field of ['title', 'description', 'heading']) {
   const values = [...pages.values()].map((p) => p[field]);
   const repeated = values.find((v, i) => values.indexOf(v) !== i);
   if (repeated) throw new Error(`Two pages share the ${field} "${repeated}"`);

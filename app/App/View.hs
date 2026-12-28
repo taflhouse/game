@@ -5,6 +5,7 @@ import Data.Maybe (isNothing)
 import Miso
 import Miso.String (MisoString, ms)
 import Miso.CSS (style_)
+import Miso.Property (textProp)
 import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
@@ -14,6 +15,7 @@ import Supabase.Miso.Auth (Session(..), User(..), AppMetadata(..))
 
 import App.JSON (Profile(..), GameRow(..))
 import App.Model
+import App.PageMeta (PageMeta(..), pageMeta)
 import App.Action
 import App.Game.Model (GameProps(..), GameModel)
 import App.Game.Action (GameAction)
@@ -46,8 +48,11 @@ viewModel gameComp replayComp tutorialComp _ m =
   let zen = mViewMode m == ZenView
             && (mScreen m == ReplayScreen || mScreen m == GameScreen)
   in H.div_
-    [ HP.class_ "fixed inset-0 flex flex-col bg-background font-sans"
-    ]
+    (  [ HP.class_ "fixed inset-0 flex flex-col bg-background font-sans" ]
+    -- The public page drawn here, once the date has brought in its tips. The
+    -- title changes before the page is drawn, so e2e/prerender.mjs waits for this.
+    ++ [ textProp "data-drawn" path | mToday m /= "", Just path <- [pageMeta m >>= pmPath] ]
+    )
     [ if zen then text "" else viewNavbar m
     , H.div_
         [ HP.class_ "flex-1 overflow-y-auto overscroll-none"
