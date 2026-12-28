@@ -66,8 +66,13 @@ data Action
   | AnonAuthError MisoString
   | SignOutSuccess Value
   | CheckSession
-  | LinkExpired
+  | LinkExpired MisoString
+  | PasswordResetOpened
+  | SubmitNewPassword
+  | NewPasswordSaved Value
+  | KeepOldPassword
   | DoResendLink
+  | DoResendLinkWith Value
   | ResendLinkSent Value
   | ValidateSession Session
   | SessionRestored (Maybe Session)

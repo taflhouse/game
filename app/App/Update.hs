@@ -12,6 +12,7 @@ import Data.IORef (IORef, readIORef, writeIORef)
 import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
 import Data.Ord (Down(..))
+import qualified Data.Text as T
 import Miso hiding ((!!))
 import Miso.DSL (fromJSValUnchecked, toJSVal, asyncCallback, asyncCallback1, Function(..))
 import Miso.String (MisoString, ms, fromMisoString)
@@ -464,19 +465,46 @@ updateModel loungeChannelRef = \case
     assign (mAuth . authLoading) False
     assign (mAuth . authError) (Just (friendlyAuthError msg))
 
-  LinkExpired ->
+  LinkExpired path -> do
     modify $ \m -> m { mLinkExpired = True }
+    -- Someone who signed up from an invite still means to join that game.
+    case T.stripPrefix "/join/" (fromMisoString path) of
+      Just code | code /= "" ->
+        modify $ \m -> m { mJoinCodeInput = ms code, mDeferredMpAction = Just DeferJoin }
+      _ -> pure ()
+
+  PasswordResetOpened ->
+    modify $ \m -> m { mPasswordReset = True }
+
+  SubmitNewPassword -> do
+    pwd <- use (mAuth . authPassword)
+    assign (mAuth . authLoading) True
+    assign (mAuth . authError) Nothing
+    authRequest "updateUser" (object ["password" .= pwd]) NewPasswordSaved
+
+  NewPasswordSaved _ -> do
+    assign mAuth initAuthState
+    modify $ \m -> m { mPasswordReset = False }
+    withSink $ \sink -> sink (ShowToast "Your new password is saved.")
+
+  KeepOldPassword -> do
+    assign mAuth initAuthState
+    modify $ \m -> m { mPasswordReset = False }
 
   DoResendLink -> do
     email <- use (mAuth . authEmail)
     assign (mAuth . authLoading) True
     assign (mAuth . authError) Nothing
-    withSink $ \sink -> do
-      sent   <- successCallback sink AuthError ResendLinkSent
-      failed <- errorCallback sink AuthError
-      -- The library has no function of its own for this.
-      details <- toJSVal (object ["type" .= ("signup" :: MisoString), "email" .= email])
-      runSupabase "auth" "resend" [details] sent failed
+    m <- get
+    io $ do
+      origin <- js_getOrigin
+      pure $ DoResendLinkWith $ object $
+        [ "type" .= ("signup" :: MisoString), "email" .= email ] ++
+        [ "options" .= object ["emailRedirectTo" .= (origin <> "/join/" <> mJoinCodeInput m)]
+        | mDeferredMpAction m == Just DeferJoin, mJoinCodeInput m /= "" ]
+
+  DoResendLinkWith details ->
+    authRequest "resend" details ResendLinkSent
 
   -- Supabase gives the same answer whether or not there is such an account.
   ResendLinkSent _ -> do
@@ -587,6 +615,7 @@ updateModel loungeChannelRef = \case
       , mLocalGames      = []
       , mProfile         = Nothing
       , mNeedsUsername    = False
+      , mPasswordReset    = False
       , mProfileFailures  = 0
       , mProfileRetrying  = False
       , mProfileDropdown = False
@@ -604,8 +633,10 @@ updateModel loungeChannelRef = \case
 
   CheckSession -> do
     withSink $ \sink -> do
-      expired <- js_takeLinkExpired
-      when expired $ sink LinkExpired
+      expired <- js_takeExpiredLink
+      when (expired /= "") $ sink (LinkExpired expired)
+      reset <- js_takePasswordReset
+      when reset $ sink PasswordResetOpened
     getSession
       (maybe (SessionRestored Nothing) ValidateSession)
       (\_ -> SessionRestored Nothing)
@@ -1684,6 +1715,14 @@ isParticipant Nothing _ = False
 isParticipant (Just sess) gr =
   let uid = userId (sessionUser sess)
   in grwAttackerId gr == Just uid || grwDefenderId gr == Just uid
+
+-- | A Supabase request that the library has no function for.
+authRequest :: MisoString -> Value -> (Value -> Action) -> Effect ROOT () Model Action
+authRequest name details done = withSink $ \sink -> do
+  ok     <- successCallback sink AuthError done
+  failed <- errorCallback sink AuthError
+  arg    <- toJSVal details
+  runSupabase "auth" name [arg] ok failed
 
 -- | Messages on the sign-in and sign-up pages belong to the visit they came up in.
 clearAuthNotes :: Effect ROOT () Model Action

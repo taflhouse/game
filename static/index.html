@@ -49,6 +49,11 @@
       // knows whether to ask for a username (accountReady in index.js).
       if (/[#&]access_token=/.test(location.hash) && /[#&]type=signup\b/.test(location.hash))
         document.documentElement.classList.add('confirming');
+      // The link in the password email signs the player in to choose a new one.
+      if (/[#&]access_token=/.test(location.hash) && /[#&]type=recovery\b/.test(location.hash)) {
+        window.passwordReset = true;
+        document.documentElement.classList.add('confirming');
+      }
       // A link that is too old, or was opened before, comes back with an error.
       // The sign-up page explains that, unless this player is signed in anyway.
       if (/[?#&]error_code=otp_expired\b/.test(location.search + location.hash)) {
@@ -56,7 +61,7 @@
           try { return /^sb-.*-auth-token$/.test(k) && JSON.parse(localStorage.getItem(k)).user.is_anonymous === false; }
           catch (e) { return false; }
         });
-        window.emailLinkExpired = !signedIn;
+        if (!signedIn) window.expiredLink = location.pathname; // which may be an invite to a game
         history.replaceState(null, '', signedIn ? location.pathname : '/sign-up');
         if (!signedIn) document.documentElement.classList.add('confirming');
       }
@@ -66,7 +71,7 @@
     <script>
       if (document.documentElement.classList.contains('confirming')) {
         document.body.insertAdjacentHTML('afterbegin', '<p id="account-wait" role="status">' +
-          (window.emailLinkExpired ? 'Checking your link...' : 'Email confirmed. Setting up your account...') + '</p>');
+          (window.expiredLink || window.passwordReset ? 'Checking your link...' : 'Email confirmed. Setting up your account...') + '</p>');
         setTimeout(function() { document.documentElement.classList.remove('confirming'); }, 30000); // never stay stuck here
       }
     </script>

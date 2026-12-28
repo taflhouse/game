@@ -1,11 +1,12 @@
 {-# LANGUAGE OverloadedStrings #-}
-module App.View.Auth (viewSignIn, viewSignUp, viewUsernameGate, viewProfileFailed) where
+module App.View.Auth (viewSignIn, viewSignUp, viewNewPassword, viewUsernameGate, viewProfileFailed) where
 
 import Prelude hiding ((.))
 import Control.Category ((.))
 import Miso
 import Miso.CSS (style_)
 import Miso.Lens ((^.))
+import Miso.Property (textProp)
 import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
@@ -230,6 +231,49 @@ viewLinkExpired m =
                 , SVG.onClick GotoSignIn
                 ]
                 [ text "Sign In" ]
+            ]
+        ]
+    ]
+
+-- | Shown to a player who opened the link in the password email, which has
+-- signed them in.
+viewNewPassword :: Model -> View Model Action
+viewNewPassword m =
+  H.div_
+    [ HP.class_ "flex-1 flex items-center justify-center w-full" ]
+    [ H.div_
+        [ HP.class_ "card p-6 w-full max-w-sm"
+        , style_ [("margin-top", "4em")]
+        ]
+        [ H.h2_
+            [ HP.class_ "text-xl font-bold mb-4 text-center" ]
+            [ text "Choose a new password" ]
+        , H.form_
+            [ HP.class_ "flex flex-col gap-3"
+            , H.onSubmit SubmitNewPassword
+            ]
+            [ H.input_
+                [ HP.class_ "input w-full"
+                , HP.type_ "password"
+                , textProp "autocomplete" "new-password"
+                , HP.required_ True
+                , HP.placeholder_ "New password"
+                , H.onInput SetAuthPassword
+                ]
+            , case m ^. mAuth . authError of
+                Nothing  -> H.div_ [] []
+                Just err -> H.div_ [ HP.class_ "text-destructive text-sm" ] [ text err ]
+            , H.button_
+                (HP.class_ "btn w-full" : [ HP.disabled_ | m ^. mAuth . authLoading ])
+                [ text (if m ^. mAuth . authLoading then "Saving..." else "Save") ]
+            ]
+        , H.div_
+            [ HP.class_ "text-center mt-4 text-sm text-muted-foreground" ]
+            [ H.span_
+                [ HP.class_ "text-foreground underline cursor-pointer"
+                , SVG.onClick KeepOldPassword
+                ]
+                [ text "Keep the old one" ]
             ]
         ]
     ]

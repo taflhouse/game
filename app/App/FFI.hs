@@ -6,7 +6,8 @@ module App.FFI
   , js_playJoinSound
   , js_scrollToTop
   , js_accountReady
-  , js_takeLinkExpired
+  , js_takeExpiredLink
+  , js_takePasswordReset
   , js_reducedMotion
   , js_playWinSound
   , js_playLoseSound
@@ -111,8 +112,10 @@ foreign import javascript unsafe "if (!document.getElementById('saved-page')) do
   js_scrollToTop :: IO ()
 foreign import javascript unsafe "globalThis.accountReady()"
   js_accountReady :: IO ()
-foreign import javascript unsafe "globalThis.takeLinkExpired()"
-  js_takeLinkExpired :: IO Bool
+foreign import javascript unsafe "globalThis.takeExpiredLink()"
+  js_takeExpiredLink_raw :: IO JSVal
+foreign import javascript unsafe "globalThis.takePasswordReset()"
+  js_takePasswordReset :: IO Bool
 foreign import javascript unsafe "matchMedia('(prefers-reduced-motion: reduce)').matches"
   js_reducedMotion :: IO Bool
 foreign import javascript unsafe "globalThis.playJoinSound()"
@@ -374,8 +377,10 @@ js_scrollToTop :: IO ()
 js_scrollToTop = pure ()
 js_accountReady :: IO ()
 js_accountReady = pure ()
-js_takeLinkExpired :: IO Bool
-js_takeLinkExpired = pure False
+js_takeExpiredLink_raw :: IO JSVal
+js_takeExpiredLink_raw = toJSVal ("" :: MisoString)
+js_takePasswordReset :: IO Bool
+js_takePasswordReset = pure False
 js_reducedMotion :: IO Bool
 js_reducedMotion = pure False
 js_playJoinSound :: IO ()
@@ -544,6 +549,9 @@ js_setPageMeta title description path = do
 
 js_copyToClipboard :: MisoString -> IO ()
 js_copyToClipboard s = toJSVal s >>= js_copyToClipboard_raw
+
+js_takeExpiredLink :: IO MisoString
+js_takeExpiredLink = fromJSValUnchecked =<< js_takeExpiredLink_raw
 
 js_getOrigin :: IO MisoString
 js_getOrigin = fromJSValUnchecked =<< js_getOrigin_raw
