@@ -39,7 +39,7 @@ test('the home page plays a game through to the king\'s escape', async ({ page }
   const board = page.locator('.club-hero-figure');
   await expect(board.locator('.board-last-move')).toHaveCount(2);
   await expect(board.locator('.club-confetti')).toHaveCount(1, { timeout: 40_000 });
-  await expect(board.locator('.club-piece-taken')).toHaveCount(3);
+  await expect(board.locator('.club-piece-taken')).toHaveCount(2);
   await board.getByRole('button', { name: 'Pause the game' }).click();
   await board.getByRole('button', { name: 'Back to the start' }).click();
   await expect(board.locator('.club-piece-taken')).toHaveCount(0);

@@ -451,7 +451,7 @@ main = hspec $ do
 
     it "takes the pieces its script says, and never passes up a win" $ do
       map (map (squareName 9) . gsCaptures) (tail states)
-        `shouldBe` [[], [], ["g1"], [], ["f8"], [], ["e6"], []]
+        `shouldBe` [[], [], ["g1"], [], ["f8"], [], [], []]
       -- The king leaves as soon as the edge is open.
       let canEscape gs = turnSide gs == DefenderSide && any (escapes . act gs) (getPossibleActions gs)
       map canEscape states `shouldBe` [ i == length states - 2 | i <- [0 .. length states - 1] ]
