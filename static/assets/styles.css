@@ -7440,14 +7440,12 @@ code.hljs {
 .club-row-me { background: color-mix(in oklab, var(--primary) 10%, transparent); }
 
 /* Ruled list */
-.club-rule-list {
-  margin-top: 1rem;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.875rem;
-  line-height: 1.6;
+.club-bullets {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  line-height: 1.7;
 }
-.club-rule-list li { padding-block: 0.625rem; }
-.club-rule-list li + li { border-top: 1px solid var(--border); }
 
 /* Footer */
 .club-footer {
