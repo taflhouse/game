@@ -541,14 +541,12 @@ updateGame GameRefs{..} = \case
 
   GUndo -> do
     gm <- get
-    case gmHistory gm of
+    case undoTarget gm of
       _ | gmGameMode gm == MultiplayerMode
           && not (finished (gsResult (gmGameState gm))) -> pure ()
-      [] -> pure ()
-      _ -> do
-        let prev = last (gmHistory gm)
-            newHistory = init (gmHistory gm)
-            canBrowse = finished (gsResult (gmGameState gm))
+      Nothing -> pure ()
+      Just (newHistory, prev) -> do
+        let canBrowse = finished (gsResult (gmGameState gm))
                        || gmGameMode gm `elem` [PracticeMode, AiMode]
             fh = case gmFullHistory gm of
               Just fs -> Just fs

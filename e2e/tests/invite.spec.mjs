@@ -31,6 +31,7 @@ test('two guests meet by invite code and a move reaches the other board, then on
   await expect(guest.locator('.play-board')).toBeVisible();
   await expect(host.locator('.play-board')).toBeVisible();
 
+  const before = await host.locator('.play-board').boundingBox();
   await clickSquare(host, 'd9');
   await clickSquare(host, 'c9');
   await expect(guest.getByText('1. A d9-c9')).toBeVisible();
@@ -38,6 +39,8 @@ test('two guests meet by invite code and a move reaches the other board, then on
   await clickSquare(guest, 'e7');
   await clickSquare(guest, 'g7');
   await expect(host.getByText('2. D e7-g7')).toBeVisible();
+  await expect(host.getByText('vs Guest')).toBeVisible();
+  expect(await host.locator('.play-board').boundingBox(), 'the board stays put').toEqual(before);
 
   // The winner gets confetti, for a few seconds.
   await host.getByRole('button', { name: 'Resign', exact: true }).click();

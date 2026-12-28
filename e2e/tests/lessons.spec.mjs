@@ -110,3 +110,13 @@ test('the whole edge is marked where the king escapes in Tablut', async ({ page 
   }
   await expect(page.locator('.tutorial-glow')).toHaveCount(32);
 });
+
+test('Next stays in the same place from step to step', async ({ page }) => {
+  await page.goto('/learn/beginner/board-and-pieces');
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeDisabled();
+  const { x } = await next.boundingBox();
+  await next.click();
+  await expect(page.getByText('Step 2 of 4')).toBeVisible();
+  expect((await next.boundingBox()).x).toBe(x);
+});

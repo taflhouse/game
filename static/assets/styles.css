@@ -7628,6 +7628,23 @@ code.hljs {
   .club-lesson-board { grid-area: board; width: 100%; }
   .club-lesson-body { grid-area: body; }
 }
+.club-game-head, .club-game-board, .club-game-body { width: 100%; }
+@media (min-width: 56rem) {
+  .club-game {
+    display: grid;
+    grid-template-columns: minmax(0, min(50rem, max(24rem, 100svh - 9rem))) minmax(18rem, 24rem);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "board head" "board body";
+    justify-content: center;
+    column-gap: 2.5rem;
+  }
+  .club-game-head { grid-area: head; }
+  .club-game-head > * { margin-top: 0 !important; }
+  .club-game-body { grid-area: body; }
+  .club-game-board { grid-area: board; }
+  .club-game #board-row { width: 100%; margin-top: 0 !important; }
+  .club-game .play-board { width: 100% !important; }
+}
 .club-lesson-group { margin-top: 2.5rem; }
 .club-lesson-group .club-list { margin-top: 1rem; }
 .club-lesson-count { margin-top: 1rem; }

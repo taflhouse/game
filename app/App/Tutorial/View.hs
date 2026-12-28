@@ -319,14 +319,13 @@ viewInstructionCard lesson step m =
             [ HP.class_ "flex items-center justify-between mt-4" ]
             [ H.div_
                 [ HP.class_ "flex gap-2" ]
-                [ if tmStepIndex m > 0
-                    then H.button_
-                      [ HP.class_ "btn btn-outline btn-sm text-foreground"
-                      , style_ [("touch-action", "manipulation")]
-                      , SVG.onClick TBackStep
-                      ]
-                      [ text "Back" ]
-                    else text ""
+                [ -- Always there, so that Next stays where it was last clicked.
+                  H.button_
+                    ([ HP.class_ "btn btn-outline btn-sm text-foreground"
+                     , style_ [("touch-action", "manipulation")]
+                     , SVG.onClick TBackStep
+                     ] ++ [ HP.disabled_ | tmStepIndex m == 0 ])
+                    [ text "Back" ]
                 , if isInfoStep || lessonAlreadyDone
                     then H.button_
                       [ HP.class_ "btn btn-sm bg-primary text-primary-foreground"

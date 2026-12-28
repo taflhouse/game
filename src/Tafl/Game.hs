@@ -4,6 +4,7 @@ module Tafl.Game
   , isGameOver
   , initialState
   , initialStateFor
+  , stepBack
     -- * Re-exports from Game.State
   , module Tafl.Game.State
   ) where
@@ -18,6 +19,15 @@ import Tafl.Game.Capture (checkCaptures)
 import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Surround (didAttackersSurroundDefenders)
 import Tafl.Game.Symmetry (addBoardToHistory, checkRepetition)
+
+-- | Take back moves until it is a person's turn. Given the side the computer
+-- plays, if any, and the earlier states of the game, oldest first. Nothing
+-- when no person has had a turn yet.
+stepBack :: Maybe Side -> [GameState] -> Maybe ([GameState], GameState)
+stepBack computer earlier =
+  case dropWhile ((== computer) . Just . turnSide) (reverse earlier) of
+    []          -> Nothing
+    prev : rest -> Just (reverse rest, prev)
 
 -- | The start of a new game on a given board.
 initialState :: BoardVariant -> GameState

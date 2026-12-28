@@ -16,7 +16,7 @@ import Data.Text (Text)
 import Tafl.Board
 import Tafl.AI (AiConfig(..), bestMove)
 import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, currentRulesVersion, rulesFor)
-import Tafl.Game (act, initialState, initialStateFor, GameState(..), GameResult(..))
+import Tafl.Game (act, initialState, initialStateFor, stepBack, GameState(..), GameResult(..))
 import Tafl.Game.Fort (kingEscapedThroughFort)
 import Tafl.Game.Move (getPossibleActions, getPossibleMovesFrom, isActionPossible)
 import Tafl.Game.State (turnSide)
@@ -201,6 +201,20 @@ main = hspec $ do
 
     it "undo all moves" $
       checkInvariant (undo . undo . undo . undo . undo $ applyNMoves 5 m0)
+
+    it "undo against the computer always gives the person the turn" $ do
+      let states n = simHistory (applyNMoves n m0)
+          turnsAfter computer n = fmap (\(before, s) -> (length before, turnSide s)) (stepBack (Just computer) (states n))
+      -- The person attacks: one click takes back the reply and their own move.
+      turnsAfter DefenderSide 4 `shouldBe` Just (2, AttackerSide)
+      -- The computer has yet to reply, so only the person's move goes.
+      turnsAfter DefenderSide 3 `shouldBe` Just (2, AttackerSide)
+      turnsAfter AttackerSide 5 `shouldBe` Just (3, DefenderSide)
+      -- The computer opened, and there is no move of the person's to take back.
+      turnsAfter AttackerSide 1 `shouldBe` Nothing
+
+    it "undo without a computer takes back one move" $
+      fmap (length . fst) (stepBack Nothing (simHistory (applyNMoves 3 m0))) `shouldBe` Just 2
 
     it "undo on empty history" $
       checkInvariant (undo m0)

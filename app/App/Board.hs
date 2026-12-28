@@ -371,7 +371,8 @@ viewClocks n lSide lName lMs lActive rSide rName rMs rActive tc mDeadline =
               NoTimeControl -> ""
         in H.div_
           [ HP.class_ ("flex justify-between items-center flex-1 text-sm font-mono" <> activeCls <> lowCls)
-          , style_ [("padding", "0.5em 0.75em")]
+          -- min-width lets a long name shorten rather than push the time out.
+          , style_ [("padding", "0.5em 0.75em"), ("min-width", "0"), ("gap", "0.75em")]
           ]
           [ H.span_ [ HP.class_ "flex items-center gap-1.5"
                      , style_ [("overflow", "hidden"), ("min-width", "0")]

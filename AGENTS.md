@@ -38,7 +38,7 @@ npm run prerender      # save the public pages as HTML, after each build
 npm test               # serves public/ itself, on :8090
 ```
 
-Each run signs in three guests, and local Supabase allows 30 an hour (`anonymous_users`).
+Each run signs in five guests, and local Supabase allows 30 an hour (`anonymous_users`).
 
 ## Architecture
 

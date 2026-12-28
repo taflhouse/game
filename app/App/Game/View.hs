@@ -142,7 +142,6 @@ viewGame props gm
         showClocks = not zen && gmTimeControl gm /= NoTimeControl && gmGameMode gm == MultiplayerMode
         showBanner = not zen && not showClocks && gmGameMode gm == MultiplayerMode
                   && isJust (gmPlayerSide gm) && isJust (gmOpponentName gm)
-                  && null (gmHistory gm)
         n = boardSize (gsBoard (gmGameState gm))
         myName = case gpGuestName props of
           Just gn -> gn
@@ -174,15 +173,21 @@ viewGame props gm
     -- Built by concatenation rather than a fixed list of `if zen then text ""`
     -- placeholders, so zen renders the three nodes it actually needs instead of
     -- sixteen mostly-empty ones.
-    in H.div_ [HP.class_ "w-full flex flex-col items-center"]
+    --
+    -- "club-game" puts the head and body beside the board on a wide window, so
+    -- the whole board and the turn message fit without scrolling.
+    in H.div_ [HP.class_ (if zen || gmIsFullscreen gm then "w-full" else "w-full club-game")]
+      [ H.div_ [HP.class_ "club-game-head flex flex-col items-center"]
       (  [ viewZenBackdrop | zen ]
       ++ [ viewTournamentBadge gm n | not zen ]
       ++ [ if showClocks
              then viewClocks n leftSide leftName leftMs leftActive rightSide rightName rightMs rightActive (gmTimeControl gm) (gmMoveDeadline gm)
              else viewOpponentBanner n (fromMaybe "Opponent" (gmOpponentName gm))
          | showClocks || showBanner ]
-      ++ [ boardRow ]
-      ++ (if zen then [] else
+      )
+      , H.div_ [HP.class_ "club-game-board flex flex-col items-center"] [ boardRow ]
+      , H.div_ [HP.class_ "club-game-body flex flex-col items-center"]
+      (  (if zen then [] else
            [ if gmGameMode gm == MultiplayerMode && gmPlayerSide gm == Nothing
                then viewSpectatorBadge n (gmSpectatorCount gm) (not (null (gmArrows gm)))
                else text ""
@@ -203,6 +208,7 @@ viewGame props gm
            , viewVideoPiP gm
            ])
       )
+      ]
 
 -- | Board panel with container
 viewBoardPanel :: GameModel -> View GameModel GameAction
@@ -289,8 +295,8 @@ displayedGameState gm = case gmBrowseIndex gm of
                 then allStates !! i
                 else gmGameState gm
 
--- | Brief "vs Opponent" banner shown above the board before the first move,
--- occupying the same slot as the clocks.  Disappears once move history exists.
+-- | "vs Opponent" banner in the clocks' place, for a game without clocks. It
+-- stays up all game: taking it away would move the board under the players.
 viewOpponentBanner :: Int -> MisoString -> View GameModel GameAction
 viewOpponentBanner n oppName =
   H.div_
@@ -596,6 +602,7 @@ viewMoveHistory gm
                    ++ [ ctrlBtn GUndo "Undo"
                       | gmGameMode gm /= MultiplayerMode
                         || finished (gsResult (gmGameState gm))
+                      , isJust (undoTarget gm)
                       ]
                    )
                ]

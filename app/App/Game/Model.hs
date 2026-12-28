@@ -1,5 +1,6 @@
 module App.Game.Model
   ( GameModel(..)
+  , undoTarget
   , GameProps(..)
   , GameRefs(..)
   , VoiceState(..)
@@ -15,7 +16,7 @@ import Supabase.Miso.Realtime (Channel)
 
 import Tafl.Board (Coords, Side(..), MoveAction, Piece(..))
 import Tafl.Rules (BoardVariant(..))
-import Tafl.Game (initialState)
+import Tafl.Game (initialState, stepBack)
 import Tafl.Game.State (GameState)
 
 import App.JSON (Profile, ChatMessage)
@@ -215,3 +216,10 @@ initialGameModel = GameModel
   , gmTournamentId   = Nothing
   , gmTournamentName = Nothing
   }
+
+-- | Where Undo goes: the states before it, and the state itself. Against the
+-- computer that is the player's own last turn, since the computer only moves
+-- in answer to a move.
+undoTarget :: GameModel -> Maybe ([GameState], GameState)
+undoTarget gm = stepBack computer (gmHistory gm)
+  where computer = if gmGameMode gm == AiMode then Just (gmAiSide gm) else Nothing
