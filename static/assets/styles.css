@@ -7938,6 +7938,21 @@ code.hljs {
 }
 .dark .brand-mark-king { fill: #d2a659; }
 
+/* Covers the page while a newly confirmed account is set up. */
+#account-wait { display: none; }
+.confirming #account-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--foreground);
+  background: var(--background);
+}
+.confirming body > div { visibility: hidden; }
+
 /* A saved page stands in for the app until the app has drawn it. */
 body:has(> #saved-page) > div:not(#saved-page) { display: none; }
 #saved-page button[aria-busy=true] { cursor: progress; animation: saved-press 1s ease-in-out infinite alternate; }

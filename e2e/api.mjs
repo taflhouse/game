@@ -26,6 +26,7 @@ export async function apiFor(player) {
   const token = data.access_token;
   return {
     id: player.id,
+    session: data,
     insert: (table, row) => request(token, 'POST', `/rest/v1/${table}`, row),
     update: (table, id, changes) => request(token, 'PATCH', `/rest/v1/${table}?id=eq.${id}`, changes),
     rpc: (name, args) => request(token, 'POST', `/rest/v1/rpc/${name}`, args),

@@ -80,6 +80,12 @@ globalThis.setPageMeta = (title, description, path) => {
   return true;
 };
 
+// The app knows who is signed in and whether they have a username. Uncover it
+// once it has drawn that (see "confirming" in index.html).
+globalThis.accountReady = function() {
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('confirming')));
+};
+
 // Public pages arrive as saved HTML, shown until the app has drawn the same
 // page (see e2e/prerender.mjs).
 let dropping = false;

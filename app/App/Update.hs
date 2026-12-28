@@ -619,7 +619,7 @@ updateModel loungeChannelRef = \case
         | otherwise -> do
             loadPastGames
             loadProfile sess
-      Nothing -> pure ()
+      Nothing -> io_ js_accountReady
     -- Restore "Ready" toggle and preferences from localStorage
     when (mSess /= Nothing) $
       withSink $ \sink -> do
@@ -723,7 +723,8 @@ updateModel loungeChannelRef = \case
     assign (mAuth . authError) (Just (friendlyProfileError msg))
     assign (mAuth . authLoading) False
 
-  ProfileLoaded val ->
+  ProfileLoaded val -> do
+    io_ js_accountReady
     case fromJSON val of
       Success profiles -> case (profiles :: [Profile]) of
         (p:_) -> do
@@ -734,7 +735,8 @@ updateModel loungeChannelRef = \case
         []    -> modify $ \m -> m { mNeedsUsername = True }
       Error _ -> modify $ \m -> m { mNeedsUsername = True }
 
-  ProfileLoadError _ ->
+  ProfileLoadError _ -> do
+    io_ js_accountReady
     modify $ \m -> m { mNeedsUsername = True }
 
   ToggleProfileDropdown ->
