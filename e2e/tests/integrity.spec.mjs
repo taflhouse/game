@@ -177,7 +177,136 @@ test('a rematch needs the other player\'s offer, and keeps the terms', async ({ 
   expect((await read(next.id)).move_deadline.getTime(), 'a full day for the first move').toBeGreaterThan(Date.now() + (day - 60) * 1000);
 });
 
-test('a rated game changes both ratings', async ({ newVisitor, db, cleanup }) => {
+test('two endings sent at once leave one result, rated once', async ({ table, db }) => {
+  const { attacker, defender, game, read } = table;
+  const count = 20;
+  for (let i = 0; i < count; i++) {
+    const id = await game();
+    const endings = [
+      attacker.update('games', id, { status: 'finished', winner: 'defender', result_desc: 'attacker resigned' }),
+      defender.update('games', id, { status: 'finished', winner: 'attacker', result_desc: 'defender resigned' }),
+    ];
+    for (const { ok } of await Promise.all(endings)) expect(ok, 'the later one is ignored').toBe(true);
+    const { winner, result_desc: result } = await read(id);
+    expect(result).toBe(winner === 'attacker' ? 'defender resigned' : 'attacker resigned');
+    const { rows } = await db.query('SELECT played_side, score FROM rating_history WHERE game_id = $1', [id]);
+    expect(Object.fromEntries(rows.map((r) => [r.played_side, r.score])))
+      .toEqual({ attacker: winner === 'attacker' ? 1 : 0, defender: winner === 'defender' ? 1 : 0 });
+    expect(rows).toHaveLength(2);
+  }
+  // Games that end together must not overwrite each other's ratings.
+  const ids = [];
+  for (let i = 0; i < count; i++) ids.push(await game());
+  await Promise.all(ids.map((id, i) => i % 2
+    ? attacker.update('games', id, { status: 'finished', winner: 'defender', result_desc: 'attacker resigned' })
+    : defender.update('games', id, { status: 'finished', winner: 'attacker', result_desc: 'defender resigned' })));
+  for (const { id } of [attacker, defender]) {
+    const { rows } = await db.query('SELECT rating_before, rating_after FROM rating_history WHERE user_id = $1', [id]);
+    const { rows: [profile] } = await db.query('SELECT rating, games_rated FROM profiles WHERE id = $1', [id]);
+    expect(profile.games_rated).toBe(2 * count);
+    expect(rows).toHaveLength(2 * count);
+    // Each game starts from the rating that another one left.
+    expect(rows.map((r) => r.rating_before).sort()).toEqual(
+      [1500, ...rows.map((r) => r.rating_after).filter((x) => x !== profile.rating)].sort());
+  }
+});
+
+test('games that the server ends get the right winner and are rated', async ({ table, db }) => {
+  const { attacker, defender, game, read } = table;
+  const rated = async (id) =>
+    (await db.query('SELECT 1 FROM rating_history WHERE game_id = $1', [id])).rowCount;
+  const past = new Date(Date.now() - 3600e3);
+
+  const blitz = await game({
+    time_control: 'blitz', attacker_time_remaining_ms: 5000, defender_time_remaining_ms: 60000, last_move_at: past,
+  });
+  const daily = await game({
+    time_control: 'daily', time_per_move_seconds: 60, move_deadline: past, last_move_at: past, current_turn: 'defender',
+  });
+  await db.query('SELECT check_game_timeouts()');
+  expect(await read(blitz)).toMatchObject({ status: 'finished', winner: 'defender', result_desc: 'Attacker lost on time' });
+  expect(await read(daily)).toMatchObject({ status: 'finished', winner: 'attacker', result_desc: 'Defender lost on time' });
+
+  const { rows: [{ id: tournament }] } = await db.query(
+    `INSERT INTO tournaments (organizer_id, organizer_name, name, format, variant, status, current_round, forfeit_timeout_minutes)
+     VALUES ($1, 'e2e', 'e2e', 'swiss', 'tablut', 'active', 1, 30) RETURNING id`, [attacker.id]);
+  try {
+    const pair = async (row) => {
+      const { rows: [{ id: pairing }] } = await db.query(
+        `INSERT INTO tournament_pairings (tournament_id, round_number, player_1_id, player_2_id, player_1_side)
+         VALUES ($1, 1, $2, $3, 'attacker') RETURNING id`, [tournament, attacker.id, defender.id]);
+      const id = await game({ tournament_id: tournament, tournament_pairing_id: pairing, ...row });
+      await db.query('UPDATE tournament_pairings SET game_id = $1 WHERE id = $2', [id, pairing]);
+      return { id, result: async () => (await db.query('SELECT result, winner_id FROM tournament_pairings WHERE id = $1', [pairing])).rows[0] };
+    };
+    for (const { id } of [attacker, defender]) {
+      await db.query("INSERT INTO tournament_players (tournament_id, player_id, player_name) VALUES ($1, $2, 'e2e')", [tournament, id]);
+    }
+    const idle = await pair({ last_move_at: past });
+    const left = await pair();
+    await db.query('SELECT check_tournament_forfeits()');
+    expect(await read(idle.id)).toMatchObject({ status: 'finished', winner: 'defender' });
+    expect(await idle.result()).toEqual({ result: 'forfeit_1', winner_id: defender.id });
+    expect(await read(left.id)).toMatchObject({ status: 'active' });
+
+    expect((await defender.rpc('leave_tournament', { p_tournament_id: tournament })).ok).toBe(true);
+    expect(await read(left.id)).toMatchObject({ status: 'finished', winner: 'attacker', result_desc: 'Forfeit (withdrew from tournament)' });
+    expect(await left.result()).toEqual({ result: 'forfeit_2', winner_id: attacker.id });
+    for (const id of [blitz, daily, idle.id, left.id]) expect(await rated(id)).toBe(2);
+  } finally {
+    await db.query('UPDATE games SET tournament_id = NULL, tournament_pairing_id = NULL WHERE tournament_id = $1', [tournament]);
+    await db.query('DELETE FROM tournaments WHERE id = $1', [tournament]);
+  }
+});
+
+/** Glicko-2 for one game, finding the volatility in a simpler, slower way. */
+function glicko2([rating, rd, vol, oppRating, oppRd, score]) {
+  const scale = 173.7178, tau = 0.5;
+  const mu = (rating - 1500) / scale, phi = rd / scale, phiJ = oppRd / scale;
+  const g = 1 / Math.sqrt(1 + 3 * phiJ ** 2 / Math.PI ** 2);
+  const e = 1 / (1 + Math.exp(-g * (mu - (oppRating - 1500) / scale)));
+  const v = 1 / (g * g * e * (1 - e));
+  const d2 = (v * g * (score - e)) ** 2;
+  const a = Math.log(vol * vol);
+  const f = (x) => Math.exp(x) * (d2 - phi ** 2 - v - Math.exp(x)) / (2 * (phi ** 2 + v + Math.exp(x)) ** 2) - (x - a) / tau ** 2;
+  // After a big upset f has a second, absurd root. The right one is near a.
+  let low = a, high = a;
+  while (f(low) < 0) low -= 0.01;
+  while (f(high) > 0) high += 0.01;
+  for (let i = 0; i < 100; i++) {
+    const mid = (low + high) / 2;
+    if (f(mid) > 0) low = mid; else high = mid;
+  }
+  const newVol = Math.exp(low / 2);
+  const newPhi = 1 / Math.sqrt(1 / (phi ** 2 + newVol ** 2) + 1 / v);
+  return { rating: (mu + newPhi ** 2 * g * (score - e)) * scale + 1500, rd: newPhi * scale, vol: newVol };
+}
+
+test('ratings are right for any two players', async ({ db }) => {
+  // The same cases every run, so that a failure can be repeated.
+  let seed = 1;
+  const random = (low, high) => {
+    seed = (seed * 48271) % 2147483647;
+    return low + (high - low) * (seed / 2147483647);
+  };
+  const cases = Array.from({ length: 5000 }, (_, i) => [
+    random(100, 3500), random(25, 350), random(0.03, 0.12), random(100, 3500), random(25, 350), (i % 3) / 2]);
+  await db.query("SET statement_timeout = '20s'"); // a search that never ends should fail here
+  const { rows } = await db.query(
+    `SELECT new.* FROM unnest($1::float8[], $2::float8[], $3::float8[], $4::float8[], $5::float8[], $6::float8[])
+       WITH ORDINALITY AS t(r, rd, vol, opp, opp_rd, score, i), glicko2_update(r, t.rd, t.vol, opp, opp_rd, score) new
+     ORDER BY i`, [0, 1, 2, 3, 4, 5].map((column) => cases.map((c) => c[column])));
+  expect(rows).toHaveLength(cases.length);
+  const wrong = cases.filter((c, i) => {
+    const [got, want, score] = [rows[i], glicko2(c), c[5]];
+    const moved = got.rating - c[0];
+    return !(Math.abs(got.rating - want.rating) < 0.01 && Math.abs(got.rd - want.rd) < 0.01
+      && Math.abs(got.vol - want.vol) < 1e-5 && got.rd > 0 && (score === 1 ? moved > 0 : score === 0 ? moved < 0 : true));
+  });
+  expect(wrong.slice(0, 3), `${wrong.length} wrong`).toEqual([]);
+});
+
+test('a rated win on the board changes both ratings', async ({ newVisitor, db, cleanup }) => {
   const [host, guest] = [await newVisitor(), await newVisitor()];
   const [a, d] = [await createPlayer(db), await createPlayer(db)];
   cleanup.push(a.id, d.id);
@@ -201,15 +330,17 @@ test('a rated game changes both ratings', async ({ newVisitor, db, cleanup }) =>
   await expect(guest.locator('.play-board')).toBeVisible();
   await expect(host.locator('.play-board')).toBeVisible();
 
-  for (const [page, from, to] of [[host, 'd9', 'c9'], [guest, 'e7', 'g7'], [host, 'f9', 'g9'], [guest, 'e3', 'g3']]) {
+  for (const [page, from, to] of [
+    [host, 'd9', 'c9'], [guest, 'e4', 'g4'], [host, 'f9', 'g9'], [guest, 'e5', 'e4'],
+    [host, 'g9', 'g8'], [guest, 'e4', 'c4'], [host, 'c9', 'c8'], [guest, 'c4', 'c1'], // the king is out
+  ]) {
     await clickSquare(page, from);
     await clickSquare(page, to);
     await expect((page === host ? guest : host).getByText(`${from}-${to}`)).toBeVisible();
   }
-  await guest.getByRole('button', { name: 'Resign', exact: true }).click();
-  await expect(host.getByText('Attackers Win!')).toBeVisible();
+  for (const page of [host, guest]) await expect(page.getByText('Defenders Win!')).toBeVisible();
   await expect.poll(async () => {
     const { rows } = await db.query('SELECT id, rating, games_rated FROM profiles WHERE id = ANY($1)', [[a.id, d.id]]);
     return [a, d].map(({ id }) => rows.find((r) => r.id === id)).map((r) => [Math.round(r.rating), r.games_rated]);
-  }).toEqual([[1662, 1], [1338, 1]]);
+  }).toEqual([[1338, 1], [1662, 1]]);
 });
