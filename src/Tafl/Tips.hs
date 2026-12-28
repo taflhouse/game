@@ -210,7 +210,7 @@ allTips =
       , tipDefenders = ["b5", "e6"]
       , tipKing = "d3"
       , tipLine = [ ("a2", "d2", "Three attackers and the empty throne hold every side of the king.") ]
-      , tipQuestion = "The lesson for defenders"
+      , tipQuestion = "When defenders can relax"
       , tipAnswer = "Resting beside the throne is safe while a defender holds one side. In the open, two attackers are enough to capture the king."
       , tipClaim = WinsNow
       }

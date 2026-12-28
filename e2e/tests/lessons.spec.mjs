@@ -24,7 +24,7 @@ async function finish(page, lesson) {
   const [size, ...left] = lessons[lesson];
   await page.goto(`/learn/${lesson}`);
   await expect(page.locator('#saved-page')).toHaveCount(0);
-  const done = page.getByText(/^(Lesson|Tablut|Brandubh|Copenhagen) Complete!$/);
+  const done = page.getByText(/^(Part|Tablut|Brandubh|Copenhagen) complete!$/);
   const next = page.getByRole('button', { name: 'Next', exact: true });
   const squares = page.locator('svg rect[fill=transparent]');
   const click = (square) => squares.nth((size - Number(square.slice(1))) * size + square.charCodeAt(0) - 97).click();
@@ -56,6 +56,57 @@ test('the last lesson of a tutorial leads to a game on its board', async ({ page
 
 test('the other tutorials point newcomers to Tablut', async ({ page }) => {
   await page.goto('/learn/brandubh/brandubh-escape');
-  await page.getByRole('link', { name: 'Start with the Tablut lessons' }).click();
+  await page.getByRole('link', { name: 'Start with the Tablut tutorial' }).click();
   await expect(page).toHaveURL('/learn/beginner/board-and-pieces');
+});
+
+for (const [width, height] of [[1190, 694], [1920, 1080], [1024, 768], [820, 1180], [390, 844], [375, 667]]) {
+  test(`board and text fit a ${width}x${height} window without scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const lesson of ['beginner/board-and-pieces', 'brandubh/brandubh-escape', 'copenhagen/copenhagen-escape']) {
+      await page.goto(`/learn/${lesson}`);
+      await expect(page.locator('#saved-page')).toHaveCount(0);
+      await expect(page.locator('.play-board'), lesson).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.club-lesson-body .card p').first(), lesson).toBeInViewport({ ratio: 1 });
+      // On the smallest phones the button is just below. A smaller board would be hard to tap.
+      if (height > 667) await expect(page.getByRole('button', { name: 'Next', exact: true }), lesson).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test('the lesson list shows a newcomer where to start, then what is next', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.locator('#saved-page')).toHaveCount(0);
+  const next = page.locator('.club-lesson-next');
+  await expect(next).toHaveCount(1);
+  await expect(next).toContainText('The Board and Pieces');
+  await expect(next).toContainText('Start here');
+  await expect(page.locator('.club-lesson-game .club-board')).toHaveCount(3);
+  await finish(page, 'beginner/board-and-pieces');
+  await page.goto('/learn');
+  await expect(next).toContainText('How Pieces Move');
+  await expect(next).toContainText('Up next');
+});
+
+test('the list of steps marks the step on the board', async ({ page }) => {
+  await page.goto('/learn/beginner/board-and-pieces');
+  await expect(page.locator('#saved-page')).toHaveCount(0);
+  await page.getByText('See every step').click();
+  const current = page.locator('.club-lesson-text li[aria-current=step]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText('Tafl is a family');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText('Sixteen attackers');
+  await expect(current).toBeVisible(); // the list stays open
+});
+
+test('the whole edge is marked where the king escapes in Tablut', async ({ page }) => {
+  await page.goto('/learn/beginner/board-and-pieces');
+  await expect(page.locator('#saved-page')).toHaveCount(0);
+  for (const step of [2, 3, 4]) {
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.getByText(`Step ${step} of 4`)).toBeVisible();
+  }
+  await expect(page.locator('.tutorial-glow')).toHaveCount(32);
 });

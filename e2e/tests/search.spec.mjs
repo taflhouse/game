@@ -54,7 +54,7 @@ test.describe('without scripts', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tablut');
     await expect(page.getByRole('heading', { name: 'Capturing the king' })).toBeVisible();
     await page.getByRole('link', { name: 'History', exact: true }).first().click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The history of Hnefatafl');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The history of tafl');
     await page.context().close();
   });
 });
@@ -66,7 +66,7 @@ test('links change the page without a reload, and open new tabs', async ({ page,
   await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');
   await expect(page).toHaveURL('/learn');
   await page.getByRole('link', { name: /How Pieces Move/ }).click();
-  await expect(page).toHaveTitle('How Pieces Move: Tablut lesson | Taflhouse');
+  await expect(page).toHaveTitle('How Pieces Move: Tablut tutorial | Taflhouse');
   expect(await page.evaluate(() => globalThis.stillHere)).toBe(true);
   await page.goBack();
   await expect(page).toHaveTitle('Learn to play Hnefatafl | Taflhouse');

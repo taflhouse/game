@@ -113,7 +113,7 @@ viewSignUp m =
             [ text "Sign Up" ]
         , H.div_
             [ HP.class_ "text-sm text-muted-foreground" ]
-            [ H.p_ [] [ text "Guests can play and follow every lesson. An account adds:" ]
+            [ H.p_ [] [ text "Guests can play and follow every tutorial. An account adds:" ]
             , H.ul_
                 [ HP.class_ "club-bullets" ]
                 [ H.li_ [] [ text "A rating and a public profile" ]

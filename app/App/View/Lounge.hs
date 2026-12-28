@@ -159,7 +159,7 @@ viewStudy demo t =
     , H.div_
         [ HP.class_ "club-more" ]
         [ navLink "More tips" GotoTips
-        , navLink "Start the lessons" GotoLearn
+        , navLink "Start the tutorial" GotoLearn
         ]
     ]
 

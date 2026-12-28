@@ -277,7 +277,7 @@ boardBase prefix n cornerWidth =
 -- | A dashed green outline marking a square, given its centre.
 squareOutline :: (Double, Double) -> View model action
 squareOutline (x, y) =
-  SVG.rect_ [ SP.x_ (fmt (x - 18)), SP.y_ (fmt (y - 18)), HP.width_ "36", HP.height_ "36"
+  SVG.rect_ [ HP.class_ "board-marked", SP.x_ (fmt (x - 18)), SP.y_ (fmt (y - 18)), HP.width_ "36", HP.height_ "36"
             , SP.fill_ "#1f5c45", SP.fillOpacity_ ".16", SP.stroke_ "#1f5c45", SP.strokeOpacity_ ".55"
             , SP.strokeDasharray_ "3 3" ]
 

@@ -15,6 +15,7 @@ module Tafl.Lessons
   , tutorialLessons
   , lookupLesson
   , nextLesson
+  , escapeSquares
   ) where
 
 import Data.Maybe (listToMaybe)
@@ -151,9 +152,21 @@ move :: On -> Side -> Text -> (Text, Text) -> Maybe (Text, Text) -> Text -> Tuto
 move b side txt (x, y) reply hint = (say b side txt [x] [y])
   { tsKind = MoveStep (mv b x y) (uncurry (mv b) <$> reply), tsHint = Just hint }
 
--- | A move to find.
+-- | A move to find. The pieces to capture are marked.
 find :: On -> Side -> Text -> Goal -> Text -> TutorialStep
-find b side txt goal hint = (say b side txt [] []) { tsKind = ChallengeStep goal, tsHint = Just hint }
+find b side txt goal hint = (say b side txt [] [])
+  { tsKind = ChallengeStep goal, tsHint = Just hint
+  , tsPulse = case goal of { Takes squares -> squares; _ -> [] } }
+
+-- | Marks the pieces a step talks about. In a step with a move to find, mark
+-- pieces only: a marked empty square looks like the place to go.
+marking :: On -> [Text] -> TutorialStep -> TutorialStep
+marking b squares s = s { tsPulse = map (sq b) squares }
+
+-- | Marks the whole edge of the board.
+edge :: On -> TutorialStep -> TutorialStep
+edge (On _ n) s = s
+  { tsGlow = [ Coords r k | r <- [0 .. n - 1], k <- [0 .. n - 1], r `elem` [0, n - 1] || k `elem` [0, n - 1] ] }
 
 -- | Adds a second line of text.
 more :: TutorialStep -> Text -> TutorialStep
@@ -163,17 +176,21 @@ more s txt = s { tsDetail = Just txt }
 at :: GameState -> TutorialStep -> TutorialStep
 at gs s = s { tsPosition = Just gs }
 
--- | The squares where the king escapes and that are free at the start.
+-- | Marks every square where the king escapes.
 escapes :: On -> [Text] -> TutorialStep -> TutorialStep
-escapes b@(On v n) pulse s = s
-  { tsPulse = map (sq b) pulse
-  , tsGlow = [ c | r <- [0 .. n - 1], k <- [0 .. n - 1], let c = Coords r k, isEscape r k
-                 , pieceAt (gsBoard (initialState v)) c == Empty ] }
+escapes b@(On v _) pulse s = s { tsPulse = map (sq b) pulse, tsGlow = escapeSquares v }
+
+-- | Every square where the king escapes, even if a piece stands there at the start.
+escapeSquares :: BoardVariant -> [Coords]
+escapeSquares v =
+  [ c | r <- [0 .. n - 1], k <- [0 .. n - 1], let c = Coords r k
+      , if edgeEscape rules then nearEnd 1 r || nearEnd 1 k else nearEnd width r && nearEnd width k ]
   where
-    rules = gsRules (initialState v)
-    ends i = i == 0 || i == n - 1
-    isEscape r k | edgeEscape rules = ends r || ends k
-                 | otherwise = cornerBaseWidth rules > 0 && ends r && ends k
+    start = initialState v
+    rules = gsRules start
+    width = cornerBaseWidth rules
+    n = boardSize (gsBoard start)
+    nearEnd w i = i < w || i >= n - w
 
 -- | Points out every piece of one kind in the opening position.
 showing :: On -> [Piece] -> TutorialStep -> TutorialStep
@@ -193,8 +210,8 @@ tablutLessons =
       , tlDescription = "Meet both sides and learn how each one wins."
       , tlStart = opening t
       , tlSteps =
-          [ say t a "Tablut is a board game of the S\xE1mi people, played on a 9\xD7\&9 grid." [] []
-              `more` "Carl Linnaeus wrote down the rules in 1732."
+          [ say t a "Tafl is a family of old board games about a king's escape. You'll learn on Tablut, the 9\xD7\&9 version." [] []
+              `more` "Pieces move and capture the same way in the others."
           , showing t [Attacker] (say t a "Sixteen attackers start near the edges and move first." [] []
               `more` "Capturing the king wins them the game.")
           , showing t [Defender, King] (say t d "Eight defenders protect the king, marked with gold on his throne." [] [])
@@ -207,7 +224,8 @@ tablutLessons =
       , tlDescription = "Slide along rows and columns, then cross the throne."
       , tlStart = position t d ["f1", "f9", "a3", "i3"] ["b8"] "f3"
       , tlSteps =
-          [ say t d "Every piece moves any distance along a row or column." ["b8"] []
+          [ say t d "Every piece moves any distance along a row or column." ["b8"]
+              ["a8", "c8", "d8", "e8", "f8", "g8", "h8", "i8", "b9", "b7", "b6", "b5", "b4", "b3", "b2", "b1"]
               `more` "Pieces can't jump or move diagonally."
           , move t d "Move the defender down to the green square." ("b8", "b5") Nothing
               "Click the defender, then the green square below it."
@@ -224,13 +242,13 @@ tablutLessons =
       , tlDescription = "Bring the king to the edge of the board and win."
       , tlStart = position t d ["c6", "f8", "f2"] ["e6", "d4"] "f6"
       , tlSteps =
-          [ say t d "The defenders win as soon as their king stops on an edge square." ["f6"] []
+          [ escapes t ["f6"] (say t d "The defenders win as soon as their king stops on an edge square." [] [])
               `more` "Corners are ordinary squares in Tablut."
           , move t d "Nothing stands between the king and the right edge. Take him there." ("f6", "i6") Nothing
               "Click the king, then the green square at the end of his row."
           , at (position t d ["b6", "c8", "f6", "g3"] ["d5", "e7"] "c6")
-              (find t d "Here the attackers close three sides. Find the king's way out." WinsGame
-                "Look down the column below the king.")
+              (marking t ["b6", "c8", "f6"] (find t d "Here the attackers close three sides. Find the king's way out." WinsGame
+                "Look down the column below the king."))
           ]
       }
   , TutorialLesson
@@ -239,7 +257,7 @@ tablutLessons =
       , tlDescription = "Take enemy pieces by closing in from two sides."
       , tlStart = position t d ["e7", "c3", "e9", "a5", "i5", "e1"] ["d7", "g7", "c4", "i2"] "e5"
       , tlSteps =
-          [ say t d "Capture an enemy by trapping it between two of your pieces." ["d7", "e7", "g7"] []
+          [ say t d "Capture an enemy by trapping it between two of your pieces." ["d7", "e7", "g7"] ["f7"]
               `more` "The trap works along a row or column. Diagonals don't count."
           , move t d "Move the defender next to the attacker to close the trap." ("g7", "f7") Nothing
               "Click the defender on the right, then the green square."
@@ -277,8 +295,8 @@ tablutLessons =
           , move t d "Fill the gap with your defender." ("h8", "h4") Nothing
               "Click the defender near the top right, then the green square."
           , at (position t d ["d5", "e6", "e4", "h5"] ["g3", "c7"] "e5")
-              (find t d "On the throne he only falls to four attackers. Three are in place. Stop the last one." KeepsKingSafe
-                "Look at the open side of the throne.")
+              (marking t ["d5", "e6", "e4"] (find t d "On the throne he only falls to four attackers. Three are in place. Stop the last one." KeepsKingSafe
+                "Look at the open side of the throne."))
           , say t d "Avoid moving back and forth. The defenders lose when a position comes up for the third time." [] []
           ]
       }
@@ -288,11 +306,12 @@ tablutLessons =
       , tlDescription = "Open two ways out at once and outrun the attackers."
       , tlStart = position t d ["i5", "i6", "e8", "b5", "d2"] ["e6", "d5", "e3"] "e5"
       , tlSteps =
-          [ say t d "Attackers can block one path per turn. Look for a line that is open at both ends." ["e5"] ["g9", "g1"]
+          [ say t d "Attackers can block one path per turn. Look for a line that is open at both ends." ["e5"]
+              ["g9", "g8", "g7", "g6", "g5", "g4", "g3", "g2", "g1"]
           , move t d "Bring the king onto the open column." ("e5", "g5") (Just ("i6", "g6"))
               "Click the king, then the green square to his right."
-          , find t d "The way up is closed. Win the game." WinsGame
-              "The other end of the column is still open."
+          , marking t ["g6"] (find t d "The way up is closed. Win the game." WinsGame
+              "The other end of the column is still open.")
           , at (position t d ["f8", "f2", "b4", "h4", "c7"] ["d6", "e7"] "f4")
               (find t d "No edge is in reach this time. Find a square that opens two ways out." OpensTwoWays
                 "Check that the attackers can't trap him on the square you choose.")
@@ -308,11 +327,11 @@ tablutLessons =
           , move t a "Close the trap on his right." ("d2", "d6") Nothing
               "Click the attacker near the bottom, then the green square."
           , at (position t a ["d6", "f6", "h7", "b3"] ["c5", "g4"] "e6")
-              (find t a "Beside the throne he takes three attackers. Close the last side." WinsGame
-                "The square above the king is open.")
+              (marking t ["e6"] (find t a "Beside the throne he takes three attackers. Close the last side." WinsGame
+                "The square above the king is open."))
           , at (position t a ["d5", "e6", "f5", "a4"] ["c7", "g3"] "e5")
-              (find t a "On the throne he takes four. Finish the capture." WinsGame
-                "The square below the king is open.")
+              (marking t ["e5"] (find t a "On the throne he takes four. Finish the capture." WinsGame
+                "The square below the king is open."))
           , say t a "Block open rows and columns early, before the king can use them." [] []
           ]
       }
@@ -332,14 +351,15 @@ brandubhLessons =
       , tlDescription = "See the opening position, then race the king to a corner."
       , tlStart = opening b
       , tlSteps =
-          [ showing b [Defender, King] (say b d "Brandubh is an Irish game on a 7\xD7\&7 board. Four defenders and a king face eight attackers." [] []
+          [ showing b [Defender, King] (say b d "Brandubh is an Irish game on a 7\xD7\&7 board. Four defenders protect the king." [] []
               `more` "Pieces move and capture as they do in Tablut.")
+          , showing b [Attacker] (say b a "Eight attackers wait on all four sides." [] [])
           , escapes b ["d4"] (say b d "The king has to reach a corner here. Only he may stop on one." [] [])
           , at (position b d ["b4", "d6", "f3", "g4"] ["d5", "e4"] "c3")
               (move b d "Bring the king to the bottom edge, where both corners are open." ("c3", "c1") (Just ("f3", "f1"))
                 "Click the king, then the green square below him.")
-          , find b d "One corner is blocked. Win the game." WinsGame
-              "The corner on the left is still open."
+          , marking b ["f1"] (find b d "One corner is blocked. Win the game." WinsGame
+              "The corner on the left is still open.")
           ]
       }
   , TutorialLesson
@@ -368,8 +388,8 @@ brandubhLessons =
           , move b a "Close the trap from the right edge." ("g2", "g5") Nothing
               "Click the attacker near the bottom right, then the green square."
           , at (position b a ["a5", "d6", "b2"] ["c4", "e3"] "g6")
-              (find b a "A corner can take the place of one attacker. Catch the king beside it." WinsGame
-                "Bring an attacker to the square below the king.")
+              (marking b ["g6"] (find b a "A corner can take the place of one attacker. Catch the king beside it." WinsGame
+                "Bring an attacker to the square below the king."))
           , say b a "The throne shelters him as in Tablut. Count on four attackers there, or three next to it." ["d4"] []
           ]
       }
@@ -389,15 +409,16 @@ copenhagenLessons =
       , tlDescription = "Meet the larger armies and bring the king to a corner."
       , tlStart = opening c
       , tlSteps =
-          [ showing c [Defender, King] (say c d "Copenhagen Hnefatafl is played on 11\xD7\&11. Twelve defenders and a king face twenty-four attackers." [] []
+          [ showing c [Defender, King] (say c d "Copenhagen Hnefatafl is played on 11\xD7\&11. Twelve defenders protect the king." [] []
               `more` "Pieces move and capture as they do in Tablut.")
+          , showing c [Attacker] (say c a "Twenty-four attackers start near the edges." [] [])
           , escapes c ["f6"] (say c d "The king escapes at a corner. No other piece can stop on one." [] []
               `more` "Corners count as an enemy to every piece beside them.")
           , at (position c d ["d11", "f10", "k7", "k5", "c8", "f2", "h1", "e9"] ["e6", "g5", "f4"] "c4")
               (move c d "Bring the king to the left edge, where both corners are open." ("c4", "a4") (Just ("e9", "a9"))
                 "Click the king, then the green square to his left.")
-          , find c d "The top corner is blocked. Win the game." WinsGame
-              "The corner at the bottom is still open."
+          , marking c ["a9"] (find c d "The top corner is blocked. Win the game." WinsGame
+              "The corner at the bottom is still open.")
           ]
       }
   , TutorialLesson
@@ -410,9 +431,9 @@ copenhagenLessons =
           , move c a "Close the last side." ("i9", "i4") Nothing
               "Click the attacker near the top right, then the green square."
           , at (position c a ["e7", "g7", "c8", "i2"] ["f4", "h6", "d5"] "f7")
-              (find c a "The empty throne closes one side by itself. Capture the king beside it." WinsGame
-                "The square above the king is open.")
-          , say c a "On the edge of the board he can't be captured." [] []
+              (marking c ["f7"] (find c a "The empty throne closes one side by itself. Capture the king beside it." WinsGame
+                "The square above the king is open."))
+          , edge c (say c a "On the edge of the board he can't be captured." [] [])
               `more` "Block the corners before he gets there."
           ]
       }
@@ -422,7 +443,7 @@ copenhagenLessons =
       , tlDescription = "Take a whole row of pieces against the edge in one move."
       , tlStart = position c d ["e1", "f1", "g1", "c9", "i8"] ["d1", "e2", "f2", "g2", "h6"] "f6"
       , tlSteps =
-          [ say c d "A shield wall captures a row of enemies along the edge. Each one needs a piece of yours in front of it." ["e1", "f1", "g1"] ["h1"]
+          [ say c d "A shield wall captures a row of enemies along the edge. Each one needs a piece of yours in front of it." ["e1", "f1", "g1", "d1", "e2", "f2", "g2"] ["h1"]
               `more` "Both ends of the row have to be closed."
           , move c d "Close the open end to take all three attackers." ("h6", "h1") Nothing
               "Click the defender on the right, then the green square on the edge."
@@ -443,8 +464,8 @@ copenhagenLessons =
           , move c d "Fill the gap to complete the fort." ("f7", "f10") Nothing
               "Click the defender below the gap, then the green square."
           , at (position c d ["k3", "k8", "h5", "g9"] ["k4", "j5", "k7", "d6"] "k5")
-              (find c d "Finish this fort on the right edge." WinsGame
-                "One defender can cross the empty throne to reach the gap.")
+              (marking c ["k5", "k4", "j5", "k7"] (find c d "Finish this fort on the right edge." WinsGame
+                "One defender can cross the empty throne to reach the gap."))
           ]
       }
   ]

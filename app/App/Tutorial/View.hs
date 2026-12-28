@@ -12,14 +12,15 @@ import qualified Miso.Svg.Property as SP
 import Tafl.Board
 import Tafl.Game.State (GameState(..))
 import Tafl.Lessons
-import Tafl.Rules (BoardVariant(..))
+import Tafl.Rules (BoardVariant(..), variantSlug)
 
 import App.Board (sqSize, normalBoardWidthCss, viewPlayBoard, viewBoardContainer,
                   renderPiece, renderLastMove, renderSelected, renderMoveDot, renderClickSquare,
                   renderCapturePoofs)
 import App.Tutorial.Model
 import App.Route (learnURI, learnLessonURI, playBoardURI)
-import App.View.Club (linkTo, pageHead, variantGrid, variantNotes)
+import App.View.Club (linkTo, openingBoard, pageHead, variantNotes)
+import App.View.ClubBoard (viewClubBoard)
 import App.Tutorial.Action
 
 -- ---------------------------------------------------------------------------
@@ -39,9 +40,11 @@ viewLessonSelect :: TutorialModel -> View TutorialModel TutorialAction
 viewLessonSelect m =
   H.section_
     [ HP.class_ "club-home club-page club-page-narrow", HP.aria_ "labelledby" "lessons-title" ]
-    (  [ pageHead "lessons-title" "Lessons"
+    (  [ pageHead "lessons-title" "Learn to play tafl"
            [ H.p_ [ HP.class_ "club-subtle" ]
-               [ text (ms (show completedCount) <> " of " <> ms (show (length allLessons)) <> " complete") ] ]
+               [ text "Tafl is a family of old board games in which a king tries to escape a larger attacking army. Learn the moves on Tablut first. Brandubh and Copenhagen use other boards and change a few rules." ]
+           , H.p_ [ HP.class_ "club-small club-muted club-lesson-count" ]
+               [ text (ms (show completedCount) <> " of " <> ms (show (length allLessons)) <> " parts complete") ] ]
        , H.div_ [ HP.class_ "club-progress", HP.aria_ "hidden" "true" ]
            [ H.span_ [ HP.class_ (if isDone m l then "club-progress-done" else "") ] [] | l <- allLessons ]
        ]
@@ -63,20 +66,27 @@ viewTutorialSection :: BoardVariant -> TutorialModel -> Maybe MisoString -> View
 viewTutorialSection v m nextId =
   H.div_
     [ HP.class_ "club-lesson-group" ]
-    [ H.h2_ [ HP.class_ "club-h3" ] [ text (boardName v <> ", " <> variantGrid v) ]
-    , H.p_ [ HP.class_ "club-small club-muted" ] [ text about ]
+    [ H.div_
+        [ HP.class_ "club-lesson-game" ]
+        [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard (openingBoard ("lessons-" <> ms (variantSlug v)) v) ]
+        , H.div_ []
+            [ H.h2_ [ HP.class_ "club-h3" ] [ text (boardName v) ]
+            , H.p_ [ HP.class_ "club-small club-muted" ] [ text about ]
+            ]
+        ]
     , H.ul_ [ HP.class_ "club-list" ] (map row (tutorialLessons v))
     ]
   where
     about = case v of
-      Tablut   -> "Start here to learn how pieces move, capture and escape."
-      Brandubh -> "Corner escapes on the smallest board, for players who know the basics."
-      _        -> "Shield walls and exit forts. The same rules apply on Line, Tawlbwrdd, Lewis, Parlett, Damian Walker and Alea Evangelii."
+      Tablut   -> "The basics, on a 9\xD7\&9 board. The king escapes at any edge square."
+      Brandubh -> "A quicker game on a 7\xD7\&7 board. The king has to reach a corner."
+      _        -> "The modern tournament game, on an 11\xD7\&11 board with shield walls and exit forts. Line, Tawlbwrdd, Lewis and the larger boards share its rules."
     lid = ms . tlId
+    isNext l = Just (lid l) == nextId
     row l =
       H.li_ []
         [ H.a_
-            (  [ HP.class_ "club-list-link club-lesson-row"
+            (  [ HP.class_ (if isNext l then "club-list-link club-lesson-row club-lesson-next" else "club-list-link club-lesson-row")
                , style_ [("touch-action", "manipulation")]
                ]
             ++ linkTo (learnLessonURI (lid l)) (TSelectLesson (lid l)) )
@@ -91,7 +101,8 @@ viewTutorialSection v m nextId =
         ]
     status l
       | isDone m l               = H.span_ [ HP.class_ "club-badge club-badge-open" ] [ text "Completed" ]
-      | Just (lid l) == nextId  = H.span_ [ HP.class_ "club-badge" ] [ text "Up next" ]
+      | isNext l                 = H.span_ [ HP.class_ "club-badge club-badge-next" ]
+                                     [ text (if null (tmCompletedLessons m) then "Start here" else "Up next") ]
       | otherwise                = text ""
 
 -- ---------------------------------------------------------------------------
@@ -104,55 +115,55 @@ viewActiveLesson lesson m =
       gs = tmGameState m
       n = boardSize (gsBoard gs)
   in H.div_
-    [ HP.class_ "flex flex-col items-center w-full" ]
-    [ -- Back to lessons link
-      H.div_
-        [ HP.class_ "w-full max-w-2xl mb-4"
-        , style_ [("margin-top", "2em")]
-        ]
+    [ HP.class_ "club-lesson" ]
+    [ H.div_
+        [ HP.class_ "club-lesson-head" ]
         [ H.a_
             (  [ HP.class_ "text-sm text-muted-foreground hover:text-foreground cursor-pointer"
                , style_ [("touch-action", "manipulation")]
                ]
             ++ linkTo learnURI TBackToLessons )
-            [ text "\x2190 All Lessons" ]
+            [ text "\x2190 All tutorials" ]
+        , H.p_ [ HP.class_ "club-small club-muted" ]
+            [ text (boardName (tlVariant lesson) <> ", part " <> ms (show number) <> " of " <> ms (show (length siblings))) ]
+        , H.h1_ [ HP.class_ "text-lg font-bold text-foreground" ] [ text (ms (tlTitle lesson)) ]
+        , basics
         ]
-    , -- Title
-      H.h1_
-        [ HP.class_ "text-lg font-bold text-foreground mb-4" ]
-        [ text (ms (tlTitle lesson)) ]
-    , basics
-    , -- Board + optional eval bar
-      H.div_
-        [ HP.class_ "flex items-stretch gap-2" ]
-        [ viewBoardContainer False False n
-            (viewTutorialBoard gs step m)
+    , H.div_
+        [ HP.class_ "club-lesson-board" ]
+        [ viewBoardContainer False False n (viewTutorialBoard gs step m) ]
+    , H.div_
+        [ HP.class_ "club-lesson-body" ]
+        [ -- Auto-advance countdown (InfoStep only)
+          viewAutoAdvanceBar lesson step m
+        , viewInstructionCard lesson step m
+        , viewLessonText (tmStepIndex m) lesson
         ]
-    , -- Auto-advance countdown (InfoStep only)
-      viewAutoAdvanceBar lesson step m
-    , -- Instruction card
-      viewInstructionCard lesson step m
-    , viewLessonText lesson
     , -- Congrats overlay
       if tmShowCongrats m then viewCongratsOverlay lesson else text ""
     ]
   where
+    siblings = tutorialLessons (tlVariant lesson)
+    number = length (takeWhile ((/= tlId lesson) . tlId) siblings) + 1
     -- For someone who opens another tutorial first.
     basics = case tutorialLessons Tablut of
       l : _ | tlVariant lesson /= Tablut ->
-        H.p_ [ HP.class_ "club-small club-muted mb-4" ]
+        H.p_ [ HP.class_ "club-small club-muted" ]
           [ text "New to tafl? "
           , H.a_ (HP.class_ "club-link" : linkTo (learnLessonURI (ms (tlId l))) (TSelectLesson (ms (tlId l))))
-              [ text "Start with the Tablut lessons" ] ]
+              [ text "Start with the Tablut tutorial" ] ]
       _ -> text ""
 
--- | Every step written out, for reading ahead or looking something up.
-viewLessonText :: TutorialLesson -> View TutorialModel TutorialAction
-viewLessonText lesson =
+-- | Every step written out, for reading ahead or looking something up. The
+-- step on the board is marked.
+viewLessonText :: Int -> TutorialLesson -> View TutorialModel TutorialAction
+viewLessonText current lesson =
   H.details_
     [ HP.class_ "club-details club-lesson-text" ]
-    [ H.summary_ [] [ text "Read the whole lesson" ]
-    , H.ol_ [] [ H.li_ [] (text (ms (tsInstruction s)) : [ text (" " <> ms d) | Just d <- [tsDetail s] ]) | s <- tlSteps lesson ]
+    [ H.summary_ [] [ text "See every step" ]
+    , H.ol_ [] [ H.li_ [ HP.aria_ "current" "step" | i == current ]
+                  (text (ms (tsInstruction s)) : [ text (" " <> ms d) | Just d <- [tsDetail s] ])
+              | (i, s) <- zip [0 ..] (tlSteps lesson) ]
     ]
 
 -- ---------------------------------------------------------------------------
@@ -363,7 +374,7 @@ viewCongratsOverlay lesson =
                 , style_ [("touch-action", "manipulation")]
                 , SVG.onClick TBackToLessons
                 ]
-                [ text "All Lessons" ]
+                [ text "All tutorials" ]
             , onward
             ]
         ]
@@ -374,8 +385,8 @@ viewCongratsOverlay lesson =
     primary = [ HP.class_ "btn btn-sm bg-primary text-primary-foreground", style_ [("touch-action", "manipulation")] ]
     (title, message, onward) = case nextLesson lesson of
       Just l ->
-        ( "Lesson Complete!", "You've completed \"" <> ms (tlTitle lesson) <> "\"."
-        , H.button_ (primary ++ [ SVG.onClick (TSelectLesson (ms (tlId l))) ]) [ text "Next Lesson" ] )
+        ( "Part complete!", "You've completed \"" <> ms (tlTitle lesson) <> "\"."
+        , H.button_ (primary ++ [ SVG.onClick (TSelectLesson (ms (tlId l))) ]) [ text "Next part" ] )
       Nothing ->
-        ( name <> " Complete!", "You've finished the " <> name <> " lessons. Time to play!"
+        ( name <> " complete!", "You've finished the " <> name <> " tutorial. Time to play!"
         , H.a_ (primary ++ linkTo (playBoardURI board) (TPlayBoard board)) [ text ("Play " <> name) ] )

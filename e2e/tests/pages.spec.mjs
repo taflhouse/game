@@ -81,6 +81,34 @@ test.describe('on a device in dark mode', () => {
   });
 });
 
+test('the boards page shows every board, and a card opens its page', async ({ page }) => {
+  await page.goto('/learn/boards');
+  await expect(page.locator('#saved-page')).toHaveCount(0);
+  const cards = page.locator('.club-gallery-card');
+  await expect(cards).toHaveCount(9);
+  const tablut = cards.filter({ has: page.getByRole('link', { name: 'Tablut' }) });
+  await expect(tablut).toContainText('Any edge square');
+  await expect(tablut).toContainText('Two attackers');
+  await expect(cards.filter({ has: page.getByRole('link', { name: 'Copenhagen' }) })).toContainText('Four attackers');
+  // The link covers the whole card, picture included.
+  const picture = tablut.locator('.club-board');
+  await picture.scrollIntoViewIfNeeded();
+  const box = await picture.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL('/learn/boards/tablut');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Play Tablut' }).click();
+  await expect(page).toHaveURL('/new-game');
+});
+
+test('the Tablut page links to the story of its rules', async ({ page }) => {
+  await page.goto('/learn/boards/tablut');
+  await expect(page.locator('#saved-page')).toHaveCount(0);
+  await page.getByRole('link', { name: 'How the Tablut rules were recovered' }).click();
+  await expect(page).toHaveURL('/learn/history');
+  await expect(page.getByRole('heading', { name: 'Back to the Latin' })).toBeVisible();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

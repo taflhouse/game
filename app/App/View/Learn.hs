@@ -19,12 +19,12 @@ import qualified Miso.Html as H
 import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
 
-import Tafl.Board (Board, Coords(..), MoveAction(..), Piece(..), boardSize, pieceAt)
+import Tafl.Board (MoveAction(..), Piece(..), boardSize)
 import Tafl.Game (initialState)
 import Tafl.Game.State (GameState(..))
-import Tafl.Rules (BoardVariant(..), RuleSet(..))
+import Tafl.Rules (BoardVariant(..), RuleSet(..), variantSlug)
 import Tafl.Guide
-import Tafl.Lessons (TutorialLesson(..), tutorialFor, tutorialLessons)
+import Tafl.Lessons (TutorialLesson(..), escapeSquares, tutorialFor, tutorialLessons)
 import Tafl.Tips
 
 import App.Action
@@ -38,7 +38,7 @@ viewLearnNav :: Screen -> View Model Action
 viewLearnNav screen =
   H.nav_
     [ HP.class_ "club-tabs", HP.aria_ "label" "Learn" ]
-    [ tab "Lessons" GotoLearn (screen == LearnScreen)
+    [ tab "Tutorials" GotoLearn (screen == LearnScreen)
     , tab "Tips" GotoTips (case screen of { TipsScreen -> True; TipScreen _ -> True; _ -> False })
     , tab "Boards and rules" GotoBoards (case screen of { BoardsScreen -> True; BoardScreen _ -> True; _ -> False })
     , tab "History" GotoHistory (screen == HistoryScreen)
@@ -146,49 +146,45 @@ viewBoards m = learnPage m
   [ H.section_
       [ HP.class_ "club-page", HP.aria_ "labelledby" "catalogue-title" ]
       [ pageHead "catalogue-title" "Boards"
-          [ H.p_ [ HP.class_ "club-subtle" ] [ text "Nine variants, from 7\xD7\&7 to 19\xD7\&19." ] ]
-      , H.div_
-          [ HP.class_ "club-table-wrap" ]
-          [ H.table_
-              [ HP.class_ "club-table club-catalogue" ]
-              [ H.caption_ [ HP.class_ "sr-only" ] [ text "Board variants available on Taflhouse" ]
-              , H.thead_ []
-                  [ H.tr_ []
-                      [ H.th_ [ HP.scope_ "col", HP.class_ "club-col-no" ] [ text "No." ]
-                      , H.th_ [ HP.scope_ "col" ] [ text "Board" ]
-                      , H.th_ [ HP.scope_ "col" ] [ text "Grid" ]
-                      , H.th_ [ HP.scope_ "col", HP.class_ "club-hide-md" ] [ text "Provenance" ]
-                      , H.th_ [ HP.scope_ "col", HP.class_ "club-hide-lg" ] [ text "In a sentence" ]
-                      , H.th_ [ HP.scope_ "col", HP.class_ "club-right" ] [ H.span_ [ HP.class_ "sr-only" ] [ text "Action" ] ]
-                      ]
-                  ]
-              , H.tbody_ [] (zipWith row [1 ..] [minBound .. maxBound])
-              ]
-          ]
+          [ H.p_ [ HP.class_ "club-subtle" ]
+              [ text "Boards from 7\xD7\&7 to 19\xD7\&19. Green squares show where the king escapes." ] ]
+      , H.ul_ [ HP.class_ "club-gallery" ] (map card [minBound .. maxBound])
       ]
   ]
   where
-      row :: Int -> BoardVariant -> View Model Action
-      row i v =
-        let (name, provenance, sentence) = variantNotes v
-        in H.tr_
-             [ HP.class_ (if v == Classic then "club-row-feature" else "") ]
-             [ H.td_ [ HP.class_ "club-numeral" ] [ text (roman i) ]
-             , H.th_ [ HP.scope_ "row", HP.class_ "club-board-name" ]
-                 ( H.a_ (HP.class_ "club-lesson-link" : goto (GotoBoard v)) [ text name ]
-                 : [ H.span_ [ HP.class_ "club-badge" ] [ text "House standard" ] | v == Classic ] )
-             , H.td_ [ HP.class_ "club-tabular" ] [ text (variantGrid v) ]
-             , H.td_ [ HP.class_ "club-hide-md" ] [ text provenance ]
-             , H.td_ [ HP.class_ "club-hide-lg club-muted" ] [ text sentence ]
-             , H.td_ [ HP.class_ "club-right" ]
-                 [ H.button_
-                     [ HP.class_ "club-link"
-                     , HP.aria_ "label" ("Play " <> name)
-                     , SVG.onClick (PlayVariant v)
-                     ]
-                     [ text "Play" ]
-                 ]
-             ]
+    card v =
+      let (name, _, sentence) = variantNotes v
+      in H.li_
+           [ HP.class_ "club-gallery-card" ]
+           [ H.div_ [ HP.class_ "club-board-shell" ]
+               [ viewClubBoard (openingBoard ("board-" <> ms (variantSlug v)) v) { cbHighlights = escapeSquares v } ]
+           , H.h2_ [ HP.class_ "club-h3" ]
+               [ H.a_ (HP.class_ "club-gallery-link" : goto (GotoBoard v)) [ text name ] ]
+           , H.p_ [ HP.class_ "club-small club-muted" ] [ text sentence ]
+           , H.dl_ [ HP.class_ "club-facts" ] (boardFacts v)
+           , H.button_
+               [ HP.class_ "club-link"
+               , HP.aria_ "label" ("Play " <> name)
+               , SVG.onClick (PlayVariant v)
+               ]
+               [ text "Play" ]
+           ]
+
+-- | What sets a board apart, read from the engine.
+boardFacts :: BoardVariant -> [View Model Action]
+boardFacts v = concat
+  [ fact "Grid" (variantGrid v)
+  , fact "Attackers" (countPieces v Attacker)
+  , fact "Defenders" (countPieces v Defender <> " and the king")
+  , fact "The king escapes at" escape
+  , fact "In the open he falls to" (if attackerCountToCapture rules == 2 then "Two attackers" else "Four attackers")
+  ]
+  where
+    rules = gsRules (initialState v)
+    escape | edgeEscape rules = "Any edge square"
+           | cornerBaseWidth rules > 1 = "A corner, four squares each"
+           | otherwise = "A corner"
+    fact k val = [ H.dt_ [] [ text k ], H.dd_ [] [ text val ] ]
 
 viewBoard :: BoardVariant -> Model -> View Model Action
 viewBoard v m = learnPage m
@@ -198,20 +194,13 @@ viewBoard v m = learnPage m
           [ HP.class_ "club-study" ]
           [ H.figure_
               [ HP.class_ "club-study-figure" ]
-              [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard setup ] ]
+              [ H.div_ [ HP.class_ "club-board-shell" ] [ viewClubBoard (openingBoard "board" v) ] ]
           , H.div_
               [ HP.class_ "club-study-text" ]
               [ H.h1_ [ HP.class_ "club-h2", HP.id_ "board-title" ] [ text name ]
               , H.p_ [ HP.class_ "club-subtle" ] [ text provenance ]
               , H.p_ [ HP.class_ "club-prose" ] [ text sentence ]
-              , H.dl_
-                  [ HP.class_ "club-facts" ]
-                  (concat
-                    [ fact "Grid" (variantGrid v)
-                    , fact "Attackers" (count Attacker)
-                    , fact "Defenders" (count Defender <> " and the king")
-                    , fact "The king escapes at" escape
-                    ])
+              , H.dl_ [ HP.class_ "club-facts" ] (boardFacts v)
               , if null guide
                   then H.p_ [ HP.class_ "club-prose" ] [ text "Played here under the ", navLink "Copenhagen rules" (GotoBoard Classic), text "." ]
                   else text ""
@@ -232,31 +221,8 @@ viewBoard v m = learnPage m
   where
     (name, provenance, sentence) = variantNotes v
     guide = rulesGuide v
-    lessons = [ navLink (boardName (tlVariant l) <> " lessons") (GotoLesson (ms (tlId l)))
+    lessons = [ navLink (boardName (tlVariant l) <> " tutorial") (GotoLesson (ms (tlId l)))
               | l <- take 1 (tutorialLessons (tutorialFor v)) ]
-    opening = initialState v
-    rules = gsRules opening
-    start :: Board
-    start = gsBoard opening
-    escape | edgeEscape rules = "Any edge square"
-           | cornerBaseWidth rules > 1 = "A corner, four squares each"
-           | otherwise = "A corner"
-    n = boardSize start
-    count p = ms (show (length [ () | r <- [0 .. n - 1], c <- [0 .. n - 1], pieceAt start (Coords r c) == p ]))
-    fact k val = [ H.dt_ [] [ text k ], H.dd_ [] [ text val ] ]
-    setup = ClubBoard
-      { cbId          = "board"
-      , cbSize        = n
-      , cbCornerWidth = cornerBaseWidth rules
-      , cbTitle       = name <> ", " <> variantGrid v <> ", opening position"
-      , cbDesc        = count Attacker <> " attackers around the edges, " <> count Defender <> " defenders around the king in the centre."
-      , cbPieces      = boardFromState start
-      , cbNow = stillBoard
-      , cbLastMove = Nothing
-      , cbHighlights  = []
-      , cbArrows      = []
-      , cbConfetti    = Nothing
-      }
 
 -- | The full rules, with the diagrams drawn from "Tafl.Guide".
 viewGuide :: BoardVariant -> [Section] -> View Model Action
@@ -266,6 +232,7 @@ viewGuide v sections =
     (  [ H.h2_ [ HP.class_ "club-h2", HP.id_ "rules-title" ]
            [ text (if v == Classic then "Rules of Copenhagen Hnefatafl" else "Rules of " <> boardName v) ] ]
     ++ zipWith section [1 :: Int ..] sections
+    ++ [ H.div_ [ HP.class_ "club-more" ] [ navLink "How the Tablut rules were recovered" GotoHistory ] | v == Tablut ]
     ++ [ sourceList (rulesSources v) ]
     )
   where
@@ -317,7 +284,7 @@ viewHistory :: Model -> View Model Action
 viewHistory m = learnPage m
   [ H.section_
       [ HP.class_ "club-page", HP.aria_ "labelledby" "history-title" ]
-      (  [ pageHead "history-title" "The history of Hnefatafl"
+      (  [ pageHead "history-title" "The history of tafl"
              [ H.p_ [ HP.class_ "club-prose" ]
                  [ text "Tafl is a family of board games in which a king and his defenders face a larger force. Hnefatafl is the best known of them." ] ] ]
       ++ map part parts
@@ -354,16 +321,29 @@ viewHistory m = learnPage m
         , [ "By the end of the Middle Ages, chess had replaced tafl across most of Europe. Printed books helped to settle one set of chess rules. Tafl was already too rare to benefit."
           ], [] )
       , ( "Linnaeus and Tablut"
-        , [ "In 1732 the young botanist Carl Linnaeus travelled through Lapland and came across Tablut, a game of the S\xE1mi people. He drew the board and noted the rules in Latin. No other early account is as complete."
-          , "James Edward Smith published an English translation in 1811, with errors that lasted for two centuries."
+        , [ "In 1732 the young botanist Carl Linnaeus travelled through Lapland and came across a game called Tablut. He drew the board and described the play in Latin, with some gaps. No other early account is as complete."
+          , "In his notes, two enemies capture the king in the open like any other piece. His examples of an escape all end at the edge of the board."
           ], [ navLink "Tablut rules" (GotoBoard Tablut) ] )
+      , ( "A mistake in translation"
+        , [ "James Edward Smith published the notes in English in 1811. His translation says a king caught between two enemies is safe, the opposite of what Linnaeus wrote."
+          , "A king that hard to capture wins too often. Later designers tried to restore the balance, and many new versions followed."
+          ], [] )
       , ( "The revival"
         , [ "Jaques of London based Imperial Contest on Tablut in 1855, with the Crimean War as its theme. During the twentieth century, H. J. R. Murray and other historians tried to reconstruct the older games."
-          , "Aage Nielsen, Adam Bartley and Tim Millar published the Copenhagen rules in 2012. They are a modern design for the 11\xD7\&11 board."
+          , "A Danish reconstruction from 1992 sent the king to a corner. A Swedish computer game later used the same goal on a 9\xD7\&9 board."
+          ], [] )
+      , ( "Back to the Latin"
+        , [ "Between 2010 and 2013, John Ashton, Nicolas Cartier, Jonas L\xF6\&\xF6\&f and Olli Salmi worked from what Linnaeus first wrote. Aage Nielsen compared translations and tried the rules in test tournaments."
+          , "Taflhouse plays Tablut by the rules they recovered. The king escapes at any edge square, and two attackers can capture him in the open."
+          ], [] )
+      , ( "The Copenhagen rules"
+        , [ "Aage Nielsen, Adam Bartley and Tim Millar published these rules in 2012 for the 11\xD7\&11 board. The king escapes at a corner and falls to four attackers."
           ], [ navLink "Copenhagen rules" (GotoBoard Classic) ] )
       ] :: [(MisoString, [MisoString], [View Model Action])]
     sources =
       [ ("The History of Hnefatafl, Damian Walker", "https://web.archive.org/web/20211208120028/http://tafl.cyningstan.com/page/3/the-history-of-hnefatafl")
       , ("The Ballinderry gaming board, National Museum of Ireland", "https://source.museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Collections-List-(1)/Viking/The-Ballinderry-gaming-board")
-      , ("Tablut and Tawlbwrdd, Aage Nielsen", "https://aagenielsen.dk/tablut_summary.php")
+      , ("Tablut in Linnaeus\x2019 original Latin, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/642/tablut-in-linnaeus-original-latin")
+      , ("Tablut: the first English translation, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/91/tablut-the-first-english-translation")
+      , ("Tablut summary, Aage Nielsen", "https://aagenielsen.dk/tablut_summary.php")
       ]

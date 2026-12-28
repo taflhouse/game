@@ -8,9 +8,10 @@ module App.View.Club
   , goto
   , navLink
   , playerButtons
-  , roman
   , variantNotes
   , variantGrid
+  , countPieces
+  , openingBoard
   , brandLogo
   , viewFooter
   ) where
@@ -23,14 +24,15 @@ import qualified Miso.Html.Property as HP
 import qualified Miso.Svg as SVG
 import qualified Miso.Svg.Property as SP
 
-import Tafl.Board (boardSize)
+import Tafl.Board (Piece(..), boardSize)
 import Tafl.Game (initialState)
 import Tafl.Game.State (GameState(..))
-import Tafl.Rules (BoardVariant(..))
+import Tafl.Rules (BoardVariant(..), RuleSet(..))
 
 import App.Action
 import App.Model
 import App.Route
+import App.View.ClubBoard
 
 -- | The page's own heading. There is one per page.
 pageHead :: MisoString -> MisoString -> [View model action] -> View model action
@@ -101,7 +103,7 @@ playerButtons what playing toggle restart =
 variantNotes :: BoardVariant -> (MisoString, MisoString, MisoString)
 variantNotes v = case v of
   Brandubh      -> ("Brandubh", "Ireland", "A quick, sharp game to play over a cup of tea.")
-  Tablut        -> ("Tablut", "S\xE1pmi, recorded by Linnaeus, 1732", "The S\xE1mi game that Linnaeus wrote down on his travels.")
+  Tablut        -> ("Tablut", "Recorded by Linnaeus, 1732", "The game that Linnaeus described on his travels in Lapland.")
   Classic       -> ("Copenhagen", "Modern tournament rules for Hnefatafl", "Shield walls, edge forts and the full 11\xD7\&11 board.")
   Line          -> ("Line", "Alternative opening array", "The Copenhagen board with a different opening layout.")
   Tawlbwrdd     -> ("Tawlbwrdd", "Wales", "The Welsh \x2018throw board\x2019, with a crowded centre.")
@@ -109,12 +111,6 @@ variantNotes v = case v of
   Parlett       -> ("Parlett", "Modern design, David Parlett", "A wide board that rewards patient plans.")
   DamienWalker  -> ("Damian Walker", "Modern design", "A broad field for those who find 11\xD7\&11 too tight.")
   AleaEvangelii -> ("Alea Evangelii", "Medieval manuscript, Corpus Christi College, Oxford", "The great board, with widened corners for the king.")
-
-roman :: Int -> MisoString
-roman i = case i of
-  1 -> "I"; 2 -> "II"; 3 -> "III"; 4 -> "IV"; 5 -> "V"
-  6 -> "VI"; 7 -> "VII"; 8 -> "VIII"; 9 -> "IX"; 10 -> "X"
-  _ -> ms (show i)
 
 -- | "11\xD7\&11" and so on.
 variantGrid :: BoardVariant -> MisoString
@@ -170,7 +166,7 @@ viewFooter showLadder hasGames signedIn =
         , navLink "Live games" GotoHome
         ]
     , column "Learn"
-        [ navLink "Lessons" GotoLearn
+        [ navLink "Tutorials" GotoLearn
         , navLink "Tips" GotoTips
         , navLink "Boards and rules" GotoBoards
         , navLink "History" GotoHistory
@@ -186,3 +182,25 @@ viewFooter showLadder hasGames signedIn =
   where
     column title links =
       H.nav_ [ HP.aria_ "label" title ] (H.h3_ [] [ text title ] : links)
+
+countPieces :: BoardVariant -> Piece -> MisoString
+countPieces v p = ms (show (length (filter ((== p) . snd) (boardFromState (gsBoard (initialState v))))))
+
+-- | A board at the start of a game. The id must be unique on the page.
+openingBoard :: MisoString -> BoardVariant -> ClubBoard
+openingBoard i v = ClubBoard
+  { cbId          = i
+  , cbSize        = boardSize (gsBoard start)
+  , cbCornerWidth = cornerBaseWidth (gsRules start)
+  , cbTitle       = name <> ", " <> variantGrid v <> ", opening position"
+  , cbDesc        = countPieces v Attacker <> " attackers around the edges, " <> countPieces v Defender <> " defenders around the king in the centre."
+  , cbPieces      = boardFromState (gsBoard start)
+  , cbNow         = stillBoard
+  , cbLastMove    = Nothing
+  , cbHighlights  = []
+  , cbArrows      = []
+  , cbConfetti    = Nothing
+  }
+  where
+    start = initialState v
+    (name, _, _) = variantNotes v

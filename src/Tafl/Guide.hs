@@ -164,8 +164,9 @@ tablutGuide =
       , "A position that occurs three times with the same side to move loses for the defenders. Any side left without a legal move also loses."
       ] Nothing
   , Section "Where sources differ"
-      [ "Carl Linnaeus noted the rules in Latin in 1732 and left some gaps. He didn't record who moves first."
-      , "An English translation from 1811 contained errors that later editions repeated. Modern rules go back to the original Latin."
+      [ "Carl Linnaeus described the game in Latin in 1732 and left some gaps. He didn't record who moves first, for example."
+      , "His examples of the king escaping all end at the edge. Some modern versions use the corners instead."
+      , "An English translation from 1811 wrongly said two attackers couldn't capture the king. Many versions that need four grew out of that mistake."
       , "Damian Walker bars the king from returning to his throne, and calls a repeated position a draw. Taflhouse follows Aage Nielsen on both points."
       ] Nothing
   ]

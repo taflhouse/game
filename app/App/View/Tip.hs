@@ -71,9 +71,9 @@ viewTipStudy heading demo t =
         [ heading [ HP.class_ "club-h3 club-italic", HP.id_ titleId ] [ text (tipTitleMs t) ]
         , H.p_ [ HP.class_ "club-prose club-dropcap" ] [ text (ms (tipIntro t)) ]
         , H.ol_ [ HP.class_ "club-moves" ] (zipWith move [0 :: Int ..] (tipLine t))
-        , H.details_
-            [ HP.class_ "club-details" ]
-            [ H.summary_ [] [ text (ms (tipQuestion t)) ]
+        , H.div_
+            [ HP.class_ "club-tip-answer" ]
+            [ H.p_ [ HP.class_ "club-strong" ] [ text (ms (tipQuestion t)) ]
             , H.p_ [] [ text (ms (tipAnswer t)) ]
             ]
         ]
