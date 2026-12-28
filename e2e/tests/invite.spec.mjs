@@ -52,12 +52,16 @@ test('two guests meet by invite code and a move reaches the other board, then on
   // A rematch opens on both boards, with the sides swapped.
   const finished = guest.url();
   await host.getByRole('button', { name: 'Rematch', exact: true }).click();
-  await guest.getByRole('button', { name: 'Accept Rematch' }).click();
+  // A double click must not make two games. (dblclick() would wait in between.)
+  await guest.getByRole('button', { name: 'Accept Rematch' }).evaluate((b) => { b.click(); b.click(); });
   for (const page of [guest, host]) {
     await expect(page).not.toHaveURL(finished);
     await expect(page.locator('.play-board')).toBeVisible();
   }
   expect(host.url()).toBe(guest.url());
+  const { rows: [{ count }] } = await db.query(
+    'SELECT count(*)::int FROM games WHERE attacker_id = $1 OR defender_id = $1', [await currentUserId(guest)]);
+  expect(count, 'the first game and its rematch').toBe(2);
   await clickSquare(guest, 'd9');
   await clickSquare(guest, 'c9');
   await expect(host.getByText('1. A d9-c9')).toBeVisible();

@@ -49,11 +49,35 @@ test('clocks, chat and a draw offer all stay in view', async ({ newVisitor, db }
   await guest.getByPlaceholder('Type a message').fill('Good luck');
   await guest.getByRole('button', { name: 'Send' }).click();
   await expect(chat(guest).getByText('Good luck')).toBeVisible();
+
+  // Calls can be ended and answered from there, without covering the message box.
+  for (const page of [host, guest]) {
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+    });
+  }
+  const callButton = (page) => page.getByTitle('Voice chat');
+  const clear = async (control) => {
+    await control.click({ trial: true, timeout: 5000 }); // nothing on top of it
+    const box = await control.boundingBox();
+    const input = await guest.getByPlaceholder('Type a message').boundingBox();
+    expect(box.y + box.height).toBeLessThan(input.y);
+  };
+  await callButton(guest).click();
+  await clear(guest.getByTitle('Cancel'));
+  await guest.getByTitle('Cancel').click();
+  await expect(guest.getByText('Calling...')).toHaveCount(0);
+  await host.getByRole('button', { name: 'Chat', exact: true }).click();
+  await callButton(host).click();
+  await expect(guest.getByText('wants to voice chat')).toBeVisible();
+  await clear(guest.getByRole('button', { name: 'Accept' }));
+  await guest.getByRole('button', { name: 'Decline' }).click();
+  await expect(host.getByText('Calling...')).toHaveCount(0);
+
   await guest.getByRole('button', { name: 'Close chat' }).click();
   await expect(chat(guest)).toHaveCount(0);
 
   // On wider screens it sits beside the board and covers nothing.
-  await host.getByRole('button', { name: 'Chat', exact: true }).click();
   await expect(chat(host).getByText('Good luck')).toBeVisible();
   await guest.getByRole('button', { name: 'Offer Draw' }).click();
   await expect(host.getByText('Guest offers a draw')).toBeVisible();

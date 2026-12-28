@@ -529,6 +529,13 @@ viewPostGamePanel gm
   | gmGameMode gm /= MultiplayerMode = text ""
   | isNothing (gmPlayerSide gm) = text ""
   | not (finished (gsResult (gmGameState gm))) = text ""
+  | isJust (gmRematchGameId gm) =
+    H.div_
+      [ HP.class_ "flex items-center justify-center mt-4" ]
+      [ H.span_
+          [ HP.class_ "text-sm text-muted-foreground animate-pulse" ]
+          [ text "Starting the rematch..." ]
+      ]
   | gmRematchOffered gm =
     let n = boardSize (gsBoard (gmGameState gm))
     in H.div_
@@ -933,9 +940,9 @@ viewVideoPiP gm =
      then -- Small floating pill for Calling.../Connecting... states
        H.div_
          [ HP.id_ "video-overlay"
-         , HP.class_ "shadow-lg"
+         , HP.class_ "club-call shadow-lg"
          , style_ ([ ("position", "fixed"), ("bottom", "1rem"), ("right", "1rem")
-                   , ("z-index", "52"), ("border-radius", "9999px")
+                   , ("z-index", "62"), ("border-radius", "9999px")
                    , ("display", "flex"), ("align-items", "center"), ("gap", "0.5rem")
                    , ("padding", "0.25rem 0.75rem 0.25rem 1rem")
                    , ("background", "var(--card)"), ("border", "1px solid var(--border)")
@@ -949,9 +956,9 @@ viewVideoPiP gm =
      then -- Compact pill-shaped widget for voice-only calls (~160x40)
        H.div_
          [ HP.id_ "video-overlay"
-         , HP.class_ "shadow-lg"
+         , HP.class_ "club-call shadow-lg"
          , style_ ([ ("position", "fixed"), ("bottom", "1rem"), ("right", "1rem")
-                   , ("z-index", "52"), ("border-radius", "9999px")
+                   , ("z-index", "62"), ("border-radius", "9999px")
                    , ("display", "flex"), ("align-items", "center"), ("gap", "0.5rem")
                    , ("padding", "0.25rem 0.5rem")
                    , ("background", "var(--card)"), ("border", "1px solid var(--border)")
@@ -968,12 +975,12 @@ viewVideoPiP gm =
      else -- Video mode: full PiP / theater
        let containerStyles = if isTheater
              then [ ("position", "fixed"), ("inset", "0")
-                  , ("z-index", "52"), ("overflow", "hidden")
+                  , ("z-index", "62"), ("overflow", "hidden")
                   , ("background", "#000"), ("display", "flex")
                   , ("flex-direction", "column")
                   ] ++ if showPiP then [] else [("display", "none")]
              else [ ("position", "fixed"), ("bottom", "3.5rem"), ("right", "1rem")
-                  , ("z-index", "52"), ("width", "192px"), ("height", "144px")
+                  , ("z-index", "62"), ("width", "192px"), ("height", "144px")
                   , ("border-radius", "0.5rem"), ("overflow", "hidden")
                   , ("cursor", "grab"), ("touch-action", "none"), ("will-change", "transform")
                   ] ++ if showPiP then [] else [("display", "none")]
@@ -998,7 +1005,7 @@ viewVideoPiP gm =
        in H.div_
          [ HP.id_ "video-overlay"
          , style_ containerStyles
-         , HP.class_ "shadow-lg"
+         , HP.class_ (if isTheater then "shadow-lg" else "club-call shadow-lg")
          ]
          [ -- Video area (always 3 children: remote, local, expand/placeholder)
            H.div_
@@ -1306,9 +1313,9 @@ viewVoiceInviteBanner gm
   | otherwise =
     let oppName = fromMaybe "Opponent" (gmOpponentName gm)
     in H.div_
-      [ HP.class_ "card px-4 py-3 shadow-lg"
+      [ HP.class_ "card club-call px-4 py-3 shadow-lg"
       , style_ [ ("position", "fixed"), ("bottom", "4rem"), ("left", "1rem")
-               , ("z-index", "51"), ("min-width", "14rem")
+               , ("z-index", "61"), ("min-width", "14rem")
                ]
       ]
       [ H.div_ [ HP.class_ "text-sm font-bold mb-2" ]

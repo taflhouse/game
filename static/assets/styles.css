@@ -7684,6 +7684,10 @@ code.hljs {
   padding: 0;
   border-radius: 0;
 }
+/* A call stays within reach over a phone's chat, clear of the message box. */
+@media (max-width: 47.99rem) {
+  .club-chat ~ .club-call { top: 4rem !important; bottom: auto !important; }
+}
 /* Reversed so that it stays at the newest message. */
 .club-chat-messages {
   display: flex;

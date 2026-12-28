@@ -1523,7 +1523,8 @@ updateGame GameRefs{..} = \case
         mNow    = parseMaybe (withObject "r" $ \o -> o .: "nowStr") val :: Maybe MisoString
         mOldGid = parseMaybe (withObject "r" $ \o -> o .: "oldGid") val :: Maybe MisoString
     case (mUuid, mNow, mOldGid, gpSession props) of
-      (Just newUuid, Just nowStr, Just oldGid, Just sess) -> do
+      -- A second click must not make a second game.
+      (Just newUuid, Just nowStr, Just oldGid, Just sess) | isNothing (gmRematchGameId gm) -> do
         let uid = userId (sessionUser sess)
             variant = gmVariant gm
             newAtkId = gmDefenderId gm
