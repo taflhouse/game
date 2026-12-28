@@ -13,6 +13,9 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Text as T
 import Data.Text (Text)
 
+import System.Environment (lookupEnv)
+
+import Games (savedLines)
 import Tafl.Board
 import Tafl.AI (AiConfig(..), bestMove)
 import Tafl.Rules (BoardVariant(..), RuleSet(..), copenhagen, currentRulesVersion, rulesFor)
@@ -177,6 +180,17 @@ mkGameState board = GameState
 main :: IO ()
 main = hspec $ do
   let m0 = initModel Brandubh
+
+  describe "The database's copy of the rules" $
+    it "is tested on what the engine says now (make games)" $ do
+      let file = "e2e/games.txt"
+      update <- lookupEnv "WRITE_GAMES"
+      case update of
+        Just _  -> writeFile file (unlines savedLines)
+        Nothing -> do
+          saved <- lines <$> readFile file
+          take 1 [ pair | pair@(a, b) <- zip saved savedLines, a /= b ] `shouldBe` []
+          length saved `shouldBe` length savedLines
 
   describe "History invariant (length mHistory == length mMoveList)" $ do
     let checkInvariant m = historyLen m `shouldBe` moveListLen m

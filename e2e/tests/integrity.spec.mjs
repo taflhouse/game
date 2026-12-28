@@ -3,7 +3,10 @@ import { test as base, expect, signIn, clickSquare } from '../fixtures.mjs';
 import { createPlayer, addGame } from '../db.mjs';
 import { apiFor } from '../api.mjs';
 
-const move = (n) => [[0, n], [1, n]]; // as the app saves them
+// Moves as the app saves them. An attacker and a defender step out and back.
+const move = (n) => [[[0, 3], [0, 2]], [[2, 4], [2, 3]], [[0, 2], [0, 3]], [[2, 3], [2, 4]]][n % 4];
+/** "d9-c9" on the 9x9 board, as it is saved. */
+const played = (text) => text.split('-').map(([file, rank]) => [9 - Number(rank), file.charCodeAt(0) - 97]);
 const moves = [0, 1, 2, 3].map(move);
 
 /** Refused by the rule it is meant to meet, and not by some other error. */
@@ -88,6 +91,48 @@ test('a turn adds one move, by the player whose turn it is', async ({ table }) =
   expect(after).toMatchObject({ total_moves: 5, current_turn: 'defender', variant: 'tablut', defender_time_remaining_ms: '60000' });
   expect(Number(after.attacker_time_remaining_ms), 'the 20 seconds are spent').toBeLessThan(43000);
   expect(Date.now() - after.last_move_at.getTime(), 'the move is not backdated').toBeLessThan(5000);
+});
+
+test('a move has to be legal, and the board decides who won', async ({ table }) => {
+  const { attacker, defender, game, read } = table;
+  const win = { status: 'finished', winner: 'attacker', result_desc: 'King captured!' };
+  const id = await game();
+  for (const illegal of [
+    [[0, 3], [2, 2]], [[0, 3], [0, 3]], // not along a line, or nowhere
+    [[0, 3], [0, 5]], [[0, 3], [0, 4]], // over another piece, or onto one
+    [[2, 4], [2, 3]], [[4, 4], [4, 0]], // the opponent's pieces
+    [[1, 1], [1, 2]], [[0, 3], [0, 9]], [[10, 3], [0, 2]], // no piece, or off the board
+  ]) {
+    await expectRefusal(attacker.update('games', id, { moves: [...moves, illegal] }), 'The rules do not allow that move');
+    await expectRefusal(attacker.update('games', id, { moves: [...moves, illegal], ...win }), 'The rules do not allow that move');
+  }
+  for (const winner of ['attacker', 'defender', null]) {
+    await expectRefusal(attacker.update('games', id, { moves: [...moves, move(4)], ...win, winner }), 'This game is not over');
+  }
+  expect(await read(id)).toMatchObject({ status: 'active', winner: null, total_moves: 4 });
+
+  // The king reaches the edge, whatever his player says about it.
+  const escape = ['d9-c9', 'e4-g4', 'f9-g9', 'e5-e4', 'g9-g8', 'e4-c4', 'c9-c8', 'c4-c1'].map(played);
+  const before = { moves: JSON.stringify(escape.slice(0, 7)), total_moves: 7, current_turn: 'defender' };
+  for (const claim of [{}, win]) {
+    const over = await game(before);
+    expect((await defender.update('games', over, { moves: escape, ...claim })).ok).toBe(true);
+    expect(await read(over)).toMatchObject({ status: 'finished', winner: 'defender', result_desc: 'King escaped!' });
+  }
+  // He needed a corner in games from before the rules changed.
+  const older = await game({ ...before, rules_version: 1 });
+  await expectRefusal(defender.update('games', older, { moves: escape, ...win, winner: 'defender' }), 'This game is not over');
+  expect((await defender.update('games', older, { moves: escape })).ok).toBe(true);
+  expect(await read(older)).toMatchObject({ status: 'active', winner: null });
+
+  // Repeating a position was a draw then, and is now a loss for the defenders.
+  const circling = Array.from({ length: 8 }, (_, n) => move(n));
+  const almost = { moves: JSON.stringify(circling.slice(0, 7)), total_moves: 7, current_turn: 'defender' };
+  for (const [version, winner, result] of [[1, null, 'Draw on repetition'], [2, 'attacker', 'Position repeated three times']]) {
+    const repeated = await game({ ...almost, rules_version: version });
+    expect((await defender.update('games', repeated, { moves: circling, status: 'finished', winner })).ok).toBe(true);
+    expect(await read(repeated)).toMatchObject({ status: 'finished', winner, result_desc: result });
+  }
 });
 
 test('joining takes the open seat, or both to play the computer unrated', async ({ table }) => {
