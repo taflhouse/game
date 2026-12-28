@@ -301,13 +301,15 @@ viewHistory m = learnPage m
             )
         ]
     parts =
-      [ ( "Before the Vikings"
-        , [ "The Romans played Ludus Latrunculorum, a battle game with captures between two enemy pieces. It may have travelled north and inspired tafl."
-          , "Part of a gaming board from about 400 was found in a bog at Vimose, in Denmark. Its grid would suit the Roman game. No find from before the eighth century is certain to be tafl."
-          ], [] )
-      , ( "The Viking age"
-        , [ "Glass playing pieces from Storhaug, in Norway, include a large dark blue one that looks like a king. Norse travellers carried the game to Britain, Ireland, Iceland and Greenland."
+      [ ( "The Viking age"
+        , [ "Gaming pieces of whale bone became common in Scandinavia after about 550. At Skamby, in Sweden, mourners left 23 made of amber on a ninth-century boat grave."
+          , "Glass playing pieces from Storhaug, in Norway, include a large dark blue one that looks like a king. Norse travellers carried the game to Britain, Ireland, Iceland and Greenland."
           , "Boards came in many sizes. One from Trondheim, made in the twelfth century, has eleven squares along each side."
+          , "A blue glass piece topped with white beads was found on Lindisfarne in 2019. Archaeologists think it was a king."
+          ], [] )
+      , ( "Tafl in Norse poetry"
+        , [ "In the poem V\xF6\&lusp\xE1, the gods play a board game while the world is young. After Ragnar\xF6\&k, their golden game is found again in the grass. Many scholars date the verses to around the year 1000."
+          , "R\xED\&gs\xFE\&ula tells of a nobleman\x2019s sons who learn swimming and tafl."
           ], [] )
       , ( "Brandubh in Ireland"
         , [ "Irish stories describe Brandubh as a contest of five pieces against eight."
@@ -341,7 +343,13 @@ viewHistory m = learnPage m
           ], [ navLink "Copenhagen rules" (GotoBoard Classic) ] )
       ] :: [(MisoString, [MisoString], [View Model Action])]
     sources =
-      [ ("The History of Hnefatafl, Damian Walker", "https://web.archive.org/web/20211208120028/http://tafl.cyningstan.com/page/3/the-history-of-hnefatafl")
+      [ ("Games and entertainment, National Museum of Denmark", "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/the-people/games-and-entertainment/")
+      , ("Whalebone gaming pieces, European Journal of Archaeology", "https://www.cambridge.org/core/product/515D14560842059062B73DFD0C9E83B5/core-reader")
+      , ("The boat grave at Skamby, Antiquity", "https://www.cambridge.org/core/product/818743B5B3E4B1868E5F9848EC652A2E/core-reader")
+      , ("The glass king from Lindisfarne, DigVentures", "https://digventures.com/2020/02/stunning-1200-year-old-glass-king-gaming-piece-found-on-lindisfarne/")
+      , ("V\xF6\&lusp\xE1 in Old Norse", "https://heimskringla.no/wiki/V%C3%B6lusp%C3%A1")
+      , ("R\xED\&gs\xFE\&ula in Old Norse", "https://heimskringla.no/wiki/R%C3%ADgs%C3%BEula")
+      , ("Early Eddic poetry, Mikael Males", "https://books.openedition.org/puc/42199")
       , ("The Ballinderry gaming board, National Museum of Ireland", "https://source.museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Collections-List-(1)/Viking/The-Ballinderry-gaming-board")
       , ("Tablut in Linnaeus\x2019 original Latin, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/642/tablut-in-linnaeus-original-latin")
       , ("Tablut: the first English translation, Damian Walker", "https://web.archive.org/web/20220129021435/http://tafl.cyningstan.com/page/91/tablut-the-first-english-translation")

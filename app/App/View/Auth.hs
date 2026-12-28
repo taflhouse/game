@@ -13,6 +13,10 @@ import qualified Miso.Svg as SVG
 import App.Model
 import App.Action
 
+-- These forms never set an input's value. Every redraw would write the model's
+-- value back, and a password manager fills the fields faster than the model
+-- hears of them, so a redraw in between would empty the password.
+
 -- ---------------------------------------------------------------------------
 -- Sign In Screen
 -- ---------------------------------------------------------------------------
@@ -38,7 +42,7 @@ viewSignIn m =
                 [ HP.class_ "input w-full"
                 , HP.type_ "email"
                 , HP.required_ True
-                , HP.value_ (m ^. mAuth . authEmail)
+                , HP.defaultValue_ (m ^. mAuth . authEmail)
                 , HP.placeholder_ "Email"
                 , H.onInput SetAuthEmail
                 ]
@@ -46,7 +50,6 @@ viewSignIn m =
                 [ HP.class_ "input w-full"
                 , HP.type_ "password"
                 , HP.required_ True
-                , HP.value_ (m ^. mAuth . authPassword)
                 , HP.placeholder_ "Password"
                 , H.onInput SetAuthPassword
                 ]
@@ -136,7 +139,7 @@ viewSignUp m =
                       [ HP.class_ "input w-full"
                       , HP.type_ "email"
                       , HP.required_ True
-                      , HP.value_ (m ^. mAuth . authEmail)
+                      , HP.defaultValue_ (m ^. mAuth . authEmail)
                       , HP.placeholder_ "Email"
                       , H.onInput SetAuthEmail
                       ]
@@ -144,7 +147,6 @@ viewSignUp m =
                       [ HP.class_ "input w-full"
                       , HP.type_ "password"
                       , HP.required_ True
-                      , HP.value_ (m ^. mAuth . authPassword)
                       , HP.placeholder_ "Password"
                       , H.onInput SetAuthPassword
                       ]
@@ -206,7 +208,7 @@ viewUsernameGate m =
                 [ HP.class_ "input w-full text-center"
                 , HP.type_ "text"
                 , HP.required_ True
-                , HP.value_ (mUsernameInput m)
+                , HP.defaultValue_ (mUsernameInput m)
                 , HP.placeholder_ "username"
                 , H.onInput SetUsernameInput
                 ]
