@@ -102,6 +102,8 @@ Uses Supabase Realtime (Postgres Changes), not WebSockets. Both players read/wri
 4. Realtime delivers the opponent's moves; echo suppression compares move list lengths
 5. Game state is reconstructed from the move list using `foldl act initialState moves`
 
+The database guards these writes (`guard_game_insert` and `guard_game_update`). A player's update to a `games` row keeps only the changes listed there, so a new column that the app writes has to be added to the list. Moves are not checked against the rules. Ratings are worked out by the database when a rated game ends, and players cannot write them. `e2e/tests/integrity.spec.mjs` covers all this by sending requests without the app.
+
 ### Dependencies (via `source-repository-package` in `cabal.project`)
 
 - `miso` — Haskell frontend framework (Elm-like MVU)
